@@ -293,9 +293,9 @@ export function Panel() {
                         <button type="button" className="dg-item" onClick={() => setTopicId(item.id)}>
                           <span className="dg-item-title">{item.title}</span>
                           <span className="dg-item-meta">
-                            {item.node && <span className="truncate">{item.node}</span>}
-                            {item.author && <span className="shrink-0">{item.author}</span>}
-                            {item.replies > 0 && <span className="shrink-0">{item.replies} 回复</span>}
+                            {item.node && <span className="dg-truncate">{item.node}</span>}
+                            {item.author && <span className="dg-shrink0">{item.author}</span>}
+                            {item.replies > 0 && <span className="dg-shrink0">{item.replies} 回复</span>}
                           </span>
                         </button>
                       </li>
@@ -343,9 +343,9 @@ function TopicView({ topic, loading }) {
     <article className="dg-topic">
       <h2 className="dg-topic-title">{topic.title}</h2>
       <div className="dg-item-meta">
-        {topic.node && <span className="truncate">{topic.node}</span>}
-        {topic.author && <span className="shrink-0">{topic.author}</span>}
-        {topic.replies > 0 && <span className="shrink-0">{topic.replies} 回复</span>}
+        {topic.node && <span className="dg-truncate">{topic.node}</span>}
+        {topic.author && <span className="dg-shrink0">{topic.author}</span>}
+        {topic.replies > 0 && <span className="dg-shrink0">{topic.replies} 回复</span>}
       </div>
       <div className="dg-topic-content" dangerouslySetInnerHTML={{ __html: sanitize(topic.html) }} />
       {(topic.replies ?? []).length > 0 && (

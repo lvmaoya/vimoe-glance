@@ -1,0 +1,97 @@
+/*
+ * Harness 组件几何规格
+ *
+ * 由 scripts/sync-theme.mjs 从 @deepseek-ai/dsh-client-ui-primitives 摘取，请勿手改。
+ * 只保留我们复用的部分（胶囊按钮 / 菜单卡片 / 菜单项 / 弹窗遮罩），
+ * 数值与宿主完全一致，所以视觉上是同一套东西。
+ */
+
+/* —— 胶囊按钮（Button，figma 1:155）：h36 / r18 / padding 0 14 / 14px —— */
+.dg-capsule {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--dsw-alias-label-primary);
+  cursor: pointer;
+}
+.dg-capsule:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.dg-capsule:active:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-active);
+}
+
+/* —— 菜单卡片（Menu.list，figma 122:9481）：r20 / padding 4 / elevation —— */
+.dg-menu {
+  box-sizing: border-box;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 20px;
+  background: var(--dsw-specific-menu);
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
+  box-shadow: var(--dsw-elevation-prominent);
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+}
+
+/* —— 菜单项（Menu.item）：min-height 40 / padding 8 10 / r10 / 14px —— */
+.dg-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--dsw-alias-label-primary);
+  text-align: left;
+}
+.dg-menu-item:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.dg-menu-item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* —— 弹窗遮罩（Modal.mask）：bg-mask-1 + blur(2px) —— */
+.dg-modal-mask {
+  position: absolute;
+  inset: 0;
+  background: var(--dsw-alias-bg-mask-1);
+  backdrop-filter: var(--dsw-mask-blur);
+}
+
+/* —— 弹窗卡片（Modal.dialog）：r24 / layer-2 / elevation-prominent —— */
+.dg-modal-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  background: var(--dsw-alias-bg-layer-2);
+  box-shadow: var(--dsw-elevation-prominent);
+}
+
+/* —— 状态点（StateDot）：8px 圆点，用状态色 —— */
+.dg-state-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--dsw-alias-state-success-primary);
+}

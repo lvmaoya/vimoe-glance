@@ -36,44 +36,80 @@ dist/client.js    单文件产物（JS + CSS 内联），由 index.js 原样返�
 
 多个 `node_name` 合并请求也试过：只返回最后一个节点的 10 条。
 
-### 用宿主的设计系统，不自己编颜色
+### 外观与 Harness 统一：拷贝设计系统
 
-配色全部取宿主的语义 token（定义在 `@deepseek-ai/dsh-client-ui-theme`），
-不猜色值，宿主切深浅色我们自动跟着变：
+要做到「换到别的 agent 里外观也一样」，就不能依赖宿主运行时。所以把 Harness 的设计系统
+**整份拷进项目**，由 `scripts/sync-theme.mjs` 生成：
 
-| 我们的变量 | 宿主的 token | 用途 |
+```
+src/theme/dsh-tokens.css    162 个 alias token（浅色 + 深色两套）
+src/theme/dsh-globals.css   elevation / 字体 / 遮罩模糊
+src/theme/dsh-parts.css     组件几何：胶囊按钮 / 菜单卡片 / 菜单项 / 弹窗
+```
+
+生成的文件都是**自包含**的：作用域挂在 `.dg-root`，不依赖宿主提供任何东西。
+放进任何页面都能保持同一套外观。
+
+宿主升级后重新对齐：
+
+```bash
+npm run sync-theme
+```
+
+脚本从 `@deepseek-ai/dsh-client-ui-theme` 和 `dsh-client-ui-primitives` 里读原始定义，
+不是手抄，所以不会随版本漂移。宿主路径可用 `DSH_HOST_ROOT` 覆盖。
+
+**验证过可移植性**：把产物注入一个完全空白、没有任何宿主的页面，
+`--dsw-alias-label-primary` 仍是 `#0f1115`、面板背景仍是 `#fff`、强制深色仍是 `#2c2c2e`。
+所以这份 UI 可以整份拷到别的 agent 里用。
+
+### 抽取时踩过的三个坑
+
+这三个都以「样式规则都在、元素也匹配、但取出来是空」的形式出现，很容易误判：
+
+1. **静态色板是另一个字符串**。alias token 全写成
+   `--dsw-alias-label-primary: var(--dsw-static-neutral-bluish-1000)`，
+   只拷 alias 不拷色板，每个值都解析成空。色板在 `design_platform_css` 里，得单独取。
+2. **定位锚点要用「定义」而非「引用」**。`--dsw-static-neutral-bluish-1000` 在 alias 表里
+   以 `var(...)` 形式出现，用纯变量名 `indexOf` 会抓错字符串，要用带冒号的 `...1000:`。
+3. **同名规则不止一条**。色板字符串里有两条 `body`，第一条才是真色板（73 个
+   `--dsw-static-*: #hex`），第二条是别的。不能「取最后一份」，要挑带色板定义的那条。
+
+**深色有两种触发方式**：
+
+- `data-theme="auto"`（默认）— 跟着宿主的 `body[data-ds-dark-theme]` 走；
+- `data-theme="dark"` — 强制深色，完全不看宿主。
+
+### 关键色值对照
+
+| 我们的变量 | 宿主 token | 浅色 / 深色 |
 |---|---|---|
-| `--dg-bg` | `--dsw-alias-bg-layer-2` | 面板与弹窗表面 |
-| `--dg-fg` | `--dsw-alias-label-primary` | 主文字 |
-| `--dg-dim` | `--dsw-alias-label-secondary` | 次要文字 |
-| `--dg-faint` | `--dsw-alias-label-tertiary` | 弱化文字、鱼的填充 |
-| `--dg-line` | `--dsw-alias-border-l2` | 分隔线 |
-| `--dg-hover` | `--dsw-alias-interactive-bg-hover` | 悬停 |
-| `--dg-field` | `--dsw-specific-selector` | 选择器底色 |
-| `--dg-selected` | `--dsw-alias-button-ghost-active-fill` | 选中项 |
-| `--dg-shadow-menu` | `--dsw-elevation-prominent` | 弹窗与下拉的立体感 |
-| `--dg-mask` | `--dsw-alias-bg-mask-1` | 遮罩 |
+| `--dg-bg` | `--dsw-alias-bg-layer-2` | `#fff` / `#2c2c2e` |
+| `--dg-fg` | `--dsw-alias-label-primary` | `#0f1115` / `#f9fafb` |
+| `--dg-field` | `--dsw-specific-selector` | `#f5f6f7` / `#353638` |
+| `--dg-selected` | `--dsw-alias-button-ghost-active-fill` | `#ebeef2` / `#43454a` |
+| `--dg-shadow-menu` | `--dsw-elevation-prominent` | 同一套三层阴影 |
 
-每个引用都带**本地兜底值**：宿主万一改了 token 名，界面退化成量出来的硬编码值，
-而不是变成透明或黑底。
+一个容易踩的坑：`bg-layer-3` 在浅色下是**纯白**，不是灰。官方设置面板的选择器用的是
+`--dsw-specific-selector`，用错那个 token 选择器就会变成一片白。
 
-一个容易踩的坑：`bg-layer-3` 在浅色主题下是**纯白**，不是灰。
-官方设置面板的选择器用的是 `--dsw-specific-selector`（浅 `#f5f6f7` / 深 `#353638`），
-用错那个 token 选择器就会变成一片白。
+### 组件规格来自宿主组件库
 
-### 组件规格来自宿主的组件库
-
-`@deepseek-ai/dsh-client-ui-primitives` 里有 Button / Menu / Modal / Pill 等成品组件，
-每个 `.module.css` 都标了对应的 figma 节点。但它依赖 react 和 26 个 CSS 模块，
-注入脚本只能加载单文件，所以**照抄规格、自己实现**：
+`@deepseek-ai/dsh-client-ui-primitives` 里有成品 Button / Menu / Modal / Pill，
+每个 `.module.css` 都标了对应的 figma 节点。它们只能在宿主自己的构建里用
+（React 没暴露到全局、`react-dom` 没装），所以**照抄规格、自己实现**：
 
 | 我们的组件 | 抄自 | 关键数值 |
 |---|---|---|
 | 选择器 | `Button`（figma 1:155） | h36 / r18 / padding 0 14 / 14px |
-| 下拉卡片 | `Menu.list`（figma 122:9481） | r20 / padding 4 / min-width 218 / elevation-prominent |
-| 下拉选项 | `Menu.item` | min-height 40 / padding 8 10 / r10 / 14px |
-| 弹窗遮罩 | `Modal` | `bg-mask-1` + `blur(2px)` |
+| 下拉卡片 | `Menu.list`（figma 122:9481） | r20 / padding 4 / min-width 218 |
+| 下拉选项 | `Menu.item` | min-height 40 / padding 8 10 / r10 |
+| 弹窗遮罩 | `Modal.mask` | `bg-mask-1` + `blur(2px)` |
 
+### 关于 Tailwind
+
+用过一轮，后来移除了：全套 Tailwind 的工具层 10.6KB，只服务 `truncate` 和 `shrink-0`
+两个类。手写三个 CSS 类更划算。
 
 ## 前端
 

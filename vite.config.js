@@ -1,6 +1,5 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
 
 /**
  * 把整份产物内联进一个 IIFE 文件。
@@ -43,7 +42,7 @@ function singleFile() {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), singleFile()],
+  plugins: [react(), singleFile()],
   build: {
     outDir: "dist",
     emptyOutDir: true,

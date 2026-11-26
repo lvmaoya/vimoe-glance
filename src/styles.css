@@ -1,5 +1,7 @@
-@import "tailwindcss/theme" layer(theme);
-@import "tailwindcss/utilities" layer(utilities);
+/* Harness 设计系统：从宿主拷贝来的自包含副本，换宿主也能保持外观一致 */
+@import "./theme/dsh-tokens.css";
+@import "./theme/dsh-globals.css";
+@import "./theme/dsh-parts.css";
 
 /*
  * 关键：不引入 preflight。
@@ -20,39 +22,34 @@
   bottom: 14px;
   z-index: 2147483000;
   /* 字体也用宿主的：它自己定义了 --dsw-font-family */
-  font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+  font-family: var(--dsw-font-family);
 
-  /* 表面与文字 */
-  --dg-bg: var(--dsw-alias-bg-layer-2, #fff);
-  --dg-surface: var(--dsw-alias-bg-layer-3, #fff);
-  --dg-fg: var(--dsw-alias-label-primary, #0f1115);
-  --dg-dim: var(--dsw-alias-label-secondary, #61666b);
-  --dg-faint: var(--dsw-alias-label-tertiary, #81858c);
+  /* 表面与文字 —— 全部来自拷贝过来的 Harness token */
+  --dg-bg: var(--dsw-alias-bg-layer-2);
+  --dg-surface: var(--dsw-alias-bg-layer-3);
+  --dg-fg: var(--dsw-alias-label-primary);
+  --dg-dim: var(--dsw-alias-label-secondary);
+  --dg-faint: var(--dsw-alias-label-tertiary);
 
   /* 线条与交互态 */
-  --dg-line: var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.1));
-  --dg-line-strong: var(--dsw-alias-border-l3, rgba(0, 0, 0, 0.12));
-  --dg-hover: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, 0.06));
-  --dg-active: var(--dsw-alias-interactive-bg-active, rgba(38, 49, 72, 0.1));
+  --dg-line: var(--dsw-alias-border-l2);
+  --dg-line-strong: var(--dsw-alias-border-l3);
+  --dg-hover: var(--dsw-alias-interactive-bg-hover);
+  --dg-active: var(--dsw-alias-interactive-bg-active);
 
-  /*
-   * 控件表面：宿主官方设置面板的选择器用的就是 --dsw-specific-selector
-   * （浅色 #f9fafb / 深色 #353638），不是 bg-layer-3（那在浅色下是纯白）。
-   */
-  --dg-field: var(--dsw-specific-selector, #f9fafb);
-  --dg-field-hover: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, 0.06));
-  /* 选中态：宿主 Pill / ghost-active 用的那组 */
-  --dg-selected: var(--dsw-alias-button-ghost-active-fill, #ebeef2);
+  /* 控件表面：宿主设置面板的选择器用的就是这个 */
+  --dg-field: var(--dsw-specific-selector);
+  --dg-selected: var(--dsw-alias-button-ghost-active-fill);
 
   /* 强调与状态 */
-  --dg-link: var(--dsw-alias-link, #4176e6);
-  --dg-error: var(--dsw-alias-state-error-primary, #e5484d);
-  --dg-code: var(--dsw-alias-markdown-code-block, #f6f7f8);
+  --dg-link: var(--dsw-alias-link);
+  --dg-error: var(--dsw-alias-state-error-primary);
+  --dg-code: var(--dsw-alias-markdown-code-block);
 
   /* 层次感：与宿主菜单/对话框同一套阴影 */
-  --dg-shadow-menu: var(--dsw-elevation-prominent, 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 3px 8px rgba(0, 0, 0, 0.04), 0 0 20px rgba(0, 0, 0, 0.05));
-  --dg-mask: var(--dsw-alias-bg-mask-1, rgba(0, 0, 0, 0.24));
-  --dg-mask-blur: var(--dsw-mask-blur, blur(2px));
+  --dg-shadow-menu: var(--dsw-elevation-prominent);
+  --dg-mask: var(--dsw-alias-bg-mask-1);
+  --dg-mask-blur: var(--dsw-mask-blur);
 
   --dg-radius: 12px;
   --dg-fs: 13px;
@@ -63,41 +60,6 @@
  * 宿主自己管深浅色（body[data-ds-dark-theme]），token 会自动切换，
  * 所以这里不需要再写一套深色值。只有「强制浅/深」时才手动顶掉 token。
  */
-.dg-root[data-theme="light"] {
-  --dg-bg: #fff;
-  --dg-surface: #fff;
-  --dg-fg: #0f1115;
-  --dg-dim: #61666b;
-  --dg-faint: #81858c;
-  --dg-line: rgba(0, 0, 0, 0.1);
-  --dg-line-strong: rgba(0, 0, 0, 0.12);
-  --dg-hover: rgba(38, 49, 72, 0.06);
-  --dg-active: rgba(38, 49, 72, 0.1);
-  --dg-field: #f4f5f6;
-  --dg-field-hover: rgba(38, 49, 72, 0.06);
-  --dg-link: #4176e6;
-  --dg-code: #f6f7f8;
-  --dg-mask: rgba(0, 0, 0, 0.24);
-}
-
-.dg-root[data-theme="dark"] {
-  --dg-bg: #232324;
-  --dg-surface: #2c2c2e;
-  --dg-fg: #f9fafb;
-  --dg-dim: #adb2b8;
-  --dg-faint: #81858c;
-  --dg-line: rgba(255, 255, 255, 0.12);
-  --dg-line-strong: rgba(255, 255, 255, 0.16);
-  --dg-hover: rgba(255, 255, 255, 0.08);
-  --dg-active: rgba(255, 255, 255, 0.14);
-  --dg-field: #353638;
-  --dg-field-hover: rgba(255, 255, 255, 0.08);
-  --dg-selected: #43454a;
-  --dg-link: #679efe;
-  --dg-code: #2c2c2e;
-  --dg-mask: rgba(0, 0, 0, 0.5);
-}
-
 /* 预设：字号 / 圆角 / 密度 */
 .dg-root[data-font="sm"] { --dg-fs: 12px; }
 .dg-root[data-font="lg"] { --dg-fs: 14px; }
@@ -243,7 +205,15 @@
   font-size: 11px;
   color: var(--dg-dim);
 }
-/* 让 truncate 在 flex 子项里真正生效 */
+/* 对应原先的 Tailwind truncate / shrink-0：只用到这两个，手写更划算 */
+.dg-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.dg-shrink0 { flex-shrink: 0; }
+.dg-rel { position: relative; }
 .dg-item-meta > span { min-width: 0; }
 .dg-empty { padding: 30px 14px; text-align: center; font-size: 12px; color: var(--dg-dim); }
 

@@ -35,7 +35,7 @@ export function Select({ value, options, onChange, groups }) {
   const current = flat.find((item) => item.id === value);
 
   return (
-    <div className="relative shrink-0" ref={wrapRef}>
+    <div className="dg-rel dg-shrink0" ref={wrapRef}>
       <button
         type="button"
         className="dg-select"
@@ -43,7 +43,7 @@ export function Select({ value, options, onChange, groups }) {
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="truncate">{current?.label ?? ""}</span>
+        <span className="dg-truncate">{current?.label ?? ""}</span>
         <svg viewBox="0 0 14 14" className="dg-chevron" aria-hidden="true">
           <path d="M3.4 5.4 7 9 10.6 5.4" />
         </svg>
@@ -88,7 +88,7 @@ export function Select({ value, options, onChange, groups }) {
 function Option({ item, active, onPick }) {
   return (
     <button type="button" role="menuitem" className="dg-option" data-on={active ? "1" : "0"} onClick={onPick}>
-      <span className="truncate">{item.label}</span>
+      <span className="dg-truncate">{item.label}</span>
       {active && (
         <svg viewBox="0 0 14 14" className="dg-check" aria-hidden="true">
           <path d="M2.4 7.4 5.6 10.6 11.6 4.2" />
