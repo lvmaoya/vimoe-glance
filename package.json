@@ -1,0 +1,24 @@
+{
+  "name": "dsh-vimoe-glance",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "V 站速记：在 DeepSeek Harness 里用热键呼出的只读 V2EX 摸鱼小窗（纯 API 取数 + React 前端）",
+  "main": "index.js",
+  "files": ["index.js", "client.js"],
+  "scripts": {
+    "build": "vite build",
+    "test": "node test.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.1.11",
+    "vite": "^6.0.7"
+  }
+}
