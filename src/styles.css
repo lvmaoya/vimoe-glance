@@ -653,10 +653,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  /* 通栏输入条：内部 14px 与行一致，外缘贴面板，不再多一圈 14px 缩进 */
-  margin: 8px 0 0;
-  padding: 8px 14px;
-  border-radius: 12px 12px 0 0;
+  /* 左右 14px 与行的内边距一致：输入条外缘和行内高亮块左右对齐 */
+  margin: 8px 14px 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
   background: var(--dg-field);
 }
 .dg-add-input {

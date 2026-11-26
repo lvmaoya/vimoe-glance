@@ -9,8 +9,10 @@
 ```
 index.js          宿主插件：注入 <script>、提供产物、守住访问边界
 src/              前端源码（React 18 + Vite）
-  ├── components/ Panel 浮层 / Todos 列表 / Sites 订阅 / Sheet 设置 / Select / Fish
-  ├── lib/        todos 数据层、prefs 外观预设
+  ├── components/ Panel 组装 / PanelHead 标题栏 / Todos 列表
+  │                Sites 订阅 / Sheet 设置 / Select 下拉
+  ├── hooks/      useDragResize 拖动缩放、useScrollFade 渐隐
+  ├── lib/        todos 数据层、geometry 纯几何、prefs 外观预设
   ├── theme/      从宿主提来的设计 token
   └── styles.css  全部样式收在 .dg-* 下
         ↓ npm run build
@@ -148,8 +150,18 @@ npm run sync-theme    # 宿主升级后重新对齐
 ## 验证
 
 ```bash
-node test.mjs        # 数据层 21 项断言
+node test.mjs        # 40 项：数据层 21 + 面板几何 19
 ```
+
+### 为什么把几何抽成纯函数
+
+拖动和缩放最容易出的 bug 是「边界算错」和「null 位置被写坏」：
+初始状态用 `left: null` 表示贴右下角（CSS 的 `right/bottom` 定位），
+一旦被换算成具体数字，窗口变化后就不再贴边了。
+
+`src/lib/geometry.js` 里 `clampGeometry/moveBy/resizeBy` 全是纯函数，
+视口尺寸作为参数传进来，所以能脱离浏览器直接断言 —— 19 项覆盖了
+最小尺寸、视口限制、贴边 null 的保留、八向缩放各方向的边界行为。
 
 浏览器侧用 CDP 驱动验证过（17 项）：界面打开、默认 todo、无筛选/分类/日期、
 添加、勾选、勾选后不消失、双击编辑、拖动排序、删除、刷新保留、双击切模式、

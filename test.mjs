@@ -2,6 +2,7 @@
 //
 //   node test.mjs
 
+import { MIN_HEIGHT, MIN_WIDTH, HEAD_HEIGHT, clampGeometry, moveBy, resizeBy } from "./src/lib/geometry.js";
 import * as T from "./src/lib/todos.js";
 
 let pass = 0;
@@ -71,6 +72,59 @@ ok("已完成计数", T.doneCount(cl) === 1);
 let rm = T.emptyData();
 rm = T.addTodo(rm, "删我");
 ok("删除", T.removeTodo(rm, rm.todos[0].id).todos.length === 0);
+
+// ——————————————————————————————
+// 面板几何
+// ——————————————————————————————
+console.log("\n【面板几何】");
+const V = { width: 1400, height: 900 };
+
+// 最小尺寸
+let g = clampGeometry({left:100,top:100,width:100,height:100}, "resize", V);
+ok("宽度不小于最小值", g.width===MIN_WIDTH, g.width);
+ok("高度不小于最小值", g.height===MIN_HEIGHT, g.height);
+
+// 不能超出视口
+g = clampGeometry({left:100,top:100,width:5000,height:5000}, "resize", V);
+ok("宽度不超过视口", g.width <= V.width-8, g.width);
+ok("高度不超过视口", g.height <= V.height-8, g.height);
+
+// 拖动：只保证标题栏可见
+g = clampGeometry({left:100,top:2000,width:420,height:520}, "move", V);
+ok("拖动时 top 不越过标题栏高度", g.top <= V.height-HEAD_HEIGHT, g.top);
+ok("拖动时 top 不为负", g.top >= 0, g.top);
+ok("拖动时 left 为负被收敛", clampGeometry({left:-500,top:0,width:420,height:520},"move",V).left===0);
+
+// 缩放时整个面板都要在视口内
+g = clampGeometry({left:1300,top:800,width:420,height:520}, "resize", V);
+ok("缩放时 left 保证面板完整", g.left + g.width <= V.width, `${g.left}+${g.width}=${g.left+g.width} vs ${V.width}`);
+ok("缩放时 top 保证面板完整", g.top + g.height <= V.height, `${g.top}+${g.height} vs ${V.height}`);
+
+// 贴边状态（null）要保留
+g = clampGeometry({left:null,top:null,width:420,height:520}, "move", V);
+ok("null 位置保持 null（贴右下角）", g.left===null && g.top===null, JSON.stringify(g));
+
+// moveBy
+g = moveBy({left:100,top:100,width:420,height:520}, 50, 30, V);
+ok("右下移动正确", g.left===150 && g.top===130, JSON.stringify(g));
+g = moveBy({left:0,top:0,width:420,height:520}, -100, -100, V);
+ok("左上越界收敛到 0", g.left===0 && g.top===0, JSON.stringify(g));
+
+// resizeBy
+g = resizeBy({left:100,top:100,width:420,height:520}, "e", 100, 0, V);
+ok("往东变宽", g.width===520 && g.left===100, JSON.stringify(g));
+g = resizeBy({left:100,top:100,width:420,height:520}, "s", 0, 100, V);
+ok("往南变高", g.height===620 && g.top===100, JSON.stringify(g));
+g = resizeBy({left:100,top:100,width:420,height:520}, "w", -50, 0, V);
+ok("往西：宽度增加且左边左移", g.width===470 && g.left===50, JSON.stringify(g));
+g = resizeBy({left:100,top:100,width:420,height:520}, "n", 0, -50, V);
+ok("往北：高度增加且上边上移", g.height===570 && g.top===50, JSON.stringify(g));
+g = resizeBy({left:100,top:100,width:420,height:520}, "nw", -50, -50, V);
+ok("左上角同时生效", g.width===470 && g.height===570 && g.left===50 && g.top===50, JSON.stringify(g));
+g = resizeBy({left:100,top:100,width:420,height:520}, "se", 9999, 9999, V);
+ok("东南放大被视口限制", g.width <= V.width-8 && g.height <= V.height-8, JSON.stringify(g));
+g = resizeBy({left:100,top:100,width:MIN_WIDTH,height:MIN_HEIGHT}, "e", -999, 0, V);
+ok("缩到最小不再变小", g.width===MIN_WIDTH, g.width);
 
 console.log("\n结果:", pass, "通过 /", fail, "失败");
 process.exit(fail ? 1 : 0);

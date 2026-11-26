@@ -1,43 +1,44 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PanelHead } from "./PanelHead";
 import { Sheet } from "./Sheet";
-import { Todos } from "./Todos";
 import { Sites } from "./Sites";
-import { PREFS, loadPrefs, savePrefs } from "../lib/prefs";
-import { loadData, newId, saveData, todayLabel } from "../lib/todos";
+import { Todos } from "./Todos";
+import { useDragResize } from "../hooks/useDragResize";
+import { useRefreshFade, useScrollFade } from "../hooks/useScrollFade";
+import { loadPrefs, savePrefs } from "../lib/prefs";
+import { loadData, newId, saveData } from "../lib/todos";
 
-const MIN_W = 320;
-const MIN_H = 280;
-const HEAD_H = 51;
+const DEFAULT_GEO = { left: null, top: null, width: 420, height: 520 };
+const RESIZE_DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
 
-/** 小窗：固定右下角、可拖可缩、无边框无阴影。 */
+/**
+ * 小窗本体。
+ *
+ * 这里只做组装和全局交互（快捷键、点外部关闭），
+ * 拖动/缩放、滚动渐隐、标题栏都拆到各自的模块里。
+ */
 export function Panel() {
   const [open, setOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [section, setSection] = useState("content");
-
-  // default 就是 todo：这是每天打开小窗的主要理由
+  const [section, setSection] = useState("look");
+  // 默认待办：这是每天打开小窗的主要理由
   const [mode, setMode] = useState("todo");
   const [data, setData] = useState(() => loadData());
   const [prefs, setPrefs] = useState(() => loadPrefs());
 
-  const geoRef = useRef(null);
-  const rootRef = useRef(null);
+  const { geo, rootRef, startDrag, startResize } = useDragResize(DEFAULT_GEO);
+  const { fade, onScroll, setFade } = useScrollFade();
   const bodyRef = useRef(null);
-  const [fade, setFade] = useState({ top: false, bottom: false });
-
-  if (!geoRef.current) geoRef.current = { left: null, top: null, width: 420, height: 520 };
-  const [geo, setGeo] = useState(() => geoRef.current);
 
   useEffect(() => savePrefs(prefs), [prefs]);
   useEffect(() => saveData(data), [data]);
+  useRefreshFade(setFade, bodyRef, [fade, data, mode]);
 
-  // —— 快捷键：⌥V / Ctrl+Alt+V ——
+  // —— 呼出/收起：⌥V 或 Ctrl+Alt+V ——
   useEffect(() => {
     const onKey = (event) => {
       const isV = event.code === "KeyV" || event.key === "v" || event.key === "V";
-      if (!isV) return;
-      const hit = event.altKey || (event.ctrlKey && event.altKey);
-      if (!hit) return;
+      if (!isV || !(event.altKey || (event.ctrlKey && event.altKey))) return;
       event.preventDefault();
       setOpen((v) => !v);
     };
@@ -45,12 +46,12 @@ export function Panel() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // —— Esc / 点外部关闭 ——
+  // —— Esc / 点面板外关闭 ——
   useEffect(() => {
     if (!open) return;
     const onKey = (event) => {
       if (event.key !== "Escape" || sheetOpen) return;
-      // 编辑态或输入框里的 Esc 交给组件自己处理
+      // 输入框里的 Esc 归组件自己处理
       const tag = event.target?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       event.preventDefault();
@@ -66,88 +67,18 @@ export function Panel() {
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown, true);
     };
-  }, [open, sheetOpen]);
+  }, [open, sheetOpen, rootRef]);
 
-  // —— 上下渐隐 ——
-  const updateFade = useCallback(() => {
-    const box = bodyRef.current;
-    if (!box) return;
-    const scrollable = box.scrollHeight - box.clientHeight > 2;
-    setFade({
-      top: scrollable && box.scrollTop > 2,
-      bottom: scrollable && box.scrollTop + box.clientHeight < box.scrollHeight - 2,
-    });
+  const addSite = useCallback((url) => {
+    const normalized = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+    setData((prev) => ({
+      ...prev,
+      sites: [{ id: newId(), url: normalized, title: normalized.replace(/^https?:\/\//, "") }, ...prev.sites],
+    }));
   }, []);
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(updateFade);
-    return () => cancelAnimationFrame(frame);
-  }, [updateFade, data, mode]);
-
-  // —— 拖动标题栏 ——
-  const drag = useCallback((event) => {
-    if (event.button !== 0) return;
-    if (event.target.closest("button,a,input")) return;
-    event.preventDefault();
-    const start = { x: event.clientX, y: event.clientY, ...geoRef.current };
-    const rect = rootRef.current?.getBoundingClientRect();
-    const baseLeft = start.left ?? rect?.left ?? 0;
-    const baseTop = start.top ?? rect?.top ?? 0;
-
-    const move = (moveEvent) => {
-      const next = clamp(
-        {
-          left: baseLeft + moveEvent.clientX - start.x,
-          top: baseTop + moveEvent.clientY - start.y,
-          width: start.width,
-          height: start.height,
-        },
-        "move",
-      );
-      geoRef.current = next;
-      setGeo(next);
-    };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-  }, []);
-
-  // —— 八方向缩放 ——
-  const resize = useCallback((event, dir) => {
-    if (event.button !== 0) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const rect = rootRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const start = { x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, width: rect.width, height: rect.height };
-
-    const move = (moveEvent) => {
-      const dx = moveEvent.clientX - start.x;
-      const dy = moveEvent.clientY - start.y;
-      let { left, top, width, height } = start;
-      if (dir.includes("e")) width = start.width + dx;
-      if (dir.includes("s")) height = start.height + dy;
-      if (dir.includes("w")) {
-        width = start.width - dx;
-        left = start.left + dx;
-      }
-      if (dir.includes("n")) {
-        height = start.height - dy;
-        top = start.top + dy;
-      }
-      const next = clamp({ left, top, width, height }, "resize");
-      geoRef.current = next;
-      setGeo(next);
-    };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+  const removeSite = useCallback((id) => {
+    setData((prev) => ({ ...prev, sites: prev.sites.filter((s) => s.id !== id) }));
   }, []);
 
   return (
@@ -158,13 +89,7 @@ export function Panel() {
       data-radius={prefs.radius}
       data-density={prefs.density}
     >
-      <button
-        type="button"
-        className="dg-dot"
-        aria-label="速记"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-      >
+      <button type="button" className="dg-dot" aria-label="速记" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span className="dg-logo" aria-hidden="true">
           V
         </span>
@@ -185,70 +110,34 @@ export function Panel() {
             height: geo.height,
           }}
         >
-          {/* 双击标题栏空白处切换 todo / 订阅 */}
-          <div
-            className="dg-head"
-            onPointerDown={drag}
-            onDoubleClick={(event) => {
-              if (event.target.closest("button,input,a")) return;
-              setMode((m) => (m === "todo" ? "sites" : "todo"));
-            }}
-            title="双击切换 待办 / 订阅"
-          >
-            <button type="button" className="dg-v" onClick={() => setOpen(false)} aria-label="关闭">
-              <span className="dg-logo" aria-hidden="true">
-                V
-              </span>
-            </button>
-
-            <span className="dg-mode" aria-live="polite">
-              {mode === "todo" ? todayLabel() : "订阅"}
-            </span>
-
-            <button
-              type="button"
-              className="dg-burger"
-              aria-label="设置"
-              title="设置"
-              onClick={() => setSheetOpen(true)}
-            >
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M2 2.6h12v1.8H2z" />
-                <path d="M2 7.1h12v1.8H2z" />
-                <path d="M2 11.6h12v1.8H2z" />
-              </svg>
-            </button>
-          </div>
+          <PanelHead
+            mode={mode}
+            onPointerDown={startDrag}
+            onClose={() => setOpen(false)}
+            onToggleMode={() => setMode((m) => (m === "todo" ? "sites" : "todo"))}
+            onOpenSettings={() => setSheetOpen(true)}
+          />
 
           {/*
-            Todo 模式：滚动交给列表自己（输入框是固定页脚，不该跟着滚），
-            所以这里不套 .dg-scroll；订阅模式仍是整块滚动。
+            待办：滚动在列表内部，输入条是固定页脚。
+            订阅：整块滚动。所以两条分支的滚动容器不一样。
           */}
-          {mode === "todo" ? (
-            <div className="dg-scroll dg-scroll-flat" data-top={fade.top ? "1" : "0"} data-bottom={fade.bottom ? "1" : "0"}>
+          <div
+            className={`dg-scroll${mode === "todo" ? " dg-scroll-flat" : ""}`}
+            data-top={fade.top ? "1" : "0"}
+            data-bottom={fade.bottom ? "1" : "0"}
+          >
+            {mode === "todo" ? (
               <Todos data={data} onChange={setData} onScrollState={setFade} />
-            </div>
-          ) : (
-            <div className="dg-scroll" data-top={fade.top ? "1" : "0"} data-bottom={fade.bottom ? "1" : "0"}>
-              <div className="dg-body" ref={bodyRef} onScroll={updateFade}>
-                <Sites
-                  data={data}
-                  onChange={setData}
-                  onAdd={(url) => {
-                    const normalized = /^https?:\/\//i.test(url) ? url : `https://${url}`;
-                    setData((prev) => ({
-                      ...prev,
-                      sites: [{ id: newId(), url: normalized, title: normalized.replace(/^https?:\/\//, "") }, ...prev.sites],
-                    }));
-                  }}
-                  onRemove={(id) => setData((prev) => ({ ...prev, sites: prev.sites.filter((s) => s.id !== id) }))}
-                />
+            ) : (
+              <div className="dg-body" ref={bodyRef} onScroll={onScroll}>
+                <Sites data={data} onChange={setData} onAdd={addSite} onRemove={removeSite} />
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
-          {["n", "s", "e", "w", "ne", "nw", "se", "sw"].map((dir) => (
-            <div key={dir} className={`dg-grip dg-grip-${dir}`} onPointerDown={(event) => resize(event, dir)} />
+          {RESIZE_DIRS.map((dir) => (
+            <div key={dir} className={`dg-grip dg-grip-${dir}`} onPointerDown={(event) => startResize(event, dir)} />
           ))}
         </div>
       )}
@@ -263,19 +152,4 @@ export function Panel() {
       />
     </div>
   );
-}
-
-function clamp(geo, mode) {
-  const view = { width: window.innerWidth, height: window.innerHeight };
-  let { left, top, width, height } = geo;
-  width = Math.max(MIN_W, Math.min(width, view.width - 8));
-  height = Math.max(MIN_H, Math.min(height, view.height - 8));
-  if (mode === "resize") {
-    if (left !== null) left = Math.max(0, Math.min(left, view.width - width));
-    if (top !== null) top = Math.max(0, Math.min(top, view.height - height));
-  } else {
-    if (left !== null) left = Math.max(0, Math.min(left, view.width - width));
-    if (top !== null) top = Math.max(0, Math.min(top, view.height - HEAD_H));
-  }
-  return { left, top, width, height };
 }
