@@ -131,69 +131,64 @@ check("注入行已登记", (listeners.get("webserver/index-inject") ?? []).leng
     String(response.headers["content-type"] ?? "").includes("javascript"),
     response.headers["content-type"],
   );
-  check("client.js 非空", response.body.length > 4000, `${response.body.length} 字节`);
+  check("client.js 非空", response.body.length > 50_000, `${response.body.length} 字节`);
 }
 
-// 筛选名单（纯本地常量，不打上游）
+// 筛选结构（纯本地常量，不碰上游）
 {
   const response = await hit("/dsh-glance/api/feeds");
   const payload = json(response);
-  check("筛选名单 200", response.statusCode === 200, String(response.statusCode));
-  const ids = (payload?.items ?? []).map((item) => item.id);
-  check("筛选名单至少 20 项", ids.length >= 20, `实际 ${ids.length}`);
+  check("筛选结构 200", response.statusCode === 200, String(response.statusCode));
+  const groups = payload?.groups ?? [];
+  check("有分组", groups.length >= 5, `实际 ${groups.length}`);
   check(
-    "筛选名单覆盖官方 12 个 tab",
-    ["hot", "latest", "all", "tech", "creative", "play", "apple", "jobs", "deals", "city", "qna", "r2"].every((id) => ids.includes(id)),
-    ids.join(","),
+    "首两项是 最热 / 最新",
+    groups[0]?.id === "hot" && groups[1]?.id === "latest",
+    groups.slice(0, 2).map((g) => g.id).join(","),
   );
-  // 每个条目都要有分组与可用的 path，前端用 group 分节、用 path 请求
-  const items = payload?.items ?? [];
+  // 热榜 / 最新 用同名 child 表示「自己就是选项」，与节点分组同构
+  const nodeGroups = groups.filter((g) => (g.children ?? []).length > 0);
+  const nodeCount = nodeGroups.reduce((sum, g) => sum + g.children.length, 0);
+  check("节点分组与节点数", nodeGroups.length >= 4 && nodeCount >= 30, `${nodeGroups.length} 组 / ${nodeCount} 节点`);
   check(
-    "每项带合法 group",
-    items.every((item) => ["tab", "node"].includes(item.group)),
-    JSON.stringify(items.find((item) => !["tab", "node"].includes(item.group)) ?? "ok"),
+    "热榜与最新自身可选",
+    groups[0]?.children?.[0]?.id === "hot" && groups[1]?.children?.[0]?.id === "latest",
+    `${JSON.stringify(groups[0]?.children)} / ${JSON.stringify(groups[1]?.children)}`,
   );
   check(
-    "含节点分组",
-    items.some((item) => item.group === "node"),
-    `node 项 ${items.filter((item) => item.group === "node").length} 个`,
+    "节点 id 合法",
+    nodeGroups.every((g) => g.children.every((c) => /^[a-z0-9][a-z0-9-]*$/.test(c.id))),
+    "全部通过",
+  );
+  check(
+    "每个节点都有标签",
+    nodeGroups.every((g) => g.children.every((c) => typeof c.label === "string" && c.label.length > 0)),
+    "全部通过",
   );
 }
 
-// 筛选列表（走 HTML 解析）
+// 列表：走 JSON API
 {
   const response = await hit("/dsh-glance/api/feed?id=hot");
   const payload = json(response);
   check("最热 200", response.statusCode === 200, String(response.statusCode));
-  check("列表返回 secondary 字段", Array.isArray(payload?.secondary), JSON.stringify(payload?.secondary));
   check("最热 ok:true", payload?.ok === true, response.body.toString("utf8").slice(0, 160));
   check("最热有条目", Array.isArray(payload?.items) && payload.items.length > 0, `items=${payload?.items?.length}`);
   const first = payload?.items?.[0];
   check("条目带 id / 标题", Number(first?.id) > 0 && String(first?.title ?? "").length > 0, JSON.stringify(first));
+  check("条目带节点与作者字段", "node" in (first ?? {}) && "author" in (first ?? {}), JSON.stringify(Object.keys(first ?? {})));
 }
 
-// 二级筛选：从原站 #SecondaryTabs 解析，随一级板块变化
+// 节点列表：每个节点固定 10 条（API 上限，实测）
 {
-  const tech = json(await hit("/dsh-glance/api/feed?id=tech"));
-  const labels = (tech?.secondary ?? []).map((item) => item.label);
-  check("技术板块有二级", labels.length >= 4, labels.join(","));
-  check(
-    "二级 id 形如 s-<slug>",
-    (tech?.secondary ?? []).every((item) => /^s-[a-z0-9-]+$/.test(item.id)),
-    JSON.stringify(tech?.secondary?.[0]),
-  );
-
-  // 二级自己能直接取数
-  const sub = json(await hit("/dsh-glance/api/feed?id=s-claude"));
-  check("二级节点可直接取数", sub?.ok === true && (sub?.items ?? []).length > 0, `items=${(sub?.items ?? []).length}`);
-
-  // 没有二级的板块要老实返回空数组，而不是复用上一级
-  const creative = json(await hit("/dsh-glance/api/feed?id=creative"));
-  check("无二级板块返回空数组", Array.isArray(creative?.secondary) && creative.secondary.length === 0, JSON.stringify(creative?.secondary));
-
-  // 非法二级 id 必须被拒（防任意路径）
-  const bad = json(await hit("/dsh-glance/api/feed?id=s-../../etc/passwd"));
-  check("非法二级 id 被拒", bad?.ok === true && (bad?.items ?? []).length >= 0 && !JSON.stringify(bad).includes("etc"), "已兜底");
+  const node = json(await hit("/dsh-glance/api/feed?id=claude"));
+  check("节点 200", node?.ok === true, JSON.stringify(node).slice(0, 120));
+  check("节点有内容", (node?.items ?? []).length > 0, `items=${(node?.items ?? []).length}`);
+  // 多个不同节点应返回不同内容
+  const py = json(await hit("/dsh-glance/api/feed?id=python"));
+  const a = (node?.items ?? [])[0]?.id;
+  const b = (py?.items ?? [])[0]?.id;
+  check("不同节点返回不同内容", a !== undefined && b !== undefined && a !== b, `${a} vs ${b}`);
 }
 
 // 白名单：非法 id 回落最热，不拼任意路径

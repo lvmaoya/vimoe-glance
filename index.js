@@ -19,7 +19,9 @@ import { dirname, join } from "node:path";
 export const name = "dsh-vimoe-glance";
 
 const PACKAGE_ROOT = dirname(fileURLToPath(import.meta.url));
-const CLIENT_FILE = join(PACKAGE_ROOT, "client.js");
+// 前端是 Vite 构建产物：源码在 src/，产物在 dist/client.js。
+// 没产物时路由会明确报错（提示先 npm run build），而不是悄悄读到旧文件。
+const CLIENT_FILE = join(PACKAGE_ROOT, "dist", "client.js");
 
 const ROUTE_PREFIX = "/dsh-glance";
 const CLIENT_PATH = `${ROUTE_PREFIX}/client.js`;
@@ -124,22 +126,29 @@ export function apply(ctx) {
     // —— 只读 API：feeds / feed / topic / replies ——
     const routes = [
       {
+        // 筛选结构完全由本地常量决定，不碰上游：分组 → 节点两级
         path: `${API_PREFIX}/feeds`,
         raw: true,
         ttl: 0,
         project: () => ({
           ok: true,
-          items: FEEDS.map((feed) => ({ id: feed.id, label: feed.label, group: feed.group })),
+          // 热榜 / 最新 自身就是可选项，所以给它们一个同名的 child：
+          // 前端下拉统一按 group → children 渲染，不必特判。
+          groups: GROUPS.map((group) => ({
+            id: group.id,
+            label: group.label,
+            children: (group.special
+              ? [{ id: group.special, label: group.label }]
+              : group.children.map((child) => ({ id: child.id, label: child.label }))),
+          })),
         }),
       },
       {
-        // 官方筛选 tab 走 HTML：JSON API 只认单个节点，表达不了「节点组」
+        // 列表走 JSON API：hot / latest / show.json?node_name=
         path: `${API_PREFIX}/feed`,
-        raw: true,
+        upstream: (url) => feedPath(feedId(url)),
         ttl: TTL_LIST_MS,
-        key: (url) => `feed:${feedId(url)}`,
-        load: (key) => fetchUpstream(feedPath(key.slice(5)), true),
-        project: (html) => parseTopicListHtml(html),
+        project: projectTopicList,
       },
       { path: `${API_PREFIX}/topic`, upstream: (url) => `/api/topics/show.json?id=${encodeId(url)}`, ttl: TTL_DETAIL_MS, project: projectTopicDetail },
       { path: `${API_PREFIX}/replies`, upstream: (url) => `/api/replies/show.json?topic_id=${encodeId(url)}`, ttl: TTL_DETAIL_MS, project: projectReplies },
@@ -153,12 +162,9 @@ export function apply(ctx) {
           handler: async (req, res) => {
             if (rejected(req, res)) return;
             try {
-              // 三种形态：raw 直出（无需上游）、自定义 key+load、常规 upstream 路径
+              // 两种形态：raw 直出（不碰上游，如筛选结构）、常规 upstream 路径
               if (route.raw) {
-                const value = route.load
-                  ? await cached(route.key(req.url), route.ttl, () => route.load(route.key(req.url)))
-                  : null;
-                sendJson(res, route.project(value), Math.floor((route.ttl || 0) / 1000));
+                sendJson(res, route.project(null), 0);
                 return;
               }
               const upstreamPath = typeof route.upstream === "function" ? route.upstream(req.url) : route.upstream;
@@ -360,129 +366,129 @@ function projectTopicList(raw) {
   };
 }
 
-// 官方站的筛选 tab（/?tab=xxx）。这是一份白名单：只有这些值能拼进上游路径，
-// 其余一律拒绝，避免把用户输入当作任意路径。
-// group 用于在选择器里分组：tab = 官方首页 tab，node = 单个节点。
-const FEEDS = [
-  { id: "hot", label: "最热", path: "/?tab=hot", group: "tab" },
-  { id: "latest", label: "最新", path: "/recent", group: "tab" },
-  { id: "all", label: "全部", path: "/?tab=all", group: "tab" },
-  { id: "tech", label: "技术", path: "/?tab=tech", group: "tab" },
-  { id: "creative", label: "创意", path: "/?tab=creative", group: "tab" },
-  { id: "play", label: "好玩", path: "/?tab=play", group: "tab" },
-  { id: "apple", label: "Apple", path: "/?tab=apple", group: "tab" },
-  { id: "jobs", label: "酷工作", path: "/?tab=jobs", group: "tab" },
-  { id: "deals", label: "交易", path: "/?tab=deals", group: "tab" },
-  { id: "city", label: "城市", path: "/?tab=city", group: "tab" },
-  { id: "qna", label: "问与答", path: "/?tab=qna", group: "tab" },
-  { id: "r2", label: "R2", path: "/?tab=r2", group: "tab" },
+// ————————————————————————————————————————————————
+// 筛选：纯 JSON API，不再抓 HTML
+//
+// V 站 API 的实测能力边界（决定了这份数据的样子）：
+//   /api/topics/hot.json          → 10 条，最热
+//   /api/topics/latest.json       → 约 39 条，支持 ?p= 但翻页无效（内容相同）
+//   /api/topics/show.json?node_name=x → 固定 10 条，同样不能翻页
+//   多个 node_name 只认最后一个，无法合并请求
+// 所以「每个节点 10 条」是上限，列表用节点组织，不追求无限滚动。
+// ————————————————————————————————————————————————
 
-  { id: "n-programmer", label: "程序员", path: "/go/programmer", group: "node" },
-  { id: "n-share", label: "分享发现", path: "/go/share", group: "node" },
-  { id: "n-create", label: "分享创造", path: "/go/create", group: "node" },
-  { id: "n-ideas", label: "奇思妙想", path: "/go/ideas", group: "node" },
-  { id: "n-claude", label: "Claude", path: "/go/claude", group: "node" },
-  { id: "n-openai", label: "OpenAI", path: "/go/openai", group: "node" },
-  { id: "n-python", label: "Python", path: "/go/python", group: "node" },
-  { id: "n-chrome", label: "Chrome", path: "/go/chrome", group: "node" },
-  { id: "n-apple", label: "Apple", path: "/go/apple", group: "node" },
-  { id: "n-macbook", label: "MacBook", path: "/go/macbook", group: "node" },
-  { id: "n-iphone", label: "iPhone", path: "/go/iphone", group: "node" },
-  { id: "n-qna", label: "问与答", path: "/go/qna", group: "node" },
-  { id: "n-jobs", label: "酷工作", path: "/go/jobs", group: "node" },
-  { id: "n-deals", label: "优惠信息", path: "/go/deals", group: "node" },
+/** 节点分组：一级给分组，二级给节点。节点名都实测过有内容。 */
+const GROUPS = [
+  {
+    id: "hot",
+    label: "热门",
+    special: "hot",
+    children: [],
+  },
+  {
+    id: "latest",
+    label: "最新",
+    special: "latest",
+    children: [],
+  },
+  {
+    id: "programming",
+    label: "编程",
+    children: [
+      { id: "programmer", label: "程序员" },
+      { id: "fe", label: "前端开发" },
+      { id: "python", label: "Python" },
+      { id: "claude", label: "Claude" },
+      { id: "openai", label: "OpenAI" },
+      { id: "db", label: "数据库" },
+      { id: "browsers", label: "浏览器" },
+      { id: "algorithm", label: "算法" },
+      { id: "linux", label: "Linux" },
+      { id: "git", label: "git" },
+    ],
+  },
+  {
+    id: "apple",
+    label: "Apple",
+    children: [
+      { id: "apple", label: "Apple" },
+      { id: "macbook", label: "MacBook" },
+      { id: "iphone", label: "iPhone" },
+      { id: "ipad", label: "iPad" },
+      { id: "macos", label: "macOS" },
+      { id: "appletv", label: "Apple TV" },
+      { id: "xcode", label: "Xcode" },
+    ],
+  },
+  {
+    id: "life",
+    label: "生活",
+    children: [
+      { id: "qna", label: "问与答" },
+      { id: "share", label: "分享发现" },
+      { id: "create", label: "分享创造" },
+      { id: "ideas", label: "奇思妙想" },
+      { id: "life", label: "生活" },
+      { id: "tv", label: "剧集" },
+      { id: "photograph", label: "摄影" },
+      { id: "fitness", label: "健身" },
+    ],
+  },
+  {
+    id: "work",
+    label: "工作",
+    children: [
+      { id: "jobs", label: "酷工作" },
+      { id: "deals", label: "优惠信息" },
+      { id: "outsourcing", label: "外包" },
+      { id: "meet", label: "创业组队" },
+      { id: "inc", label: "公司运营" },
+    ],
+  },
+  {
+    id: "city",
+    label: "城市",
+    children: [
+      { id: "beijing", label: "北京" },
+      { id: "shanghai", label: "上海" },
+      { id: "shenzhen", label: "深圳" },
+      { id: "hangzhou", label: "杭州" },
+      { id: "chengdu", label: "成都" },
+      { id: "guangzhou", label: "广州" },
+      { id: "hongkong", label: "香港" },
+      { id: "wuhan", label: "武汉" },
+    ],
+  },
 ];
 
-const SECONDARY_ID_RE = /^s-[a-z0-9][a-z0-9-]{0,40}$/;
+/** 节点名只允许小写字母数字与连字符，直接拼进 URL 也不会逃逸。 */
+const NODE_RE = /^[a-z0-9][a-z0-9-]{0,40}$/;
 
-/** 只接受白名单里的 feed id（含 s-<slug> 形式的二级节点），其余一律当作 hot。 */
+const ALL_NODES = new Set(
+  GROUPS.flatMap((group) => group.children.map((child) => child.id)),
+);
+
+/** 把请求的 id 归一：hot / latest / 已知节点名，其余兜底 hot。 */
 function feedId(rawUrl) {
   const url = new URL(rawUrl ?? "/", "http://127.0.0.1");
   const id = String(url.searchParams.get("id") ?? "hot").trim();
-  if (secondPathById(id)) return id;
-  return feedById(id) ? id : "hot";
+  if (id === "hot" || id === "latest") return id;
+  return NODE_RE.test(id) && ALL_NODES.has(id) ? id : "hot";
 }
 
-function feedById(id) {
-  return FEEDS.find((feed) => feed.id === id) ?? null;
+/** id → 分组；节点可能属于多个分组时取第一个。 */
+function groupOf(id) {
+  if (id === "hot" || id === "latest") {
+    return GROUPS.find((group) => group.special === id) ?? GROUPS[0];
+  }
+  return GROUPS.find((group) => group.children.some((child) => child.id === id)) ?? null;
 }
 
-/**
- * 二级节点：id 是 s-<slug>，路径由 slug 直接拼出 /go/<slug>。
- * slug 已经过正则限制，不会拼出任意路径。
- */
-function secondPathById(id) {
-  if (!SECONDARY_ID_RE.test(id)) return null;
-  return `/go/${id.slice(2)}`;
-}
-
-/** 解析请求的 id 到实际抓取路径；二级优先，其次白名单，最后兜底最热。 */
+/** 解析成上游 API 路径。三个端点都是公开只读 JSON。 */
 function feedPath(id) {
-  return secondPathById(id) ?? feedById(id)?.path ?? "/?tab=hot";
-}
-
-/**
- * 二级筛选：#SecondaryTabs 是「当前一级 tab 的下级」，随一级变化。
- * 每项是 /go/xxx 形式的节点，直接用原站的 href 当 id，不自造映射。
- */
-function parseSecondaryTabs(html) {
-  const block = /<div[^>]*id="SecondaryTabs"[^>]*>([\s\S]*?)<\/div>/.exec(html);
-  if (!block) return [];
-  const out = [];
-  const seen = new Set();
-  const linkRe = /<a\s+href="(\/go\/([a-z0-9-]+))"[^>]*>([\s\S]*?)<\/a>/g;
-  for (const match of block[1].matchAll(linkRe)) {
-    const slug = match[2];
-    if (!slug || seen.has(slug)) continue;
-    seen.add(slug);
-    out.push({ id: `s-${slug}`, label: decodeEntities(stripMarkup(match[3])).trim(), path: match[1] });
-  }
-  return out.slice(0, 12);
-}
-
-/** 从列表页 HTML 里抠出条目。V 站改版会让这里失效，所以每个字段都容错。 */
-function parseTopicListHtml(html) {
-  const items = [];
-  const seen = new Set();
-  // 一条主题的锚点带 id="topic-link-123"，标题就是锚文本
-  const linkRe = /<a\s+href="\/t\/(\d+)[^"]*"[^>]*class="topic-link"[^>]*>([\s\S]*?)<\/a>/g;
-  const all = [...html.matchAll(linkRe)];
-
-  for (const match of all) {
-    const id = Number(match[1]);
-    if (!id || seen.has(id)) continue;
-    seen.add(id);
-    // 往后截一段，从中抽节点 / 作者 / 回复数
-    const tail = html.slice(match.index + match[0].length, match.index + match[0].length + 1200);
-    const node = /<a[^>]*class="node"[^>]*>([^<]*)<\/a>/.exec(tail);
-    const author = /<strong><a href="\/member\/[^"]*">([^<]*)<\/a><\/strong>/.exec(tail);
-    const count = /<a[^>]*class="count_livid"[^>]*>(\d+)<\/a>/.exec(tail);
-    items.push({
-      id,
-      title: decodeEntities(stripMarkup(match[2])).slice(0, 300),
-      url: `https://www.v2ex.com/t/${id}`,
-      replies: count ? Number(count[1]) : 0,
-      node: node ? decodeEntities(node[1]).trim() : "",
-      author: author ? decodeEntities(author[1]).trim() : "",
-      created: 0,
-      content: "",
-    });
-  }
-
-  return { ok: true, items: items.slice(0, 80), secondary: parseSecondaryTabs(html), feed: null };
-}
-
-/** V 站列表页里常见的实体，够用即可（不引依赖）。 */
-function decodeEntities(text) {
-  return String(text)
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&hellip;/g, "…")
-    .replace(/&middot;/g, "·");
+  if (id === "hot") return "/api/topics/hot.json";
+  if (id === "latest") return "/api/topics/latest.json";
+  return `/api/topics/show.json?node_name=${id}`;
 }
 
 function projectTopicDetail(raw) {
