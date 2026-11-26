@@ -32,14 +32,31 @@ dist/client.js    单文件产物（JS + CSS 内联），由 index.js 原样返�
 | 完成 | 点左边方框（已完成的留在原位并划掉，不会消失） |
 | 编辑 | 双击文字，回车确认 / Esc 取消 |
 | 删除 | 点行尾 ×，或选中后按 Delete |
-| **排序** | 按住任意一行上下拖 |
-| 选择 | ↑ ↓ 移动，Enter/E 编辑，Space 完成 |
+| **排序** | 按住行内**任意位置**上下拖（不只是左边的点）|
+| 选择 | ↑ ↓ 移动，E 编辑，Space 完成 |
 
 筛选、分类、截止日期都去掉了 —— 一个 list 就够用，复杂的东西进设置。
 
-**拖动为什么不用 HTML5 drag**：`draggable` 在浮层里经常拖不动（父层的
-`pointerdown` 会先抢走事件），也没法做实时让位提示。这里用 pointer 事件自己算：
-移动超过 4px 才进入拖动态（否则普通点击会被误判），拖动中按指针位置算出应插入的下标。
+### 拖动用 @dnd-kit
+
+第一版是手写 pointer 逻辑：按坐标猜应该插到第几行。效果很差 ——
+没有位移动画、没有其他行让位、拖动时也看不出会落到哪。改成
+`@dnd-kit/core` + `@dnd-kit/sortable`：
+
+```js
+useSortable({ id: todo.id, disabled: editing })
+```
+
+- 整行铺 `listeners`，所以拖 item 任意位置都行
+- `verticalListSortingStrategy` 让其他行实时让位
+- `transition` 提供 FLIP 位移动画
+- `PointerSensor` 的 `activationConstraint.distance = 4`，
+  避免点一下就变成拖动
+- 勾选框/删除按钮/编辑框在 `onPointerDown` 里 `stopPropagation()`，
+  否则拖拽监听会抢走点击
+- 编辑时 `disabled: true`，否则选文字会变成拖行
+
+体积代价：200.7 KB → 246.9 KB（+46 KB，gzip 后 73.5 KB）。
 
 数据存 `localStorage` 的 `__dg_data` 一个键，结构：
 

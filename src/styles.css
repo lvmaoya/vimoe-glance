@@ -528,6 +528,7 @@
   padding: 0 8px;
 }
 .dg-todo-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.dg-todo-list:has(.dg-row[data-dragging="1"]) { user-select: none; }
 
 .dg-row {
   display: flex;
@@ -535,13 +536,26 @@
   gap: 6px;
   padding: 7px 6px;
   border-radius: 10px;
-  cursor: default;
-  touch-action: pan-y;
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+  position: relative;
+  background: transparent;
 }
 .dg-row[data-on="1"] { background: var(--dg-field); }
 .dg-row[data-done="1"] .dg-row-text { color: var(--dg-faint); text-decoration: line-through; }
-.dg-row[data-dragging="1"] { opacity: 0.5; }
-.dg-row[data-over="1"] { box-shadow: inset 0 2px 0 var(--dg-link); }
+
+/* 拖动中的那一行：提起来，压在别人上面，跟随指针 */
+.dg-row[data-dragging="1"] {
+  z-index: 2;
+  cursor: grabbing;
+  background: var(--dg-bg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  opacity: 0.96;
+}
+/* 其他行让位时不要有 hover 底色，免得看着乱 */
+.dg-row[data-dragging="1"] .dg-grip-dots { opacity: 1; }
+.dg-row[data-dragging="1"] .dg-row-x { opacity: 0; }
 
 /* 三点拖动手柄：竖排，暗示可以上下拖 */
 .dg-grip-dots {
@@ -552,6 +566,7 @@
   padding: 0 3px;
   cursor: grab;
   opacity: 0;
+  transition: opacity 120ms ease;
 }
 .dg-grip-dots i {
   width: 2px;
@@ -560,6 +575,9 @@
   background: var(--dg-faint);
 }
 .dg-row:hover .dg-grip-dots { opacity: 1; }
+/* 编辑态：光标回到文本，别显示抓取手型 */
+.dg-row:has(.dg-row-edit) { cursor: text; }
+.dg-row:has(.dg-row-edit) .dg-grip-dots { opacity: 0.25; }
 .dg-row[data-dragging="1"] .dg-grip-dots { cursor: grabbing; opacity: 1; }
 
 .dg-tick {

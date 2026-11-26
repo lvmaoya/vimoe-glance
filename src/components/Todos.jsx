@@ -1,4 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { addTodo, removeTodo, toggleTodo, updateTodo } from "../lib/todos";
 
 /**
@@ -7,19 +23,26 @@ import { addTodo, removeTodo, toggleTodo, updateTodo } from "../lib/todos";
  * 只有四件事：勾选、编辑（双击）、删除、拖动排序。
  * 筛选/分类/日期都去掉了 —— 需要的话进设置。
  *
- * 拖动用 pointer 事件自己算，不用 HTML5 drag：drag 在浮层里经常拖不动
- * （被父层的 pointerdown 抢走），也没法做实时让位提示。
+ * 拖动交给 @dnd-kit/sortable：
+ *   - 整行都是拖动区（不只是左边的点），符合「拖 item」的直觉
+ *   - 其他行会实时让位，拖的时候能看到落点
+ *   - 有 FLIP 位移动画，不会像手写版那样跳
+ * 手写版的问题是只能事后按坐标猜下标，中间没有任何反馈。
  */
 export function Todos({ data, onChange }) {
   const [draft, setDraft] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [editingText, setEditingText] = useState("");
-  const [dragId, setDragId] = useState(null);
-  const [overIndex, setOverIndex] = useState(null);
   const [cursor, setCursor] = useState(0);
-
-  const listRef = useRef(null);
   const inputRef = useRef(null);
+
+  const ids = useMemo(() => data.todos.map((t) => t.id), [data.todos]);
+
+  // 指针要移动 4px 才算拖动，否则点一下就被当成拖了
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
 
   const submit = useCallback(() => {
     const next = addTodo(data, draft);
@@ -43,52 +66,14 @@ export function Todos({ data, onChange }) {
     setEditingText("");
   }, [data, editingId, editingText, onChange]);
 
-  /**
-   * 按住一行开始拖。移动超过 4px 才真正进入拖动态 ——
-   * 否则普通点击会被当成拖动。
-   */
-  const onRowPointerDown = useCallback(
-    (event, todo, index) => {
-      if (event.button !== 0) return;
-      if (event.target.closest("button.dg-tick,input,button.dg-row-x")) return;
-
-      const startY = event.clientY;
-      let started = false;
-      let target = index;
-
-      const move = (moveEvent) => {
-        if (!started) {
-          if (Math.abs(moveEvent.clientY - startY) < 4) return;
-          started = true;
-          setDragId(todo.id);
-        }
-        const list = listRef.current;
-        if (!list) return;
-        const rows = [...list.querySelectorAll(".dg-row")];
-        const y = moveEvent.clientY;
-        target = rows.length - 1;
-        for (let i = 0; i < rows.length; i += 1) {
-          const r = rows[i].getBoundingClientRect();
-          if (y < r.top + r.height / 2) {
-            target = i;
-            break;
-          }
-        }
-        setOverIndex(target);
-      };
-
-      const up = () => {
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", up);
-        window.removeEventListener("pointercancel", up);
-        if (started && target !== index) onChange(moveTodoTo(data, todo.id, target));
-        setDragId(null);
-        setOverIndex(null);
-      };
-
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", up);
-      window.addEventListener("pointercancel", up);
+  const onDragEnd = useCallback(
+    (event) => {
+      const { active, over } = event;
+      if (!over || active.id === over.id) return;
+      const from = data.todos.findIndex((t) => t.id === active.id);
+      const to = data.todos.findIndex((t) => t.id === over.id);
+      if (from < 0 || to < 0) return;
+      onChange({ ...data, todos: arrayMove(data.todos, from, to) });
     },
     [data, onChange],
   );
@@ -135,72 +120,33 @@ export function Todos({ data, onChange }) {
 
   return (
     <div className="dg-todo" onKeyDown={onKeyDown}>
-      <div className="dg-todo-list" ref={listRef}>
+      <div className="dg-todo-list">
         {data.todos.length === 0 && <div className="dg-empty">还没有任务，下面输入框里写一条</div>}
-        {data.todos.map((todo, index) => (
-          <div
-            key={todo.id}
-            className="dg-row"
-            data-on={cursor === index ? "1" : "0"}
-            data-done={todo.done ? "1" : "0"}
-            data-dragging={dragId === todo.id ? "1" : "0"}
-            data-over={overIndex === index && dragId && dragId !== todo.id ? "1" : "0"}
-            onPointerDown={(event) => onRowPointerDown(event, todo, index)}
-            onMouseEnter={() => setCursor(index)}
-          >
-            <span className="dg-grip-dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
 
-            <button
-              type="button"
-              className="dg-tick"
-              role="checkbox"
-              aria-checked={todo.done}
-              aria-label="切换完成"
-              onClick={() => onChange(toggleTodo(data, todo.id))}
-            >
-              {todo.done && (
-                <svg viewBox="0 0 12 12" aria-hidden="true">
-                  <path d="M1.8 6.2 4.4 8.8 10.2 3" />
-                </svg>
-              )}
-            </button>
-
-            {editingId === todo.id ? (
-              <input
-                className="dg-row-edit"
-                autoFocus
-                value={editingText}
-                onChange={(e) => setEditingText(e.target.value)}
-                onBlur={commitEdit}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") commitEdit();
-                  else if (e.key === "Escape") {
-                    setEditingId(null);
-                    setEditingText("");
-                  }
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+          <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+            {data.todos.map((todo, index) => (
+              <Row
+                key={todo.id}
+                todo={todo}
+                index={index}
+                selected={cursor === index}
+                editing={editingId === todo.id}
+                editingText={editingText}
+                onEditingText={setEditingText}
+                onCommitEdit={commitEdit}
+                onCancelEdit={() => {
+                  setEditingId(null);
+                  setEditingText("");
                 }}
+                onStartEdit={startEdit}
+                onToggle={() => onChange(toggleTodo(data, todo.id))}
+                onRemove={() => onChange(removeTodo(data, todo.id))}
+                onHover={() => setCursor(index)}
               />
-            ) : (
-              <button type="button" className="dg-row-text" onDoubleClick={() => startEdit(todo)}>
-                {todo.text}
-              </button>
-            )}
-
-            <button
-              type="button"
-              className="dg-row-x"
-              aria-label="删除"
-              title="删除"
-              onClick={() => onChange(removeTodo(data, todo.id))}
-            >
-              ×
-            </button>
-          </div>
-        ))}
+            ))}
+          </SortableContext>
+        </DndContext>
       </div>
 
       <form
@@ -223,13 +169,103 @@ export function Todos({ data, onChange }) {
   );
 }
 
-/** 把 id 拖到 toIndex；移除后目标下标要相应左移。 */
-function moveTodoTo(data, id, toIndex) {
-  const from = data.todos.findIndex((t) => t.id === id);
-  if (from < 0) return data;
-  const todos = [...data.todos];
-  const [moving] = todos.splice(from, 1);
-  const to = Math.max(0, Math.min(toIndex > from ? toIndex - 1 : toIndex, todos.length));
-  todos.splice(to, 0, moving);
-  return { ...data, todos };
+/** 单行。整行可拖，所以把 listeners 铺在最外层。 */
+function Row({
+  todo,
+  index,
+  selected,
+  editing,
+  editingText,
+  onEditingText,
+  onCommitEdit,
+  onCancelEdit,
+  onStartEdit,
+  onToggle,
+  onRemove,
+  onHover,
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: todo.id,
+    // 编辑时不能拖，否则选文字会变成拖行
+    disabled: editing,
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="dg-row"
+      data-on={selected ? "1" : "0"}
+      data-done={todo.done ? "1" : "0"}
+      data-dragging={isDragging ? "1" : "0"}
+      onMouseEnter={onHover}
+      {...attributes}
+      {...listeners}
+    >
+      <span className="dg-grip-dots" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+
+      {/*
+        勾选框和删除按钮在拖动区里面：按下它们时要拦住冒泡，
+        否则拖拽监听会把点击当成拖动起点。
+      */}
+      <button
+        type="button"
+        className="dg-tick"
+        role="checkbox"
+        aria-checked={todo.done}
+        aria-label="切换完成"
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={onToggle}
+      >
+        {todo.done && (
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M1.8 6.2 4.4 8.8 10.2 3" />
+          </svg>
+        )}
+      </button>
+
+      {editing ? (
+        <input
+          className="dg-row-edit"
+          autoFocus
+          value={editingText}
+          onChange={(e) => onEditingText(e.target.value)}
+          onBlur={onCommitEdit}
+          onPointerDown={(event) => event.stopPropagation()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") onCommitEdit();
+            else if (e.key === "Escape") onCancelEdit();
+          }}
+        />
+      ) : (
+        <button
+          type="button"
+          className="dg-row-text"
+          onDoubleClick={() => onStartEdit(todo)}
+        >
+          {todo.text}
+        </button>
+      )}
+
+      <button
+        type="button"
+        className="dg-row-x"
+        aria-label="删除"
+        title="删除"
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={onRemove}
+      >
+        ×
+      </button>
+    </div>
+  );
 }
