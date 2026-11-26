@@ -526,7 +526,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 0 0 10px;
+  padding: 0;
 }
 
 /* —— 列表 —— */
@@ -537,7 +537,8 @@
   overflow-x: hidden;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  padding: 0 8px;
+  /* 列表不留 padding：行自己用 14px，和 .dg-item 的项目基准一致 */
+  padding: 0;
   overscroll-behavior: contain;
 }
 .dg-todo-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
@@ -547,7 +548,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 6px;
+  /* 14px = 项目统一内边距（.dg-item / .dg-empty / .dg-topic 都是它） */
+  padding: 7px 14px;
   border-radius: 10px;
   cursor: grab;
   touch-action: manipulation;
@@ -642,9 +644,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 8px 14px 0;
-  padding: 7px 10px;
-  border-radius: 10px;
+  /* 通栏输入条：内部 14px 与行一致，外缘贴面板，不再多一圈 14px 缩进 */
+  margin: 8px 0 0;
+  padding: 8px 14px;
+  border-radius: 12px 12px 0 0;
   background: var(--dg-field);
 }
 .dg-add-input {
@@ -669,13 +672,13 @@
   line-height: 20px;
   color: var(--dg-dim);
 }
-.dg-site-list { flex: 1 1 auto; overflow: auto; list-style: none; margin: 0; padding: 0 8px; scrollbar-width: none; }
+.dg-site-list { flex: 1 1 auto; overflow: auto; list-style: none; margin: 0; padding: 0; scrollbar-width: none; }
 .dg-site-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .dg-site {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 6px;
+  padding: 8px 14px;
   border-radius: 10px;
 }
 .dg-site:hover { background: var(--dg-field); }
