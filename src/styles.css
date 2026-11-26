@@ -117,8 +117,19 @@
   display: flex;
   align-items: center;
 }
-.dg-v svg { width: 34px; height: 13px; display: block; }
-.dg-v svg path { fill: currentColor; }
+/* logo：衬线斜体，非加粗，当艺术字用 —— 这是它从一开始的形态 */
+.dg-logo {
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1;
+  display: block;
+  padding: 0 2px;
+  letter-spacing: 0.02em;
+}
+.dg-v svg.dg-back { width: 14px; height: 12px; display: block; }
+.dg-v svg.dg-back path { fill: currentColor; }
 .dg-burger svg { width: 15px; height: 15px; display: block; }
 .dg-burger svg path { fill: currentColor; }
 .dg-v:hover, .dg-burger:hover { background: var(--dg-hover); }
@@ -232,10 +243,31 @@
 .dg-text-btn:hover { opacity: 1; }
 
 /* —— 加载态：鱼 —— */
-.dg-fish-body { fill: #8b949e; animation: dg-fade-body 1.1s ease-in-out infinite; }
-.dg-fish-tail { fill: #8b949e; animation: dg-fade-tail 1.1s ease-in-out infinite; }
-@keyframes dg-fade-body { 0%, 100% { opacity: 0.75; } 50% { opacity: 0.32; } }
-@keyframes dg-fade-tail { 0%, 100% { opacity: 0.32; } 50% { opacity: 0.75; } }
+/* 占满内容区，用 flex 真居中（不是靠 padding 假装居中） */
+.dg-fish-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.dg-fish { display: block; overflow: visible; }
+.dg-fish-body { fill: #8b949e; animation: dg-fade-body 1.15s ease-in-out infinite; }
+.dg-fish-tail {
+  fill: #8b949e;
+  transform-origin: 29px 9px;
+  animation: dg-fade-tail 1.15s ease-in-out infinite, dg-wag 1.15s ease-in-out infinite;
+}
+.dg-fish-eye { fill: var(--dg-bg); }
+
+/* 身体与尾巴的明暗错开：像在摆尾，而不是整体呼吸 */
+@keyframes dg-fade-body { 0%, 100% { opacity: 0.78; } 50% { opacity: 0.34; } }
+@keyframes dg-fade-tail { 0%, 100% { opacity: 0.34; } 50% { opacity: 0.78; } }
+@keyframes dg-wag {
+  0%, 100% { transform: rotate(-7deg) scaleX(0.94); }
+  50% { transform: rotate(7deg) scaleX(1.02); }
+}
 
 /* —— 八方向缩放手柄 —— */
 .dg-grip { position: absolute; z-index: 3; }

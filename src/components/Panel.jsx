@@ -247,16 +247,15 @@ export function Panel() {
                 title={inTopic ? "返回" : ""}
                 onClick={() => (inTopic ? setTopicId(null) : setOpen(false))}
               >
-                <svg viewBox="0 0 38 14" aria-hidden="true">
-                  {inTopic ? (
-                    <path d="M13 1 6 7l7 6v-4h18V5H13V1Z" />
-                  ) : (
-                    <>
-                      <path d="M0 1.2h4.6L7 8.8l2.4-7.6h4.6L9.6 13H4.2L0 1.2Z" />
-                      <path d="M15.5 1.2h4.4L23.4 6l3.5-4.8H31l-5.6 7.4v4.4h-3.9v-4.4L15.5 1.2Z" />
-                    </>
-                  )}
-                </svg>
+                {inTopic ? (
+                  <svg viewBox="0 0 14 12" className="dg-back" aria-hidden="true">
+                    <path d="M13 5H3.6l4-4L6.2 0 0 6l6.2 6 1.4-1-4-4H13V5Z" />
+                  </svg>
+                ) : (
+                  <span className="dg-logo" aria-hidden="true">
+                    V
+                  </span>
+                )}
               </button>
               <button
                 type="button"
@@ -314,23 +313,24 @@ export function Panel() {
             ))}
           </div>
         )}
-      </div>
 
-      <Sheet
-        open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
-        section={section}
-        onSection={setSection}
-        feed={feed}
-        onFeed={(id) => {
-          setFeed(id);
-          setTopicId(null);
-          setSheetOpen(false);
-        }}
-        groups={groups}
-        prefs={prefs}
-        onPref={(key, value) => setPrefs((prev) => ({ ...prev, [key]: value }))}
-      />
+        {/* 弹窗放在 .dg-root 内部：CSS 变量挂在根节点上，出去就取不到背景色 */}
+        <Sheet
+          open={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          section={section}
+          onSection={setSection}
+          feed={feed}
+          onFeed={(id) => {
+            setFeed(id);
+            setTopicId(null);
+            setSheetOpen(false);
+          }}
+          groups={groups}
+          prefs={prefs}
+          onPref={(key, value) => setPrefs((prev) => ({ ...prev, [key]: value }))}
+        />
+      </div>
     </>
   );
 }
