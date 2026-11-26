@@ -206,7 +206,12 @@ let topicId = 0;
   const response = await hit(`/dsh-glance/api/topic?id=${topicId}`);
   const payload = json(response);
   check("正文 200", response.statusCode === 200, String(response.statusCode));
-  check("正文有标题与 HTML", String(payload?.html ?? "").length > 0, JSON.stringify(payload)?.slice(0, 200));
+  // 标题必须有；正文 HTML 可能为空（刚发布的主题没有正文），所以只断言字段存在
+  check(
+    "正文有标题与 html 字段",
+    String(payload?.title ?? "").length > 0 && typeof payload?.html === "string",
+    JSON.stringify(payload)?.slice(0, 200),
+  );
 
   const replies = json(await hit(`/dsh-glance/api/replies?topicId=${topicId}`));
   check("回复 ok", replies?.ok === true, JSON.stringify(replies)?.slice(0, 200));
