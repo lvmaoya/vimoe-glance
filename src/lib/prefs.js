@@ -65,7 +65,7 @@ export function loadPrefs() {
   }
 }
 
-/** 只存外观，绝不存 feed / topicId / 标题这类「刚在看什么」。 */
+/** 只存外观，不存任何任务内容。 */
 export function savePrefs(prefs) {
   try {
     localStorage.setItem(KEY, JSON.stringify(prefs));

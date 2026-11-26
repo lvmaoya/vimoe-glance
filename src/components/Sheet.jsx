@@ -2,10 +2,7 @@ import { useEffect } from "react";
 import { Select } from "./Select";
 import { PREFS } from "../lib/prefs";
 
-const SECTIONS = [
-  { id: "content", label: "内容" },
-  { id: "look", label: "外观" },
-];
+const SECTIONS = [{ id: "look", label: "外观" }];
 
 /**
  * 设置弹窗。规格全部量自 Harness 官方设置面板：
@@ -13,7 +10,7 @@ const SECTIONS = [
  *   左栏 188 / 条目 40 高、12 圆角、14px
  *   标题栏横贯顶部，右侧 28×28 圆形关闭
  */
-export function Sheet({ open, onClose, section, onSection, feed, onFeed, groups, prefs, onPref }) {
+export function Sheet({ open, onClose, section, onSection, prefs, onPref }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (event) => {
@@ -27,8 +24,6 @@ export function Sheet({ open, onClose, section, onSection, feed, onFeed, groups,
   }, [open, onClose]);
 
   if (!open) return null;
-
-  const currentGroup = groups.find((g) => g.children.some((c) => c.id === feed));
 
   return (
     <div className="dg-veil" onPointerDown={(event) => event.target === event.currentTarget && onClose()}>
@@ -58,28 +53,11 @@ export function Sheet({ open, onClose, section, onSection, feed, onFeed, groups,
           </nav>
 
           <div className="dg-pane">
-            {section === "content" ? (
-              <>
-                <Row label="板块" desc="内容来源。热榜与最新来自全站，其余按节点取">
-                  <Select groups={groups} value={feed} onChange={(id) => onFeed(id)} />
-                </Row>
-                {currentGroup && (
-                  <p className="dg-hint">
-                    当前在「{currentGroup.label}」，同级节点见下拉；每个节点固定 10 条（V 站 API 上限）。
-                  </p>
-                )}
-              </>
-            ) : (
-              PREFS.map((pref) => (
-                <Row key={pref.key} label={pref.label} desc={pref.desc}>
-                  <Select
-                    options={pref.options}
-                    value={prefs[pref.key]}
-                    onChange={(id) => onPref(pref.key, id)}
-                  />
-                </Row>
-              ))
-            )}
+            {PREFS.map((pref) => (
+              <Row key={pref.key} label={pref.label} desc={pref.desc}>
+                <Select options={pref.options} value={prefs[pref.key]} onChange={(id) => onPref(pref.key, id)} />
+              </Row>
+            ))}
           </div>
         </div>
       </div>

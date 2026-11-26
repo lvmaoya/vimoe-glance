@@ -1,13 +1,13 @@
 {
-  "name": "dsh-vimoe-glance",
-  "version": "0.2.0",
+  "name": "dsh-glance",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "V 站速记：在 DeepSeek Harness 里用热键呼出的只读 V2EX 摸鱼小窗（纯 API 取数 + React 前端）",
+  "description": "速记：在 DSH 里呼出的自包含小窗，默认是 Todo，可切到订阅",
   "main": "index.js",
   "files": [
     "index.js",
-    "client.js"
+    "dist/client.js"
   ],
   "scripts": {
     "build": "vite build",
