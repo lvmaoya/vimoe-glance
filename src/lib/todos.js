@@ -104,3 +104,9 @@ export function remainingCount(data) {
 export function doneCount(data) {
   return data.todos.filter((t) => t.done).length;
 }
+
+/** 标题栏用：今天 + 月日 + 星期，如「8月14日 周四」。 */
+export function todayLabel(date = new Date()) {
+  const weekday = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][date.getDay()];
+  return `${date.getMonth() + 1}月${date.getDate()}日 ${weekday}`;
+}

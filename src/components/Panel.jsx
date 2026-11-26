@@ -3,7 +3,7 @@ import { Sheet } from "./Sheet";
 import { Todos } from "./Todos";
 import { Sites } from "./Sites";
 import { PREFS, loadPrefs, savePrefs } from "../lib/prefs";
-import { loadData, newId, remainingCount, saveData } from "../lib/todos";
+import { loadData, newId, saveData, todayLabel } from "../lib/todos";
 
 const MIN_W = 320;
 const MIN_H = 280;
@@ -150,8 +150,6 @@ export function Panel() {
     window.addEventListener("pointerup", up);
   }, []);
 
-  const remaining = remainingCount(data);
-
   return (
     <div
       className="dg-root"
@@ -204,7 +202,7 @@ export function Panel() {
             </button>
 
             <span className="dg-mode" aria-live="polite">
-              {mode === "todo" ? (remaining > 0 ? `${remaining}` : "待办") : "订阅"}
+              {mode === "todo" ? todayLabel() : "订阅"}
             </span>
 
             <button

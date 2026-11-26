@@ -47,11 +47,12 @@
   --dg-code: var(--dsw-alias-markdown-code-block);
 
   /* 层次感：与宿主菜单/对话框同一套阴影 */
-  --dg-shadow-menu: var(--dsw-elevation-prominent);
+  /* 低阴影：elevation-prominent 对这个小窗太重，换成轻两层 */
+  --dg-shadow-menu: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.08);
   --dg-mask: var(--dsw-alias-bg-mask-1);
   --dg-mask-blur: var(--dsw-mask-blur);
 
-  --dg-radius: 12px;
+  --dg-radius: 20px;
   --dg-fs: 13px;
   --dg-row-py: 10px;
 }
@@ -63,8 +64,8 @@
 /* 预设：字号 / 圆角 / 密度 */
 .dg-root[data-font="sm"] { --dg-fs: 12px; }
 .dg-root[data-font="lg"] { --dg-fs: 14px; }
-.dg-root[data-radius="sm"] { --dg-radius: 6px; }
-.dg-root[data-radius="lg"] { --dg-radius: 18px; }
+.dg-root[data-radius="sm"] { --dg-radius: 10px; }
+.dg-root[data-radius="lg"] { --dg-radius: 28px; }
 .dg-root[data-density="sm"] { --dg-row-py: 7px; }
 .dg-root[data-density="lg"] { --dg-row-py: 13px; }
 
@@ -557,7 +558,15 @@
   position: relative;
   background: transparent;
 }
+/*
+  高亮完全交给 CSS：
+  :hover 由浏览器维护，鼠标移出窗口/快速划过都不会卡住；
+  data-on 只留给键盘选中的那一行。
+*/
+.dg-row:hover,
 .dg-row[data-on="1"] { background: var(--dg-field); }
+/* 拖动中的行不要被 hover 底色干扰 */
+.dg-row[data-dragging="1"]:hover { background: var(--dg-bg); }
 .dg-row[data-done="1"] .dg-row-text { color: var(--dg-faint); text-decoration: line-through; }
 
 /* 拖动中的那一行：提起来，压在别人上面，跟随指针 */

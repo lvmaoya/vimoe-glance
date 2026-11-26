@@ -56,9 +56,19 @@ useSortable({ id: todo.id, disabled: editing })
   否则拖拽监听会抢走点击
 - 编辑时 `disabled: true`，否则选文字会变成拖行
 
-高亮分 `hover` 和 `cursor` 两套状态：鼠标进某行就亮、移出列表就灭；
-键盘 ↑↓ 用 `cursor` 选中，鼠标一移动就让位。
-只用一个状态的话，鼠标移走后高亮会一直留在那一行。
+高亮：`hover` 完全交给 CSS `:hover`，`cursor` 只留给键盘选中的行。
+
+一开始 hover 也用 React state 记（`onMouseEnter` 写、`onMouseLeave` 清），
+结果是最后一项的高亮经常消不掉 —— 鼠标快速划出列表或直接移出窗口时
+`mouseleave` 不一定触发，state 就永远停在那一行。改成纯 CSS 后由浏览器维护，
+不可能残留。
+
+### 外观
+
+- 标题栏显示今天的日期（`11月26日 周四`），不再是待办数量
+- 圆角默认 20px（设置里可选 10 / 20 / 28）
+- 阴影刻意做轻：宿主原生的 `elevation-prominent` 对这个小窗太重，
+  换成 `0 0 0 0.5px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.08)`
 
 ### 布局
 

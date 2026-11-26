@@ -34,7 +34,6 @@ export function Todos({ data, onChange, onScrollState }) {
   const [draft, setDraft] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [editingText, setEditingText] = useState("");
-  const [hover, setHover] = useState(-1);
   const [cursor, setCursor] = useState(-1);
   const inputRef = useRef(null);
   const listRef = useRef(null);
@@ -111,7 +110,6 @@ export function Todos({ data, onChange, onScrollState }) {
 
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
-        setHover(-1); // 键盘接管，鼠标高亮让位
         setCursor((c) => {
           const start = c < 0 ? (event.key === "ArrowDown" ? 0 : data.todos.length - 1) : c;
           return Math.max(0, Math.min(data.todos.length - 1, start + (event.key === "ArrowDown" ? 1 : -1)));
@@ -146,7 +144,6 @@ export function Todos({ data, onChange, onScrollState }) {
         className="dg-todo-list"
         ref={listRef}
         onScroll={reportScroll}
-        onMouseLeave={() => setHover(-1)}
       >
         {data.todos.length === 0 && <div className="dg-empty">还没有任务，下面输入框里写一条</div>}
 
@@ -156,7 +153,7 @@ export function Todos({ data, onChange, onScrollState }) {
               <Row
                 key={todo.id}
                 todo={todo}
-                highlighted={hover === index || cursor === index}
+                highlighted={cursor === index}
                 editing={editingId === todo.id}
                 editingText={editingText}
                 onEditingText={setEditingText}
@@ -168,10 +165,7 @@ export function Todos({ data, onChange, onScrollState }) {
                 onStartEdit={startEdit}
                 onToggle={() => onChange(toggleTodo(data, todo.id))}
                 onRemove={() => onChange(removeTodo(data, todo.id))}
-                onHover={() => {
-                  setHover(index);
-                  setCursor(-1); // 鼠标进来就别留着键盘选中
-                }}
+                onHover={() => setCursor(-1)}
               />
             ))}
           </SortableContext>
