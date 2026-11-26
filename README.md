@@ -32,7 +32,7 @@ dist/client.js    单文件产物（JS + CSS 内联），由 index.js 原样返�
 | 完成 | 点左边方框（已完成的留在原位并划掉，不会消失） |
 | 编辑 | 双击文字，回车确认 / Esc 取消 |
 | 删除 | 点行尾 ×，或选中后按 Delete |
-| **排序** | 按住行内**任意位置**上下拖（不只是左边的点）|
+| **排序** | 按住行内**任意位置**上下拖 |
 | 选择 | ↑ ↓ 移动，E 编辑，Space 完成 |
 
 筛选、分类、截止日期都去掉了 —— 一个 list 就够用，复杂的东西进设置。
@@ -47,7 +47,7 @@ dist/client.js    单文件产物（JS + CSS 内联），由 index.js 原样返�
 useSortable({ id: todo.id, disabled: editing })
 ```
 
-- 整行铺 `listeners`，所以拖 item 任意位置都行
+- 整行铺 `listeners`，所以拖 item 任意位置都行；行首不需要额外的拖动手柄图标
 - `verticalListSortingStrategy` 让其他行实时让位
 - `transition` 提供 FLIP 位移动画
 - `PointerSensor` 的 `activationConstraint.distance = 4`，
@@ -55,6 +55,16 @@ useSortable({ id: todo.id, disabled: editing })
 - 勾选框/删除按钮/编辑框在 `onPointerDown` 里 `stopPropagation()`，
   否则拖拽监听会抢走点击
 - 编辑时 `disabled: true`，否则选文字会变成拖行
+
+高亮分 `hover` 和 `cursor` 两套状态：鼠标进某行就亮、移出列表就灭；
+键盘 ↑↓ 用 `cursor` 选中，鼠标一移动就让位。
+只用一个状态的话，鼠标移走后高亮会一直留在那一行。
+
+### 布局
+
+滚动只发生在 `.dg-todo-list` 内部，输入框是固定页脚 ——
+外层 `.dg-scroll` 不再包住输入框（`.dg-scroll-flat`）。
+否则列表一长，输入框会被推出可视区，想加任务还得先滚到底。
 
 体积代价：200.7 KB → 246.9 KB（+46 KB，gzip 后 73.5 KB）。
 

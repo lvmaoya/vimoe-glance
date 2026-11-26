@@ -144,6 +144,10 @@
 
 .dg-scroll { position: relative; flex: 1 1 auto; min-height: 0; }
 
+/* 待办模式：滚动发生在列表内部，外层的渐隐交给 .dg-todo 自己撑满 */
+.dg-scroll-flat { display: flex; flex-direction: column; overflow: hidden; }
+.dg-scroll-flat > .dg-todo { flex: 1 1 auto; min-height: 0; }
+
 /* 用上下两道渐变替滚动条 */
 .dg-scroll::before,
 .dg-scroll::after {
@@ -522,10 +526,13 @@
 /* —— 列表 —— */
 .dg-todo-list {
   flex: 1 1 auto;
-  overflow: auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   scrollbar-width: none;
   -ms-overflow-style: none;
   padding: 0 8px;
+  overscroll-behavior: contain;
 }
 .dg-todo-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .dg-todo-list:has(.dg-row[data-dragging="1"]) { user-select: none; }
@@ -554,31 +561,10 @@
   opacity: 0.96;
 }
 /* 其他行让位时不要有 hover 底色，免得看着乱 */
-.dg-row[data-dragging="1"] .dg-grip-dots { opacity: 1; }
 .dg-row[data-dragging="1"] .dg-row-x { opacity: 0; }
 
-/* 三点拖动手柄：竖排，暗示可以上下拖 */
-.dg-grip-dots {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0 3px;
-  cursor: grab;
-  opacity: 0;
-  transition: opacity 120ms ease;
-}
-.dg-grip-dots i {
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: var(--dg-faint);
-}
-.dg-row:hover .dg-grip-dots { opacity: 1; }
 /* 编辑态：光标回到文本，别显示抓取手型 */
 .dg-row:has(.dg-row-edit) { cursor: text; }
-.dg-row:has(.dg-row-edit) .dg-grip-dots { opacity: 0.25; }
-.dg-row[data-dragging="1"] .dg-grip-dots { cursor: grabbing; opacity: 1; }
 
 .dg-tick {
   flex: 0 0 auto;

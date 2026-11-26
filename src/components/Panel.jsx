@@ -222,11 +222,17 @@ export function Panel() {
             </button>
           </div>
 
-          <div className="dg-scroll" data-top={fade.top ? "1" : "0"} data-bottom={fade.bottom ? "1" : "0"}>
-            <div className="dg-body" ref={bodyRef} onScroll={updateFade}>
-              {mode === "todo" ? (
-                <Todos data={data} onChange={setData} />
-              ) : (
+          {/*
+            Todo 模式：滚动交给列表自己（输入框是固定页脚，不该跟着滚），
+            所以这里不套 .dg-scroll；订阅模式仍是整块滚动。
+          */}
+          {mode === "todo" ? (
+            <div className="dg-scroll dg-scroll-flat" data-top={fade.top ? "1" : "0"} data-bottom={fade.bottom ? "1" : "0"}>
+              <Todos data={data} onChange={setData} onScrollState={setFade} />
+            </div>
+          ) : (
+            <div className="dg-scroll" data-top={fade.top ? "1" : "0"} data-bottom={fade.bottom ? "1" : "0"}>
+              <div className="dg-body" ref={bodyRef} onScroll={updateFade}>
                 <Sites
                   data={data}
                   onChange={setData}
@@ -239,9 +245,9 @@ export function Panel() {
                   }}
                   onRemove={(id) => setData((prev) => ({ ...prev, sites: prev.sites.filter((s) => s.id !== id) }))}
                 />
-              )}
+              </div>
             </div>
-          </div>
+          )}
 
           {["n", "s", "e", "w", "ne", "nw", "se", "sw"].map((dir) => (
             <div key={dir} className={`dg-grip dg-grip-${dir}`} onPointerDown={(event) => resize(event, dir)} />
