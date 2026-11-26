@@ -8,48 +8,94 @@
  * 所有样式都收在 .dg-* 类名下，变量挂在根节点上。
  */
 
+/*
+ * 配色直接取宿主的设计系统（@deepseek-ai/dsh-client-ui-theme 里的语义 token），
+ * 不去猜颜色：宿主换主题、切深浅色，我们自动跟着变。
+ * 每个 var() 后面都带本地兜底 —— 万一宿主改了 token 名，
+ * 界面退化成下面这份量出来的值，而不是变成透明或黑底。
+ */
 .dg-root {
   position: fixed;
   right: 14px;
   bottom: 14px;
   z-index: 2147483000;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  color-scheme: light dark;
+  /* 字体也用宿主的：它自己定义了 --dsw-font-family */
+  font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
 
-  --dg-bg: #ffffff;
-  --dg-fg: #1f2328;
-  --dg-dim: #5a6472;
-  --dg-line: rgba(0, 0, 0, 0.055);
-  --dg-hover: rgba(0, 0, 0, 0.045);
-  --dg-field: #f5f6f7;
-  --dg-field-hover: #ebeef2;
+  /* 表面与文字 */
+  --dg-bg: var(--dsw-alias-bg-layer-2, #fff);
+  --dg-surface: var(--dsw-alias-bg-layer-3, #fff);
+  --dg-fg: var(--dsw-alias-label-primary, #0f1115);
+  --dg-dim: var(--dsw-alias-label-secondary, #61666b);
+  --dg-faint: var(--dsw-alias-label-tertiary, #81858c);
+
+  /* 线条与交互态 */
+  --dg-line: var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.1));
+  --dg-line-strong: var(--dsw-alias-border-l3, rgba(0, 0, 0, 0.12));
+  --dg-hover: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, 0.06));
+  --dg-active: var(--dsw-alias-interactive-bg-active, rgba(38, 49, 72, 0.1));
+
+  /*
+   * 控件表面：宿主官方设置面板的选择器用的就是 --dsw-specific-selector
+   * （浅色 #f9fafb / 深色 #353638），不是 bg-layer-3（那在浅色下是纯白）。
+   */
+  --dg-field: var(--dsw-specific-selector, #f9fafb);
+  --dg-field-hover: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, 0.06));
+  /* 选中态：宿主 Pill / ghost-active 用的那组 */
+  --dg-selected: var(--dsw-alias-button-ghost-active-fill, #ebeef2);
+
+  /* 强调与状态 */
+  --dg-link: var(--dsw-alias-link, #4176e6);
+  --dg-error: var(--dsw-alias-state-error-primary, #e5484d);
+  --dg-code: var(--dsw-alias-markdown-code-block, #f6f7f8);
+
+  /* 层次感：与宿主菜单/对话框同一套阴影 */
+  --dg-shadow-menu: var(--dsw-elevation-prominent, 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 3px 8px rgba(0, 0, 0, 0.04), 0 0 20px rgba(0, 0, 0, 0.05));
+  --dg-mask: var(--dsw-alias-bg-mask-1, rgba(0, 0, 0, 0.24));
+  --dg-mask-blur: var(--dsw-mask-blur, blur(2px));
+
   --dg-radius: 12px;
   --dg-fs: 13px;
   --dg-row-py: 10px;
 }
 
-.dg-root[data-theme="dark"] {
-  color-scheme: dark;
-  --dg-bg: #1b1d21;
-  --dg-fg: #e6e8ea;
-  --dg-dim: #9aa4b0;
-  --dg-line: rgba(255, 255, 255, 0.07);
-  --dg-hover: rgba(255, 255, 255, 0.08);
-  --dg-field: #26282d;
-  --dg-field-hover: #2f3238;
+/*
+ * 宿主自己管深浅色（body[data-ds-dark-theme]），token 会自动切换，
+ * 所以这里不需要再写一套深色值。只有「强制浅/深」时才手动顶掉 token。
+ */
+.dg-root[data-theme="light"] {
+  --dg-bg: #fff;
+  --dg-surface: #fff;
+  --dg-fg: #0f1115;
+  --dg-dim: #61666b;
+  --dg-faint: #81858c;
+  --dg-line: rgba(0, 0, 0, 0.1);
+  --dg-line-strong: rgba(0, 0, 0, 0.12);
+  --dg-hover: rgba(38, 49, 72, 0.06);
+  --dg-active: rgba(38, 49, 72, 0.1);
+  --dg-field: #f4f5f6;
+  --dg-field-hover: rgba(38, 49, 72, 0.06);
+  --dg-link: #4176e6;
+  --dg-code: #f6f7f8;
+  --dg-mask: rgba(0, 0, 0, 0.24);
 }
 
-@media (prefers-color-scheme: dark) {
-  .dg-root[data-theme="auto"] {
-    color-scheme: dark;
-    --dg-bg: #1b1d21;
-    --dg-fg: #e6e8ea;
-    --dg-dim: #9aa4b0;
-    --dg-line: rgba(255, 255, 255, 0.07);
-    --dg-hover: rgba(255, 255, 255, 0.08);
-    --dg-field: #26282d;
-    --dg-field-hover: #2f3238;
-  }
+.dg-root[data-theme="dark"] {
+  --dg-bg: #232324;
+  --dg-surface: #2c2c2e;
+  --dg-fg: #f9fafb;
+  --dg-dim: #adb2b8;
+  --dg-faint: #81858c;
+  --dg-line: rgba(255, 255, 255, 0.12);
+  --dg-line-strong: rgba(255, 255, 255, 0.16);
+  --dg-hover: rgba(255, 255, 255, 0.08);
+  --dg-active: rgba(255, 255, 255, 0.14);
+  --dg-field: #353638;
+  --dg-field-hover: rgba(255, 255, 255, 0.08);
+  --dg-selected: #43454a;
+  --dg-link: #679efe;
+  --dg-code: #2c2c2e;
+  --dg-mask: rgba(0, 0, 0, 0.5);
 }
 
 /* 预设：字号 / 圆角 / 密度 */
@@ -193,9 +239,12 @@
   display: flex;
   gap: 10px;
   margin-top: 4px;
+  min-width: 0;
   font-size: 11px;
   color: var(--dg-dim);
 }
+/* 让 truncate 在 flex 子项里真正生效 */
+.dg-item-meta > span { min-width: 0; }
 .dg-empty { padding: 30px 14px; text-align: center; font-size: 12px; color: var(--dg-dim); }
 
 /* —— 正文 —— */
@@ -203,10 +252,11 @@
 .dg-topic-title { margin: 0 0 6px; font-size: 15px; line-height: 1.5; font-weight: 600; }
 .dg-topic-content { margin-top: 10px; line-height: 1.7; word-break: break-word; }
 .dg-topic-content img { max-width: 100%; height: auto; }
-.dg-topic-content a { color: #2563eb; text-decoration: none; }
+.dg-topic-content a { color: var(--dg-link); text-decoration: none; }
+.dg-topic-content a:hover { text-decoration: underline; }
 .dg-topic-content pre {
   overflow: auto;
-  background: var(--dg-field);
+  background: var(--dg-code);
   padding: 8px;
   border-radius: 6px;
   font-size: 12px;
@@ -224,6 +274,7 @@
 /* —— 错误态：纯文字按钮 —— */
 .dg-state { padding: 34px 20px; text-align: center; font-size: 12px; line-height: 1.75; }
 .dg-state-text { color: var(--dg-dim); }
+.dg-state-text[data-error="1"] { color: var(--dg-error); }
 .dg-text-btn {
   margin-top: 14px;
   padding: 2px 0;
@@ -253,9 +304,9 @@
   pointer-events: none;
 }
 .dg-fish { display: block; overflow: visible; }
-.dg-fish-body { fill: #8b949e; animation: dg-fade-body 1.15s ease-in-out infinite; }
+.dg-fish-body { fill: var(--dg-faint); animation: dg-fade-body 1.15s ease-in-out infinite; }
 .dg-fish-tail {
-  fill: #8b949e;
+  fill: var(--dg-faint);
   transform-origin: 29px 9px;
   animation: dg-fade-tail 1.15s ease-in-out infinite, dg-wag 1.15s ease-in-out infinite;
 }
@@ -288,8 +339,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.16);
-  padding: 16px;
+  background: var(--dg-mask);
+  backdrop-filter: var(--dg-mask-blur);
+  padding: 24px;
 }
 
 .dg-sheet {
@@ -302,10 +354,8 @@
   border-radius: 32px;
   background: var(--dg-bg);
   color: var(--dg-fg);
-  box-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.16),
-    0 3px 8px rgba(0, 0, 0, 0.04),
-    0 24px 60px rgba(0, 0, 0, 0.18);
+  /* 与宿主菜单/对话框同一套立体感 */
+  box-shadow: var(--dg-shadow-menu);
   font-size: 14px;
 }
 
@@ -365,7 +415,7 @@
   transition: opacity 0.14s ease, background 0.14s ease;
 }
 .dg-side-item:hover { opacity: 0.9; }
-.dg-side-item[data-on="1"] { opacity: 1; background: var(--dg-hover); }
+.dg-side-item[data-on="1"] { opacity: 1; background: var(--dg-selected); }
 
 .dg-pane {
   flex: 1 1 auto;
@@ -389,8 +439,9 @@
 .dg-hint { margin: 4px 0 0; font-size: 12px; line-height: 18px; color: var(--dg-dim); }
 
 /* —— 选择器 —— */
+/* 选择器沿用宿主 Button 的胶囊几何：h36 / r18 / padding 0 14 / 14px */
 .dg-select {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 12px;
   height: 36px;
@@ -399,14 +450,15 @@
   border: 0;
   border-radius: 18px;
   background: var(--dg-field);
-  color: inherit;
+  color: var(--dg-fg);
   font: inherit;
   font-size: 14px;
-  line-height: 1;
+  line-height: 22px;
   cursor: pointer;
   transition: background 0.14s ease;
 }
-.dg-select:hover, .dg-select[aria-expanded="true"] { background: var(--dg-field-hover); }
+.dg-select:hover:not(:disabled) { background: var(--dg-field-hover); }
+.dg-select[aria-expanded="true"] { background: var(--dg-field-hover); }
 .dg-chevron {
   width: 14px;
   height: 14px;
@@ -428,39 +480,40 @@
   right: 0;
   top: calc(100% + 6px);
   z-index: 20;
-  min-width: 180px;
+  min-width: 218px;
+  max-width: 360px;
   max-height: min(380px, calc(100vh - 220px));
   overflow: auto;
   padding: 4px;
   border-radius: 20px;
-  background: var(--dg-bg);
-  box-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.08),
-    0 3px 8px rgba(0, 0, 0, 0.06),
-    0 16px 40px rgba(0, 0, 0, 0.14);
+  background: var(--dg-surface);
+  box-shadow: var(--dg-shadow-menu);
   scrollbar-width: none;
 }
 .dg-pop::-webkit-scrollbar { width: 0; height: 0; display: none; }
-.dg-pop-group { font-size: 11px; line-height: 18px; padding: 8px 10px 4px; opacity: 0.45; }
+.dg-pop-group { font-size: 12px; line-height: 18px; padding: 8px 10px 4px; color: var(--dg-faint); }
+/* 选项沿用宿主 Menu.item：min-height 40 / padding 8 10 / r10 / 14px */
 .dg-option {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
-  height: 40px;
+  min-height: 40px;
   box-sizing: border-box;
   padding: 8px 10px;
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: inherit;
+  color: var(--dg-fg);
   font: inherit;
   font-size: 14px;
+  line-height: 22px;
   text-align: left;
   cursor: pointer;
   transition: background 0.12s ease;
 }
 .dg-option:hover { background: var(--dg-hover); }
+.dg-option[data-on="1"] { background: var(--dg-selected); }
 .dg-check {
   width: 14px;
   height: 14px;

@@ -43,7 +43,7 @@ export function Select({ value, options, onChange, groups }) {
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="whitespace-nowrap">{current?.label ?? ""}</span>
+        <span className="truncate">{current?.label ?? ""}</span>
         <svg viewBox="0 0 14 14" className="dg-chevron" aria-hidden="true">
           <path d="M3.4 5.4 7 9 10.6 5.4" />
         </svg>

@@ -36,6 +36,45 @@ dist/client.js    单文件产物（JS + CSS 内联），由 index.js 原样返�
 
 多个 `node_name` 合并请求也试过：只返回最后一个节点的 10 条。
 
+### 用宿主的设计系统，不自己编颜色
+
+配色全部取宿主的语义 token（定义在 `@deepseek-ai/dsh-client-ui-theme`），
+不猜色值，宿主切深浅色我们自动跟着变：
+
+| 我们的变量 | 宿主的 token | 用途 |
+|---|---|---|
+| `--dg-bg` | `--dsw-alias-bg-layer-2` | 面板与弹窗表面 |
+| `--dg-fg` | `--dsw-alias-label-primary` | 主文字 |
+| `--dg-dim` | `--dsw-alias-label-secondary` | 次要文字 |
+| `--dg-faint` | `--dsw-alias-label-tertiary` | 弱化文字、鱼的填充 |
+| `--dg-line` | `--dsw-alias-border-l2` | 分隔线 |
+| `--dg-hover` | `--dsw-alias-interactive-bg-hover` | 悬停 |
+| `--dg-field` | `--dsw-specific-selector` | 选择器底色 |
+| `--dg-selected` | `--dsw-alias-button-ghost-active-fill` | 选中项 |
+| `--dg-shadow-menu` | `--dsw-elevation-prominent` | 弹窗与下拉的立体感 |
+| `--dg-mask` | `--dsw-alias-bg-mask-1` | 遮罩 |
+
+每个引用都带**本地兜底值**：宿主万一改了 token 名，界面退化成量出来的硬编码值，
+而不是变成透明或黑底。
+
+一个容易踩的坑：`bg-layer-3` 在浅色主题下是**纯白**，不是灰。
+官方设置面板的选择器用的是 `--dsw-specific-selector`（浅 `#f5f6f7` / 深 `#353638`），
+用错那个 token 选择器就会变成一片白。
+
+### 组件规格来自宿主的组件库
+
+`@deepseek-ai/dsh-client-ui-primitives` 里有 Button / Menu / Modal / Pill 等成品组件，
+每个 `.module.css` 都标了对应的 figma 节点。但它依赖 react 和 26 个 CSS 模块，
+注入脚本只能加载单文件，所以**照抄规格、自己实现**：
+
+| 我们的组件 | 抄自 | 关键数值 |
+|---|---|---|
+| 选择器 | `Button`（figma 1:155） | h36 / r18 / padding 0 14 / 14px |
+| 下拉卡片 | `Menu.list`（figma 122:9481） | r20 / padding 4 / min-width 218 / elevation-prominent |
+| 下拉选项 | `Menu.item` | min-height 40 / padding 8 10 / r10 / 14px |
+| 弹窗遮罩 | `Modal` | `bg-mask-1` + `blur(2px)` |
+
+
 ## 前端
 
 细节规格（面板尺寸、选择器、下拉、鱼、渐隐阴影、快捷键、Esc 层级）见下方各节，

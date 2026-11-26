@@ -277,7 +277,9 @@ export function Panel() {
                 {loading && <Fish />}
                 {error ? (
                   <div className="dg-state">
-                    <div className="dg-state-text">{error}</div>
+                    <div className="dg-state-text" data-error="1">
+                      {error}
+                    </div>
                     <button type="button" className="dg-text-btn" onClick={() => (inTopic ? setTopicId(topicId) : loadFeed(feed))}>
                       重试
                     </button>
@@ -291,9 +293,9 @@ export function Panel() {
                         <button type="button" className="dg-item" onClick={() => setTopicId(item.id)}>
                           <span className="dg-item-title">{item.title}</span>
                           <span className="dg-item-meta">
-                            {item.node && <span>{item.node}</span>}
-                            {item.author && <span>{item.author}</span>}
-                            {item.replies > 0 && <span>{item.replies} 回复</span>}
+                            {item.node && <span className="truncate">{item.node}</span>}
+                            {item.author && <span className="shrink-0">{item.author}</span>}
+                            {item.replies > 0 && <span className="shrink-0">{item.replies} 回复</span>}
                           </span>
                         </button>
                       </li>
@@ -341,9 +343,9 @@ function TopicView({ topic, loading }) {
     <article className="dg-topic">
       <h2 className="dg-topic-title">{topic.title}</h2>
       <div className="dg-item-meta">
-        {topic.node && <span>{topic.node}</span>}
-        {topic.author && <span>{topic.author}</span>}
-        {topic.replies > 0 && <span>{topic.replies} 回复</span>}
+        {topic.node && <span className="truncate">{topic.node}</span>}
+        {topic.author && <span className="shrink-0">{topic.author}</span>}
+        {topic.replies > 0 && <span className="shrink-0">{topic.replies} 回复</span>}
       </div>
       <div className="dg-topic-content" dangerouslySetInnerHTML={{ __html: sanitize(topic.html) }} />
       {(topic.replies ?? []).length > 0 && (
