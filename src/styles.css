@@ -63,6 +63,14 @@
     要改一起改，不要各自算。
   */
   --dg-inset-x: 12px;
+
+  /*
+    面板头高度。头部不在内容区里，所以内容区居中 ≠ 面板居中 ——
+    两者差正好是头高的一半。加载态的鱼要补这个差，
+    否则人眼拿整个面板当参照，会觉得鱼偏下。
+    改头高时这里也跟着改，不要在两处各写一个数。
+  */
+  --dg-head-h: 51px;
 }
 
 /*
@@ -118,7 +126,7 @@
 
 .dg-head {
   flex: 0 0 auto;
-  height: 51px;
+  height: var(--dg-head-h);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -295,10 +303,18 @@
   inset: 0;
 }
 
-/* 占满内容区，用 flex 真居中（不是靠 padding 假装居中） */
+/*
+  占满内容区，用 flex 真居中。
+
+  bottom 多留一个头高：内容区是「面板减去头部」，在它里面居中
+  得到的位置比面板中心低一个头高的一半。人眼把整个面板当参照，
+  所以这里把居中的框往上挪半个头高 —— 视觉上才是正的。
+  实测量化：不补时鱼心 508、面板心 482，差 25.5px = 51/2。
+*/
 .dg-fish-layer {
   position: absolute;
   inset: 0;
+  bottom: var(--dg-head-h);
   display: flex;
   align-items: center;
   justify-content: center;
