@@ -426,7 +426,8 @@ console.log("\n【树形结构】");
     // 第二个同域名：两个合成一个分组
     list = TR.addSourceAuto(list, { id: "s2", title: "B", url: "https://a.com/other" }, mk);
     ok("同域名合并成分组", list.length === 1 && TR.isGroup(list[0]), JSON.stringify(list.length));
-    ok("分组标题是域名", list[0].title === "a.com", list[0].title);
+    // 标题沿用原来那个源的名字（比裸域名好看）
+    ok("分组标题沿用原源标题", list[0].title === "A", list[0].title);
     ok("两个源都在组内", list[0].children.length === 2, String(list[0].children.length));
     ok("原来那个排在前面", list[0].children[0].id === "s1", list[0].children[0].id);
 
@@ -448,6 +449,11 @@ console.log("\n【树形结构】");
     const w1 = TR.addSourceAuto([], { id: "w1", url: "https://www.site.com/a" }, mk);
     const w2 = TR.addSourceAuto(w1, { id: "w2", url: "https://site.com/b" }, mk);
     ok("www 前缀不区分", w2.length === 1 && TR.isGroup(w2[0]), JSON.stringify(w2.length));
+
+    // 原源标题本身就是域名/包含域名时，分组标题退回域名
+    const h1 = TR.addSourceAuto([], { id: "h1", title: "site.com", url: "https://site.com/a" }, mk);
+    const h2 = TR.addSourceAuto(h1, { id: "h2", title: "site.com", url: "https://site.com/b" }, mk);
+    ok("原标题是域名时用域名当组名", h2[0].title === "site.com", h2[0].title);
   }
 
   // 域名提取

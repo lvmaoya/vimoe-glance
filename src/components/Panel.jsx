@@ -80,17 +80,20 @@ export function Panel() {
 
   const addSource = useCallback((url) => {
     const normalized = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+    // 标题优先用路径末段（有信息量），否则退回域名。
+    // 只用域名的话，同一个站加两个源会出现两个一模一样的标题，分不清谁是谁。
+    let title;
+    try {
+      const parsed = new URL(normalized);
+      const seg = parsed.pathname.split("/").filter(Boolean).pop() ?? "";
+      const name = seg.replace(/\.(xml|rss|atom|json)$/i, "").replace(/[-_]+/g, " ").trim();
+      title = name || parsed.hostname.replace(/^www\./i, "");
+    } catch {
+      title = normalized;
+    }
     setData((prev) => ({
       ...prev,
-      sources: addSourceAuto(
-        prev.sources,
-        {
-          id: newId(),
-          url: normalized,
-          title: normalized.replace(/^https?:\/\//, "").split("/")[0],
-        },
-        newId,
-      ),
+      sources: addSourceAuto(prev.sources, { id: newId(), url: normalized, title }, newId),
     }));
   }, []);
 
@@ -101,16 +104,6 @@ export function Panel() {
   /** 拖拽结束后整棵树替换成新顺序。 */
   const reorderSources = useCallback((next) => {
     setData((prev) => ({ ...prev, sources: next }));
-  }, []);
-
-  /** 展开/收起分组。折叠状态存盘，下次打开还是那样。 */
-  const toggleGroup = useCallback((id) => {
-    setData((prev) => {
-      const folded = new Set(prev.collapsed ?? []);
-      if (folded.has(id)) folded.delete(id);
-      else folded.add(id);
-      return { ...prev, collapsed: [...folded] };
-    });
   }, []);
 
   return (
@@ -191,8 +184,6 @@ export function Panel() {
         prefs={prefs}
         onPref={(key, value) => setPrefs((prev) => ({ ...prev, [key]: value }))}
         sources={data.sources}
-        collapsed={data.collapsed}
-        onToggleGroup={toggleGroup}
         onAddSource={addSource}
         onRemoveSource={removeSource}
         onReorderSources={reorderSources}

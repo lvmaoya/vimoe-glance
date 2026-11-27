@@ -223,11 +223,14 @@ export function addSourceAuto(nodes, source, makeId) {
     );
   }
 
-  // 2. 同域名的一级单源 → 合成分组，原来那个排前面
+  // 2. 同域名的一级单源 → 合成分组，原来那个排前面。
+  //    分组标题沿用原来那个源的标题（通常是有意义的名字，如「V2EX」），
+  //    比裸域名好看；只有原来那个标题本身就是域名时才用域名。
   const singleIndex = nodes.findIndex((n) => !isGroup(n) && hostOf(n.url) === host);
   if (singleIndex >= 0) {
     const single = nodes[singleIndex];
-    const group = { id: makeId(), title: host, children: [single, source] };
+    const looksLikeHost = !single.title || single.title === host || single.title.includes(host);
+    const group = { id: makeId(), title: looksLikeHost ? host : single.title, children: [single, source] };
     const out = [...nodes];
     out[singleIndex] = group;
     return out;

@@ -18,6 +18,8 @@ import { Select } from "./Select";
 import { PREFS } from "../lib/prefs";
 import { flatten, isGroup, moveNode, visibleIds } from "../lib/tree";
 
+const EMPTY = new Set();
+
 const SECTIONS = [
   { id: "sites", label: "订阅" },
   { id: "look", label: "外观" },
@@ -37,8 +39,6 @@ export function Sheet({
   prefs,
   onPref,
   sources,
-  collapsed,
-  onToggleGroup,
   onAddSource,
   onRemoveSource,
   onReorderSources,
@@ -84,12 +84,11 @@ export function Sheet({
             ))}
           </nav>
 
-          <div className="dg-pane">
+          {/* 订阅页内部自己有滚动区，外层别再滚一层 */}
+          <div className="dg-pane" data-scroll={section === "sites" ? "inner" : "outer"}>
             {section === "sites" ? (
               <SourceManager
                 sources={sources}
-                collapsed={collapsed}
-                onToggleGroup={onToggleGroup}
                 onAdd={onAddSource}
                 onRemove={onRemoveSource}
                 onReorder={onReorderSources}
@@ -118,7 +117,7 @@ export function Sheet({
  * 折叠的分组不接受拖入：子项不可见时目标位置是模糊的，
  * 与其猜用户想放哪儿，不如要求先展开。
  */
-function SourceManager({ sources, collapsed, onToggleGroup, onAdd, onRemove, onReorder }) {
+function SourceManager({ sources, onAdd, onRemove, onReorder }) {
   const [draft, setDraft] = useState("");
 
   const sensors = useSensors(
@@ -126,9 +125,8 @@ function SourceManager({ sources, collapsed, onToggleGroup, onAdd, onRemove, onR
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  // 折叠集合用 Set 判断更快；同时给 flatten 用
-  const folded = useMemo(() => new Set(collapsed ?? []), [collapsed]);
-  const rows = useMemo(() => flatten(sources, folded), [sources, folded]);
+  // 不再有折叠：分组永远展开，所以传空集合
+  const rows = useMemo(() => flatten(sources, EMPTY), [sources]);
   const ids = useMemo(() => rows.map((r) => r.id), [rows]);
 
   // 第一个叶子就是小窗里显示的那个
@@ -141,7 +139,6 @@ function SourceManager({ sources, collapsed, onToggleGroup, onAdd, onRemove, onR
     <div className="dg-manage">
       <div className="dg-manage-head">
         <div className="dg-set-title">订阅源</div>
-        <div className="dg-set-desc">小窗显示第一个源，拖动可调整顺序或移进分组</div>
       </div>
 
       <form
@@ -179,11 +176,8 @@ function SourceManager({ sources, collapsed, onToggleGroup, onAdd, onRemove, onR
             const target = rows.find((r) => r.id === over.id);
             if (!dragging || !target) return;
 
-            // 分组不能拖进分组；分组也不能拖到折叠组里（看不见）
+            // 分组不能拖进分组（会把两层变三层）
             if (isGroup(dragging.node) && target.parentId) return;
-            if (target.parentId && folded.has(target.parentId) && dragging.parentId !== target.parentId) {
-              return;
-            }
 
             const next = moveNode(sources, String(active.id), String(over.id));
             if (next !== sources) onReorder(next);
@@ -196,8 +190,6 @@ function SourceManager({ sources, collapsed, onToggleGroup, onAdd, onRemove, onR
                   key={row.id}
                   row={row}
                   current={row.id === firstId}
-                  folded={folded.has(row.id)}
-                  onToggleGroup={() => onToggleGroup(row.id)}
                   onRemove={() => onRemove(row.id)}
                 />
               ))}
@@ -218,7 +210,7 @@ function SourceManager({ sources, collapsed, onToggleGroup, onAdd, onRemove, onR
  * 但行内有按钮（折叠箭头、删除），按住它们时不能被当成拖动起点，
  * 所以拦掉指针事件冒泡。这也是待办列表里勾选框的做法。
  */
-function SourceRow({ row, current, folded, onToggleGroup, onRemove }) {
+function SourceRow({ row, current, onRemove }) {
   const group = isGroup(row.node);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: row.id,
@@ -235,24 +227,11 @@ function SourceRow({ row, current, folded, onToggleGroup, onRemove }) {
       {...attributes}
       {...listeners}
     >
-      {group ? (
-        <button
-          type="button"
-          className="dg-manage-fold"
-          aria-expanded={folded ? "false" : "true"}
-          aria-label={folded ? `展开 ${row.node.title}` : `收起 ${row.node.title}`}
-          title={folded ? "展开" : "收起"}
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={onToggleGroup}
-        >
-          <svg viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M4.2 2.4 8 6l-3.8 3.6" />
-          </svg>
-        </button>
-      ) : (
-        <span className="dg-manage-spacer" aria-hidden="true" />
-      )}
-
+      {/*
+        文字在最前 —— 行首不再有折叠箭头的占位，
+        标题左边缘才能和上面的"订阅源"、输入框对齐。
+        箭头和删除都移到右侧，鼠标移上来才现身。
+      */}
       <div className="dg-manage-text">
         <div className="dg-manage-title dg-truncate">
           {row.node.title}
@@ -262,16 +241,18 @@ function SourceRow({ row, current, folded, onToggleGroup, onRemove }) {
         <div className="dg-manage-url dg-truncate">{group ? "分组" : row.node.url}</div>
       </div>
 
-      <button
-        type="button"
-        className="dg-manage-del"
-        aria-label={`删除 ${row.node.title}`}
-        title="删除"
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={onRemove}
-      >
-        删除
-      </button>
+      <div className="dg-manage-ops">
+        <button
+          type="button"
+          className="dg-manage-del"
+          aria-label={`删除 ${row.node.title}`}
+          title="删除"
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={onRemove}
+        >
+          删除
+        </button>
+      </div>
     </li>
   );
 }

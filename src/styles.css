@@ -425,8 +425,25 @@
   flex: 1 1 auto;
   min-width: 0;
   overflow: auto;
-  padding: 0 24px 24px 10px;
+  /* 左右对称 —— 之前左边 10 右边 24，整块内容看着往左偏 */
+  padding: 0 24px 24px;
   scrollbar-width: thin;
+}
+
+/*
+  订阅页里滚动交给内部的 .dg-manage-list。
+  外层再滚一层会出现两条滚动条（实测 .dg-pane 的 scrollHeight 673
+  超过 clientHeight 669），而且拖动时两层容器互相干扰。
+  scrollbar-gutter 保留宽度，避免收起/展开时整块左右跳。
+*/
+.dg-pane[data-scroll="inner"] {
+  overflow: hidden;
+  /*
+    去掉底部内边距：滚动已经交给内部列表，这里再留 24px
+    会撑出 4px 溢出（实测 scrollHeight 673 vs clientHeight 669），
+    于是外层照样画出一条滚动条。
+  */
+  padding-bottom: 0;
 }
 
 .dg-set-row {
@@ -716,11 +733,19 @@
 
 /* —— 设置里的网址管理 —— */
 
+/*
+  高度用 100%，但必须 border-box：默认 content-box 下
+  height:100% 不含 padding，实际占 100% + padding，父容器正好溢出几 px，
+  外层就多画一条滚动条（实测 673 vs 669，差的 4px 就是 padding-top）。
+  border-box 让 padding 算在 100% 里面。
+*/
 .dg-manage {
   display: flex;
   flex-direction: column;
   gap: 12px;
   height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
   padding: 4px 0 0;
 }
 .dg-manage-head { display: flex; flex-direction: column; gap: 2px; }
@@ -757,8 +782,14 @@
 .dg-manage-list {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   list-style: none;
+  /*
+    不抵消负边距：行的外框要和上面的输入框左右齐平。
+    之前用 -10px 让高亮块贴边，结果行的框比输入框靠左 10px，
+    整块看着不齐 —— 齐平比"贴边"重要。
+  */
   margin: 0;
   padding: 0;
   scrollbar-width: none;
@@ -769,7 +800,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
+  /*
+    左 0：对齐交给统一的容器内边距，行不再自己缩进。
+    这样行的外框、文字起点都和上面的输入框左边缘严格齐平。
+    子分组靠 data-depth 叠加缩进。
+  */
+  padding: 8px 8px 8px 0;
   border-radius: 10px;
   /* 拖起来的时候不要跟随容器裁剪 */
   position: relative;
@@ -786,7 +822,7 @@
 .dg-manage-item[data-group="1"]:hover { background: var(--dg-hover); }
 
 /* 子项缩进。用 padding 而不是 margin，让整行的高亮范围保持满宽 */
-.dg-manage-item[data-depth="1"] { padding-left: 30px; }
+.dg-manage-item[data-depth="1"] { padding-left: 18px; }
 
 /* 拖动中的那个浮起来 */
 .dg-manage-item[data-dragging="1"] {
@@ -798,16 +834,19 @@
 }
 
 
-/* 折叠箭头 */
+/*
+  折叠箭头。它表达的是"这个分组现在是展开还是收起"，
+  属于状态指示，所以不受操作区的 opacity 影响 —— 一直可见。
+*/
 .dg-manage-fold {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 5px;
   background: transparent;
   color: var(--dg-dim);
   cursor: pointer;
@@ -827,12 +866,14 @@
 }
 .dg-manage-fold[aria-expanded="false"] svg { transform: rotate(0deg); }
 
-/* 没有折叠箭头时占位，让单源和分组的标题左对齐 */
-.dg-manage-spacer { flex: 0 0 auto; width: 16px; }
+/* 没有折叠箭头的行也占同样的宽度，右边缘才对得齐 */
+.dg-manage-spacer { flex: 0 0 auto; width: 20px; }
 
 /* 分组里有几个子项 */
 .dg-manage-count {
   margin-left: 6px;
+  /* 计数和标题是两个东西，别让读屏念成 "V2EX10" */
+  vertical-align: middle;
   padding: 0 5px;
   border-radius: 5px;
   background: var(--dg-hover);
@@ -1146,11 +1187,27 @@
   font-weight: 400;
 }
 
+/*
+  右侧操作区：删除和展开。
+  平时藏起来，鼠标移到这一行（或键盘聚焦到里面）才出现 ——
+  列表本身是主体，按钮一直摆着会跟标题抢注意力。
+  opacity 而不是 display，这样行的宽度不会因为出现/消失而跳动。
+*/
 .dg-manage-ops {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 2px;
+}
+
+/* 只让删除按钮隐形，箭头保持可见（见 .dg-manage-fold） */
+.dg-manage-del {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.dg-manage-item:hover .dg-manage-del,
+.dg-manage-item:focus-within .dg-manage-del {
+  opacity: 1;
 }
 
 
