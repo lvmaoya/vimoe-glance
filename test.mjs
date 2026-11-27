@@ -757,6 +757,27 @@ console.log("\n【宿主存储与 agent 工具】");
   ok("revision 递增", r8.revision >= 2, String(r8.revision));
 
 
+  // render 必须返回 content 数组 —— 宿主会调 content.some(...)，
+  // 返回字符串会报 content.some is not a function
+  {
+    const r = await tool.execute({ action: "add", texts: ["render 检查"] }, {});
+    const rendered = tool.output.render({ action: "add" }, r);
+    ok("render 返回数组", Array.isArray(rendered), typeof rendered);
+    ok("render 返回 text 块", rendered[0]?.type === "text", JSON.stringify(rendered?.[0]));
+    ok("render 的 text 是字符串", typeof rendered[0]?.text === "string");
+    ok("render 也能被 content.some 处理", (() => {
+      try { return rendered.some((block) => block.type === "image") === false; }
+      catch { return false; }
+    })());
+    // 空结果也要是数组
+    const empty = tool.output.render({ action: "list" }, { ok: true, message: "空", todos: [] });
+    ok("空结果也返回数组", Array.isArray(empty) && empty[0]?.type === "text", JSON.stringify(empty));
+    // value 字段必须和 schema 对得上（additionalProperties: false）
+    const keys = Object.keys(r).sort().join(",");
+    ok("返回值字段符合 schema", ["message", "ok", "todos"].includes(keys.split(",")[0]) &&
+       keys === "message,ok,todos", keys);
+  }
+
   await rm(dir, { recursive: true, force: true });
 }
 

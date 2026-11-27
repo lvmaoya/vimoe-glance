@@ -40,9 +40,19 @@ export function createTodoTools(store, { newId }) {
       required: ["ok", "message"],
       additionalProperties: false,
     },
-    render: (_args, value) => (Array.isArray(value.todos) && value.todos.length > 0
-      ? `${value.message}\n${value.todos.map((t) => `${t.done ? "[x]" : "[ ]"} ${t.text}`).join("\n")}`
-      : value.message),
+    /*
+      render 的返回值直接成为工具结果的 content，必须是数组 ——
+      宿主会调 content.some(...) 去找图片块，返回字符串就炸
+      （报错是 content.some is not a function）。
+    */
+    render: (_args, value) => [
+      {
+        type: "text",
+        text: Array.isArray(value.todos) && value.todos.length > 0
+          ? `${value.message}\n${value.todos.map((t) => `${t.done ? "[x]" : "[ ]"} ${t.text}`).join("\n")}`
+          : value.message,
+      },
+    ],
   };
 
   /** 给模型看的列表：只给必要字段，不把内部时间戳全抖出去 */
