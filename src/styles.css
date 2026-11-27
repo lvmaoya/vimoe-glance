@@ -56,6 +56,13 @@
   --dg-radius: 20px;
   --dg-fs: 13px;
   --dg-row-py: 10px;
+  /*
+    输入框与列表行的共享内边距。
+    两处必须用同一个值 —— 之前分开写（输入框 12px、行 0），
+    结果行的文字比输入框的文字靠外 12px，看着就是不齐。
+    要改一起改，不要各自算。
+  */
+  --dg-inset-x: 12px;
 }
 
 /*
@@ -748,7 +755,17 @@
   box-sizing: border-box;
   padding: 4px 0 0;
 }
-.dg-manage-head { display: flex; flex-direction: column; gap: 2px; }
+/*
+  标题的容器也用同一个内边距。
+  这样「订阅源」、输入框里的文字、列表行的内容三者的左起点完全一致 ——
+  不是靠算出来的，是同一个变量决定的。
+*/
+.dg-manage-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 var(--dg-inset-x);
+}
 .dg-manage-add {
   display: flex;
   align-items: center;
@@ -762,8 +779,9 @@
   background: var(--dg-field);
   color: var(--dg-fg);
   font: inherit;
-  padding: 9px 12px;
+  padding: 9px var(--dg-inset-x);
   outline: none;
+  transition: background-color 0.12s ease;
 }
 .dg-manage-input::placeholder { color: var(--dg-faint); }
 .dg-manage-btn {
@@ -776,6 +794,7 @@
   font-size: 13px;
   padding: 9px 16px;
   cursor: pointer;
+  transition: background-color 0.12s ease;
 }
 .dg-manage-btn:hover { background: var(--dg-hover); }
 
@@ -801,11 +820,12 @@
   align-items: center;
   gap: 8px;
   /*
-    左 0：对齐交给统一的容器内边距，行不再自己缩进。
-    这样行的外框、文字起点都和上面的输入框左边缘严格齐平。
-    子分组靠 data-depth 叠加缩进。
+    左右都用 --dg-inset-x，和输入框同一个变量：
+    输入框的文字内缩 12px，行的内容也内缩 12px，
+    两者文字落在同一列 —— 这才是同一套视觉基线。
+    子分组靠 data-depth 在此基础上再叠加。
   */
-  padding: 8px 8px 8px 0;
+  padding: 8px var(--dg-inset-x);
   border-radius: 10px;
   /* 拖起来的时候不要跟随容器裁剪 */
   position: relative;
@@ -814,6 +834,16 @@
   touch-action: none;
   /* 拖动时别选中文字 */
   user-select: none;
+  /*
+    hover 的背景必须自己声明过渡。
+    之前没写，浏览器就给初始值 transition: all 0s —— 背景是硬切，
+    鼠标扫过一串行像在闪，看着"不跟手"。
+    只过渡 background-color，不用 all（all 会连 transform 一起接管，
+    和 dnd-kit 拖动时逐帧写入的 transform 打架，拖起来会拖尾）。
+  */
+  transition: background-color 0.12s ease;
+  /* 换底色时只重画这一行，不用回溯整条列表 */
+  contain: paint;
 }
 .dg-manage-item:hover { background: var(--dg-field); }
 
@@ -822,7 +852,10 @@
 .dg-manage-item[data-group="1"]:hover { background: var(--dg-hover); }
 
 /* 子项缩进。用 padding 而不是 margin，让整行的高亮范围保持满宽 */
-.dg-manage-item[data-depth="1"] { padding-left: 18px; }
+/* 子项在共享内边距的基础上再缩进一层，分组层级一眼可辨 */
+.dg-manage-item[data-depth="1"] {
+  padding-left: calc(var(--dg-inset-x) + 14px);
+}
 
 /* 拖动中的那个浮起来 */
 .dg-manage-item[data-dragging="1"] {
@@ -831,6 +864,11 @@
   background: var(--dg-surface);
   box-shadow: var(--dg-shadow-menu);
   opacity: 0.95;
+  /*
+    拖动时 transform 由 dnd-kit 逐帧内联写入，
+    这里必须关掉过渡，否则指针已经走了、行还在追。
+  */
+  transition: none;
 }
 
 

@@ -308,6 +308,11 @@ Esc 的行为一致：详情里先退列表，再按才关窗口。
 之前列表用 `-10px` 负边距让高亮块"贴边"，结果行的框比输入框靠左 10px，
 整块不齐。齐平比贴边重要。
 
+**hover 为什么不跟手**：行没写 `transition`，浏览器给初始值 `transition: all 0s`，
+背景色是硬切 —— 鼠标扫过一串行像在闪。补上 `background-color 0.12s` 后是渐变
+（实测中间帧 `rgba(245,246,247,0.85)`）。只过渡 `background-color` 不用 `all`：
+`all` 会连 `transform` 一起接管，和 dnd-kit 拖动时逐帧写入的 `transform` 打架，拖起来会有拖尾。
+
 **为什么会出现两条滚动条**：`.dg-pane` 自己 `overflow: auto`，
 `.dg-manage` 又用 `height: 100%`。默认 `content-box` 下 `height:100%` 不含 padding，
 实际占 `100% + padding`，父容器正好溢出几 px（实测 673 vs 669，差的 4px 就是 padding-top），
