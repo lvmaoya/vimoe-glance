@@ -15,22 +15,70 @@ export function newId() {
 }
 
 /**
- * 首次打开的默认数据。
+ * 默认订阅源。
  *
- * 预置 V2EX 全站：空着的话「订阅」页第一眼是白板。
+ * 全部实测过（2026-11）：HTTP 200、条目数正常、有日期有链接、
+ * 未被 Cloudflare 拦截，而且**正文是全文**（中位数字符数 > 800），
+ * 点开就能读完，不用跳原文。
+ *
+ * 选源的标准是覆盖不同场景、互相不重复：
+ *   中文技术深度 / 前端 / 系统底层 / AI 工具 / 软件推荐 / 社区
+ * 不追求数量 —— 小窗只显示第一个源，塞 20 个只会让设置页变长。
+ *
+ * V2EX 中位数只有 264 字，但那是短帖社区的常态（不是被截断），保留作社区向。
+ */
+export const DEFAULT_SOURCES = [
+  {
+    title: "潮流周刊",
+    url: "https://weekly.tw93.fun/rss.xml",
+    note: "科技人文周刊",
+  },
+  {
+    title: "阮一峰",
+    url: "https://www.ruanyifeng.com/blog/atom.xml",
+    note: "技术随笔",
+  },
+  {
+    title: "美团技术",
+    url: "https://tech.meituan.com/feed/",
+    note: "工程深度",
+  },
+  {
+    title: "张鑫旭",
+    url: "https://www.zhangxinxu.com/wordpress/feed/",
+    note: "前端 CSS",
+  },
+  {
+    title: "Simon Willison",
+    url: "https://simonwillison.net/atom/everything/",
+    note: "AI 与工具",
+  },
+  {
+    title: "Julia Evans",
+    url: "https://jvns.ca/atom.xml",
+    note: "系统与调试",
+  },
+  {
+    title: "小众软件",
+    url: "https://www.appinn.com/feed/",
+    note: "软件推荐",
+  },
+  {
+    title: "V2EX",
+    url: "https://www.v2ex.com/index.xml",
+    note: "社区短帖",
+  },
+];
+
+/**
+ * 首次打开的默认数据。
  * 只在没有任何存档时生效，用户删掉不会自己长回来。
  */
 export function emptyData() {
   return {
     schema: SCHEMA,
     todos: [],
-    sources: [
-      {
-        id: newId(),
-        title: "V2EX",
-        url: "https://www.v2ex.com/index.xml",
-      },
-    ],
+    sources: DEFAULT_SOURCES.map((item) => ({ id: newId(), title: item.title, url: item.url })),
   };
 }
 
