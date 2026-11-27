@@ -6,23 +6,100 @@
 
 ## 架构
 
+### 一句话
+
+一个宿主侧插件（Node）+ 一个单文件前端（React），中间靠四条 HTTP 路由
+（产物、状态、抓取、推送）通信；todo 的真相存在宿主，订阅源存在浏览器。
+
+### 进程与边界
+
 ```
-index.js          宿主插件：注入 <script>、提供产物、守住访问边界
-src/              前端源码（React 18 + Vite）
-  ├── components/ Panel 组装 / PanelHead 标题栏 / Todos 列表
-  │                Sites 订阅 / Sheet 设置 / Select 下拉
-  ├── hooks/      useDragResize 拖动缩放、useScrollFade 渐隐
-  ├── lib/        todos 数据层、geometry 纯几何、prefs 外观预设
-  ├── theme/      从宿主提来的设计 token
-  └── styles.css  全部样式收在 .dg-* 下
+┌─────────────────────────┐         ┌──────────────────────────┐
+│  浏览器（Harness Web）   │         │  宿主进程（Node）          │
+│                         │         │                          │
+│  dist/client.js         │  GET    │  index.js                │
+│   └ React 小窗          │ ──────▶ │   ├ /dsh-glance/client.js│
+│                         │  POST   │   ├ /dsh-glance/state    │
+│  localStorage           │ ──────▶ │   ├ /dsh-glance/feed     │
+│   └ 订阅源 / 外观 / 几何  │  SSE    │   └ /dsh-glance/stream   │
+│                         │ ◀────── │                          │
+└─────────────────────────┘         │  src/host/store.js       │
+                                    │   └ todos.json           │
+                                    │  src/host/tools.js       │
+                                    │   └ glance_todo 工具     │
+                                    └──────────┬───────────────┘
+                                               │ 读写同一份
+                                        ┌──────▼───────┐
+                                        │ agent（模型） │
+                                        └──────────────┘
+```
+
+**为什么这样分**：
+
+- **todo 放宿主** —— agent 跑在宿主进程，只有把真相放在它够得着的地方，
+  双向联动才成立。放浏览器就永远只能单向。
+- **订阅源放浏览器** —— 只有浏览器关心它，宿主没必要知道。
+- **抓取 RSS 必须过宿主** —— 浏览器直接 fetch 外部 feed 会被 CORS 拦
+  （V2EX、阮一峰都没有 `Access-Control-Allow-Origin`）。
+
+### 目录
+
+```
+index.js              宿主插件：注入 <script>、四条路由、注册 agent 工具
+src/host/             只在宿主跑的代码（不进前端产物）
+  ├── store.js        原子写 + 目录监听 + 变更广播
+  └── tools.js        glance_todo 工具定义
+src/                  前端源码（React 18 + Vite）
+  ├── components/     Panel 组装 / PanelHead 标题栏 / Todos 列表
+  │                   Sites 订阅 / Sheet 设置 / Select 下拉 / Fish 加载态
+  ├── hooks/          useDragResize 拖动缩放 / useScrollFade 渐隐
+  │                   useFeed 抓取与解析
+  ├── lib/            todos 本地副本 / sync 与宿主同步 / tree 订阅源树
+  │                   feed 解析 / rich 正文净化 / opml 导入导出
+  │                   stats 统计 / geometry 纯几何 / prefs 外观预设
+  ├── theme/          从宿主提来的设计 token
+  └── styles.css      全部样式收在 .dg-* 下
         ↓ npm run build
-dist/client.js    单文件产物（JS + CSS 内联），由 index.js 原样返回
+dist/client.js        单文件产物（JS + CSS 内联），由 index.js 原样返回
 ```
 
-改前端必须重新构建：`npm run build`。没产物时 `/dsh-glance/client.js` 会明确报错，
-不会悄悄读到旧文件。
+### 数据流：一次勾选
 
-宿主侧只做一件事：把 `dist/client.js` 发出去。**它不存任何用户数据。**
+以「用户点了某条待办的勾」为例，走完整条链：
+
+```
+1. React setData          → 本地状态立刻变（界面不等网络）
+2. 120ms 防抖后 POST      → /dsh-glance/state
+3. store.update()         → 串行队列里读盘 → 按 id 合并 → 原子写
+4. 写盘成功才 notify()     → 订阅者收到新状态
+5. SSE data: {...}        → 所有已打开的面板
+6. 面板 setData           → remoteRef 标记，不再推回去（打断回环）
+```
+
+关键点：**界面不等网络**。第 1 步是乐观更新，第 2 步失败也只是不落盘，
+界面不会退回旧值。
+
+### 构建：为什么是单文件
+
+宿主只有「插一个 `<script src>`」这一条注入通道，不能有额外的 JS/CSS 请求。
+所以 `vite.config.js` 里有个 `singleFile()` 插件，在 `generateBundle` 阶段
+把所有 chunk 和 CSS 拼成一个 IIFE，CSS 转成 `<style id="__dg_style">` 内联。
+
+产物约 282 KB（gzip 后约 84 KB），一次加载，没有后续请求。
+
+### 验证策略
+
+三层，各自能抓到不同的问题：
+
+| 层 | 手段 | 抓什么 |
+|---|---|---|
+| 单元 | `node test.mjs`（248 项） | 纯函数逻辑、解析、边界 |
+| 链路 | 直接 import 工具模块跑 | 返回值形状、schema、深冻结 |
+| 端到端 | CDP 驱动真实 Chrome | 布局对齐、实时性、真实网络 |
+
+**只有端到端能抓到的**才是最容易漏的：client padding 是否真的对齐、
+SSE 是否真的到达、工具在宿主管线里会不会炸。上面记的几个 bug
+（`content.some`、POST 被 405、跨进程推送）都是端到端才暴露的。
 
 ## Todo
 
