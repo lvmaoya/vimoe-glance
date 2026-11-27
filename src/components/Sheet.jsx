@@ -3,10 +3,13 @@ import { Select } from "./Select";
 import { PREFS } from "../lib/prefs";
 import { flatten, isGroup } from "../lib/tree";
 import { groupByDay, groupStat, summarize } from "../lib/stats";
+import { feedUrl } from "../hooks/useFeed";
+import { parseFeed } from "../lib/feed";
 
 const SECTIONS = [
-  { id: "sites", label: "订阅" },
-  { id: "stats", label: "统计" },
+  // 任务统计排第一：打开设置最先想看的通常是"今天做得怎么样"
+  { id: "stats", label: "任务统计" },
+  { id: "sites", label: "订阅源" },
   { id: "look", label: "外观" },
 ];
 
@@ -114,11 +117,67 @@ export function Sheet({
  * dnd-kit 会给行挂 role/tabindex/aria-roledescription，
  * 行变成可聚焦的按钮，行内文字没法用鼠标选中。
  */
+/**
+ * 测一个源能不能抓下来。
+ *
+ * 判据不是"HTTP 200"而是"解析出条目" —— 有些源会返回 200 加一个
+ * 错误页，状态码看不出问题。只要能解析出至少一条就认为通。
+ *
+ * 8 秒超时：比正常抓取（15 秒）短，测试场景下用户不想等那么久。
+ */
+async function probeOne(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(feedUrl(url), { signal: controller.signal });
+    if (!response.ok) return "fail";
+    const text = await response.text();
+    return parseFeed(text).items.length > 0 ? "ok" : "fail";
+  } catch {
+    return "fail";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function SourceManager({ sources, onAdd, onRemove, current, onSelect, onImport, onExport }) {
   const [draft, setDraft] = useState("");
   const fileRef = useRef(null);
 
   const rows = useMemo(() => flatten(sources), [sources]);
+
+  /*
+    连通性测试。
+
+    状态是 id → "pending" | "ok" | "fail"。不放进 sources 里 ——
+    那是要落盘的数据，测试结果是临时状态，刷新就该没。
+
+    并发跑而不是排队：源多了排队会让最后一个等十几秒，
+    看起来像卡死。但也不能无限并发，这里 6 个一批。
+  */
+  const [probe, setProbe] = useState({});
+  const [probing, setProbing] = useState(false);
+
+  const testAll = async () => {
+    // url 在 row.node 上，不在 row 本身
+    const targets = rows.filter((row) => !isGroup(row.node) && row.node.url);
+    if (targets.length === 0) return;
+
+    setProbing(true);
+    setProbe(Object.fromEntries(targets.map((t) => [t.id, "pending"])));
+
+    const queue = [...targets];
+    const workers = Array.from({ length: Math.min(6, queue.length) }, async () => {
+      while (queue.length > 0) {
+        const target = queue.shift();
+        if (!target) break;
+        const result = await probeOne(target.node.url);
+        setProbe((prev) => ({ ...prev, [target.id]: result }));
+      }
+    });
+    await Promise.all(workers);
+    setProbing(false);
+  };
 
   return (
     <div className="dg-manage">
@@ -129,6 +188,23 @@ function SourceManager({ sources, onAdd, onRemove, current, onSelect, onImport, 
       <div className="dg-manage-head">
         <div className="dg-set-title">订阅源</div>
         <div className="dg-manage-tools">
+          <button
+            type="button"
+            className="dg-icon-btn"
+            title="测试全部连通性"
+            aria-label="测试订阅源连通性"
+            data-busy={probing ? "1" : "0"}
+            disabled={probing}
+            onClick={testAll}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              {/* 信号格：从低到高，直观表达"能不能通" */}
+              <path d="M3 12.5v-2" />
+              <path d="M6.5 12.5v-4" />
+              <path d="M10 12.5v-6.5" />
+              <path d="M13.5 12.5v-9" />
+            </svg>
+          </button>
           <button
             type="button"
             className="dg-icon-btn"
@@ -201,6 +277,7 @@ function SourceManager({ sources, onAdd, onRemove, current, onSelect, onImport, 
             <SourceRow
               key={row.id}
               row={row}
+              status={probe[row.id]}
               current={row.id === current}
               onSelect={() => onSelect(row.id)}
               onRemove={() => onRemove(row.id)}
@@ -222,7 +299,7 @@ function SourceManager({ sources, onAdd, onRemove, current, onSelect, onImport, 
  * 变成可聚焦按钮，行内文字选不中，而且拖动和 hover 反馈容易互相干扰。
  * 改成点击后这些副作用都没了。
  */
-function SourceRow({ row, current, onSelect, onRemove }) {
+function SourceRow({ row, current, onSelect, onRemove, status }) {
   const group = isGroup(row.node);
   // 分组点自己等于点它的第一个子源，所以分组没有"选中"态
   const selectable = !group;
@@ -235,6 +312,7 @@ function SourceRow({ row, current, onSelect, onRemove }) {
       data-depth={row.depth}
       data-current={current ? "1" : "0"}
       data-selectable={selectable ? "1" : "0"}
+      data-probe={status ?? "idle"}
     >
       <Tag
         type={selectable ? "button" : undefined}
@@ -250,6 +328,18 @@ function SourceRow({ row, current, onSelect, onRemove }) {
           </div>
           <div className="dg-manage-url dg-truncate">{group ? "分组" : row.node.url}</div>
         </div>
+        {/*
+          连通性状态点。只在测过之后才出现，没测过就不占位 ——
+          满屏灰点会让人以为是错误状态。
+        */}
+        {status && !group && (
+          <span
+            className="dg-probe-dot"
+            data-state={status}
+            aria-label={{ pending: "测试中", ok: "可连通", fail: "连不上" }[status]}
+            title={{ pending: "测试中…", ok: "可连通", fail: "连不上" }[status]}
+          />
+        )}
       </Tag>
 
       <div className="dg-manage-ops">

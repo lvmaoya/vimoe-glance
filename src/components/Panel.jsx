@@ -23,7 +23,8 @@ const RESIZE_DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
 export function Panel() {
   const [open, setOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [section, setSection] = useState("sites");
+  // 默认落在任务统计：那是打开设置最先想看的
+  const [section, setSection] = useState("stats");
   // 默认待办：这是每天打开小窗的主要理由
   const [mode, setMode] = useState("todo");
   // 正在阅读的条目。放在这里是因为标题栏的 logo 要据此决定

@@ -715,6 +715,43 @@
 .dg-row:hover .dg-row-x, .dg-site:hover .dg-row-x { opacity: 1; }
 .dg-row-x:hover { color: var(--dg-error); }
 
+/* —— 订阅源：连通性状态点 —— */
+
+/*
+  三种状态：pending（转圈）/ ok（绿）/ fail（红）。
+  用状态色而不是强调色 —— 这里传达的是"成不成"，不是"选没选中"。
+*/
+.dg-probe-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--dg-faint);
+}
+.dg-probe-dot[data-state="pending"] {
+  /* 转圈用边框做出缺口，比纯色块更像"正在进行" */
+  background: transparent;
+  border: 1.5px solid var(--dg-faint);
+  border-top-color: transparent;
+  animation: dg-spin 0.7s linear infinite;
+}
+.dg-probe-dot[data-state="ok"] { background: #22c55e; }
+.dg-probe-dot[data-state="fail"] { background: #ef4444; }
+
+@keyframes dg-spin {
+  to { rotate: 360deg; }
+}
+
+/* 按钮测试中：整体淡一点，表示暂时点不动 */
+.dg-icon-btn[data-busy="1"] { opacity: 0.5; cursor: default; }
+.dg-icon-btn:disabled { pointer-events: none; }
+
+/* 尊重减少动态效果 */
+@media (prefers-reduced-motion: reduce) {
+  .dg-probe-dot[data-state="pending"] { animation: none; }
+}
+
 /* —— 设置：统计 —— */
 
 .dg-stats { display: flex; flex-direction: column; gap: 14px; }
