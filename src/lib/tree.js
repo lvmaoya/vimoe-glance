@@ -160,6 +160,67 @@ export function addSourceAuto(nodes, source, makeId) {
 }
 
 /** 删掉一个源；分组因此变空就整个移除。 */
+/**
+ * 把导入的源并进现有列表。
+ *
+ * 规则：
+ *   1. 按 url 去重 —— 已经在列表里的跳过，不产生重复条目。
+ *   2. 导入数据里的分组保留它自己的标题和成员，不按域名重新拆。
+ *      用户导进来的分组是他自己整理过的，不该被我们的自动归组规则打散。
+ *   3. 同名分组直接合并进去，不新建第二个同名分组。
+ *   4. 单个源走 addSourceAuto，享受"同域名自动归组"。
+ *
+ * 返回新数组（不修改入参）。
+ */
+export function mergeImported(nodes, imported, makeId) {
+  const seen = new Set();
+  const collect = (list) => {
+    for (const node of list ?? []) {
+      if (typeof node.url === "string") seen.add(node.url);
+      else collect(node.children);
+    }
+  };
+  collect(nodes);
+
+  const out = (nodes ?? []).map((node) => ({ ...node }));
+  const absorbed = (url) => {
+    if (!url || seen.has(url)) return true;
+    seen.add(url);
+    return false;
+  };
+
+  for (const item of imported ?? []) {
+    if (Array.isArray(item.children)) {
+      const kids = item.children.filter((c) => c.url && !absorbed(c.url));
+      if (!kids.length) continue;
+
+      const existing = out.find((n) => isGroup(n) && n.title === item.title);
+      if (existing) {
+        existing.children = [
+          ...existing.children,
+          ...kids.map((c) => ({ id: makeId(), title: c.title || c.url, url: c.url })),
+        ];
+        continue;
+      }
+      out.push({
+        id: makeId(),
+        title: item.title,
+        children: kids.map((c) => ({ id: makeId(), title: c.title || c.url, url: c.url })),
+      });
+      continue;
+    }
+
+    if (!item.url || absorbed(item.url)) continue;
+    // 单源：交给自动归组，和手动添加的行为保持一致
+    const source = { id: makeId(), title: item.title || item.url, url: item.url };
+    const merged = addSourceAuto(out, source, makeId);
+    out.length = 0;
+    out.push(...merged);
+  }
+
+  return out;
+}
+
 export function removeSourceFrom(nodes, id) {
   const next = nodes
     .filter((n) => n.id !== id)

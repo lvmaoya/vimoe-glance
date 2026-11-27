@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Select } from "./Select";
 import { PREFS } from "../lib/prefs";
 import { flatten, isGroup } from "../lib/tree";
@@ -25,6 +25,8 @@ export function Sheet({
   current,
   onAddSource,
   onSelectSource,
+  onImportSources,
+  onExportSources,
   onRemoveSource,
   onReorderSources,
 }) {
@@ -76,6 +78,8 @@ export function Sheet({
                 sources={sources}
                 current={current}
                 onSelect={onSelectSource}
+                onImport={onImportSources}
+                onExport={onExportSources}
                 onAdd={onAddSource}
                 onRemove={onRemoveSource}
                 onReorder={onReorderSources}
@@ -105,15 +109,60 @@ export function Sheet({
  * dnd-kit 会给行挂 role/tabindex/aria-roledescription，
  * 行变成可聚焦的按钮，行内文字没法用鼠标选中。
  */
-function SourceManager({ sources, onAdd, onRemove, current, onSelect }) {
+function SourceManager({ sources, onAdd, onRemove, current, onSelect, onImport, onExport }) {
   const [draft, setDraft] = useState("");
+  const fileRef = useRef(null);
 
   const rows = useMemo(() => flatten(sources), [sources]);
 
   return (
     <div className="dg-manage">
+      {/*
+        标题行：左边是标题，右边是导入/导出。
+        用图标而不是文字按钮 —— 这两个动作低频，文字会抢走列表的注意力。
+      */}
       <div className="dg-manage-head">
         <div className="dg-set-title">订阅源</div>
+        <div className="dg-manage-tools">
+          <button
+            type="button"
+            className="dg-icon-btn"
+            title="导入 OPML"
+            aria-label="导入订阅源"
+            onClick={() => fileRef.current?.click()}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 2v8m0 0 3-3m-3 3L5 7" />
+              <path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="dg-icon-btn"
+            title="导出 OPML"
+            aria-label="导出订阅源"
+            onClick={onExport}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 10V2m0 0 3 3M8 2 5 5" />
+              <path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />
+            </svg>
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".opml,.xml,text/xml,application/xml"
+            className="dg-hidden-file"
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              // 清空 value，这样连续选同一个文件也能再次触发
+              event.target.value = "";
+              if (!file) return;
+              const xml = await file.text();
+              onImport(xml);
+            }}
+          />
+        </div>
       </div>
 
       <form

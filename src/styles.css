@@ -760,12 +760,51 @@
   这样「订阅源」、输入框里的文字、列表行的内容三者的左起点完全一致 ——
   不是靠算出来的，是同一个变量决定的。
 */
+/*
+  标题行。左内边距用 --dg-inset-x，和输入框文字、列表行内容同一个变量 ——
+  三者左起点一致不是算出来的，是共享同一个值。
+*/
 .dg-manage-head {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding: 0 var(--dg-inset-x);
+  /* 箭头/图标按钮本身有内边距，视觉上要往回缩一点才和右侧对齐 */
+  padding-right: calc(var(--dg-inset-x) - 4px);
 }
+
+.dg-manage-tools { display: flex; align-items: center; gap: 2px; }
+
+/*
+  图标按钮。28×28 是图标按钮的常用下限，再小就不好点了。
+  默认淡一点，hover 才变实 —— 它是低频动作，不该一直抢注意力。
+*/
+.dg-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dg-dim);
+  cursor: pointer;
+}
+.dg-icon-btn:hover { background: var(--dg-hover); color: var(--dg-fg); }
+.dg-icon-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* 文件选择框只是个通道，不要它占地方 */
+.dg-hidden-file { display: none; }
+
 .dg-manage-add {
   display: flex;
   align-items: center;

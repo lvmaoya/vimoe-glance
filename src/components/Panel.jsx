@@ -7,7 +7,8 @@ import { useDragResize } from "../hooks/useDragResize";
 import { useRefreshFade, useScrollFade } from "../hooks/useScrollFade";
 import { loadPrefs, savePrefs } from "../lib/prefs";
 import { loadData, newId, saveData } from "../lib/todos";
-import { addSourceAuto, firstLeaf, firstLeafById, removeSourceFrom } from "../lib/tree";
+import { addSourceAuto, firstLeaf, firstLeafById, mergeImported, removeSourceFrom } from "../lib/tree";
+import { buildOpml, parseOpml } from "../lib/opml";
 
 const DEFAULT_GEO = { left: null, top: null, width: 420, height: 520 };
 const RESIZE_DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
@@ -116,6 +117,43 @@ export function Panel() {
   }, []);
 
   /** 拖拽结束后整棵树替换成新顺序。 */
+  /*
+    导入 OPML：解析后并入现有列表。
+    去重、保留导入方的分组、同名分组合并 —— 细节都在 mergeImported 里。
+    解析出错或没有可用条目就什么都不做，不弹窗打断。
+  */
+  const importSources = useCallback((xml) => {
+    let parsed;
+    try {
+      parsed = parseOpml(xml);
+    } catch {
+      return;
+    }
+    if (!parsed.length) return;
+    setData((prev) => ({
+      ...prev,
+      sources: mergeImported(prev.sources, parsed, newId),
+    }));
+  }, []);
+
+  /* 导出 OPML：生成文件并触发下载。文件名带日期，多次导出不会互相覆盖。 */
+  const exportSources = useCallback(() => {
+    const today = new Date();
+    const stamp = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, "0"),
+      String(today.getDate()).padStart(2, "0"),
+    ].join("");
+    const blob = new Blob([buildOpml(data.sources)], { type: "text/xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `glance-feeds-${stamp}.opml`;
+    link.click();
+    // 立刻撤销会让某些浏览器来不及读，挪到下一个任务
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }, [data.sources]);
+
   // 点哪个源就显示哪个。存 id 而不是下标 —— 数组会变，id 不会。
   const selectSource = useCallback((id) => {
     setData((prev) => ({ ...prev, activeSourceId: id }));
@@ -202,6 +240,8 @@ export function Panel() {
         current={activeSourceId}
         onAddSource={addSource}
         onRemoveSource={removeSource}
+        onImportSources={importSources}
+        onExportSources={exportSources}
         onSelectSource={selectSource}
       />
     </div>

@@ -11,6 +11,7 @@ const { htmlToText, parseFeed, relativeTime } = await import("./src/lib/feed.js"
 const { renderRich, richToText } = await import("./src/lib/rich.js");
 const TR = await import("./src/lib/tree.js");
 import * as T from "./src/lib/todos.js";
+import * as OP from "./src/lib/opml.js";
 
 let pass = 0;
 let fail = 0;
@@ -422,6 +423,119 @@ console.log("\n【树形结构】");
     return TR.hostOfNode(g) === "x.com";
   })());
   ok("hostOfNode 取单源域名", TR.hostOfNode({ id: "s", url: "https://z.com/f" }) === "z.com");
+}
+
+/* —— OPML 导入导出 —— */
+{
+console.log("\n【OPML 导入导出】");
+
+    // 解析：分组 + 单源
+  const xml = `<?xml version="1.0"?>
+<opml version="2.0"><head><title>t</title></head><body>
+  <outline text="独立源" xmlUrl="https://a.com/feed"/>
+  <outline text="V2EX" title="V2EX">
+    <outline text="技术" xmlUrl="https://v2ex.com/tech.xml"/>
+    <outline text="创意" xmlUrl="https://v2ex.com/idea.xml"/>
+  </outline>
+</body></opml>`;
+  const p1 = OP.parseOpml(xml);
+  ok("解析出两个一级项", p1.length === 2, String(p1.length));
+  ok("单源有 url", p1[0].url === "https://a.com/feed", p1[0].url);
+  ok("分组有标题", p1[1].title === "V2EX", p1[1].title);
+  ok("分组有两个子项", p1[1].children?.length === 2, String(p1[1].children?.length));
+  ok("子项 url 正确", p1[1].children[0].url === "https://v2ex.com/tech.xml");
+
+  // 属性用 title 优先于 text
+  ok("title 优先于 text",
+     OP.parseOpml('<opml><body><outline text="A" title="B" xmlUrl="https://x.com/f"/></body></opml>')[0].title === "B");
+
+  // 实体解码
+  ok("实体解码", OP.parseOpml('<opml><body><outline text="A &amp; B" xmlUrl="https://x.com/f"/></body></opml>')[0].title === "A & B");
+  ok("不重复解码", OP.parseOpml('<opml><body><outline text="&amp;lt;" xmlUrl="https://x.com/f"/></body></opml>')[0].title === "&lt;");
+
+  // 单引号属性
+  ok("支持单引号属性", OP.parseOpml("<opml><body><outline text='单引' xmlUrl='https://y.com/f'/></body></opml>")[0].title === "单引");
+
+  // 没有 url 又没有子节点 → 丢掉
+  ok("空 outline 被丢弃", OP.parseOpml('<opml><body><outline text="空"/></body></opml>').length === 0);
+
+  // 空分组被丢弃
+  ok("空分组被丢弃",
+     OP.parseOpml('<opml><body><outline text="G"><outline text="x"/></outline></body></opml>').length === 0);
+
+  // 深层嵌套压平到两层
+  const deep = OP.parseOpml(`<opml><body><outline text="L1"><outline text="L2">
+    <outline text="L3" xmlUrl="https://deep.com/f"/></outline></outline></body></opml>`);
+  ok("深层嵌套压平", OP.opmlLeaves(deep).length === 1, JSON.stringify(deep));
+
+  // 没有 body 也能解析
+  ok("缺 body 也能解析",
+     OP.parseOpml('<opml><outline text="A" xmlUrl="https://n.com/f"/></opml>').length === 1);
+
+  // 空输入不炸
+  ok("空字符串返回空数组", OP.parseOpml("").length === 0);
+  ok("null 返回空数组", OP.parseOpml(null).length === 0);
+  ok("垃圾内容返回空数组", OP.parseOpml("hello world").length === 0);
+
+  // 生成 → 再解析，应当还原
+  const src = [
+    { id: "a", title: "独立源", url: "https://a.com/feed" },
+    { id: "g", title: "V2EX", children: [
+      { id: "x", title: "技术", url: "https://v2ex.com/tech.xml" },
+      { id: "y", title: "创意", url: "https://v2ex.com/idea.xml" },
+    ]},
+  ];
+  const out = OP.buildOpml(src);
+  ok("生成的 OPML 有声明", out.startsWith('<?xml version="1.0"'));
+  ok("生成的 OPML 有 xmlUrl", out.includes('xmlUrl="https://a.com/feed"'));
+  const back = OP.parseOpml(out);
+  ok("往返后结构一致", back.length === 2, String(back.length));
+  ok("往返后分组还在", back[1].children?.length === 2);
+  ok("往返后顺序不变", back[0].url === "https://a.com/feed" && back[1].title === "V2EX");
+  ok("往返后叶子数一致", OP.opmlLeaves(back).length === 3, String(OP.opmlLeaves(back).length));
+
+  // 特殊字符要转义
+  const weird = [{ id: "w", title: 'A & B <c> "d"', url: "https://w.com/f?a=1&b=2" }];
+  const wout = OP.buildOpml(weird);
+  ok("标题里的特殊字符被转义", wout.includes("&amp;") && wout.includes("&lt;"));
+  const wback = OP.parseOpml(wout);
+  ok("特殊字符往返无损", wback[0].title === 'A & B <c> "d"', wback[0].title);
+  ok("url 里的 & 往返无损", wback[0].url === "https://w.com/f?a=1&b=2", wback[0].url);
+
+  // 空列表生成合法文档
+  ok("空列表也能生成", OP.buildOpml([]).includes("<body>"));
+  ok("空列表往返为空", OP.parseOpml(OP.buildOpml([])).length === 0);
+
+  // —— 合并 ——
+  const base = [{ id: "a", title: "已有", url: "https://a.com/f" }];
+  const mkId = (() => { let n = 0; return () => "m" + ++n })();
+  const m1 = TR.mergeImported(base, [{ title: "新源", url: "https://new.com/f" }], mkId);
+  ok("导入新源会追加", m1.length === 2, String(m1.length));
+  ok("导入新源有 id", typeof m1[1].id === "string" && m1[1].id.length > 0);
+  ok("原数组不被改动", base.length === 1);
+
+  const m2 = TR.mergeImported(base, [{ title: "重复", url: "https://a.com/f" }], mkId);
+  ok("重复 url 被跳过", m2.length === 1, String(m2.length));
+
+  const m3 = TR.mergeImported(base, [{ title: "组", children: [
+    { title: "c1", url: "https://c1.com/f" }, { title: "c2", url: "https://c2.com/f" },
+  ]}], mkId);
+  ok("导入分组保留结构", m3.length === 2 && m3[1].children?.length === 2, JSON.stringify(m3.map(n=>n.title)));
+
+  const m4 = TR.mergeImported(base, [{ title: "组", children: [
+    { title: "dup", url: "https://a.com/f" }, { title: "c", url: "https://c.com/f" },
+  ]}], mkId);
+  ok("分组内重复项被剔除", m4[1].children?.length === 1, String(m4[1].children?.length));
+
+  const withGroup = [{ id: "g", title: "同名组", children: [{ id: "x", title: "x", url: "https://x.com/f" }] }];
+  const m5 = TR.mergeImported(withGroup, [{ title: "同名组", children: [{ title: "y", url: "https://y.com/f" }] }], mkId);
+  ok("同名分组合并而不是新建", m5.length === 1, String(m5.length));
+  ok("同名分组合并后成员变多", m5[0].children?.length === 2, String(m5[0].children?.length));
+
+  // 同域名单源仍走自动归组
+  const m6 = TR.mergeImported([{ id: "s", title: "站", url: "https://same.com/a" }],
+    [{ title: "站2", url: "https://same.com/b" }], mkId);
+  ok("导入的单源也按域名归组", m6.length === 1 && TR.isGroup(m6[0]), JSON.stringify(m6.length));
 }
 
 console.log("\n结果:", pass, "通过 /", fail, "失败");
