@@ -42,6 +42,7 @@
   --dg-selected: var(--dsw-alias-button-ghost-active-fill);
 
   /* 强调与状态 */
+  --dg-accent: var(--dsw-alias-brand-primary, #4d6bfe);
   --dg-link: var(--dsw-alias-link);
   --dg-error: var(--dsw-alias-state-error-primary);
   --dg-code: var(--dsw-alias-markdown-code-block);
@@ -880,12 +881,184 @@
 
 .dg-read-author { font-size: 11px; color: var(--dg-faint); margin-bottom: 12px; }
 
-.dg-read-body {
+/* —— 正文排版 —— */
+
+/*
+  统一正文样式：feed 来源五花八门，但在这里全都被压成同一套排版。
+  所有尺寸用 em（相对正文 13px），改一处字号整套跟着变。
+*/
+.dg-prose {
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--dg-fg);
-  white-space: pre-wrap;
   word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* 纯文本兜底：保留原始换行 */
+.dg-prose-plain {
+  white-space: pre-wrap;
+}
+
+/* 子元素间距统一由这里给，正文里自带的 margin 全部抹平 */
+.dg-prose > * {
+  margin: 0 0 0.85em;
+}
+.dg-prose > *:last-child {
+  margin-bottom: 0;
+}
+
+/* 段落 */
+.dg-prose p {
+  margin: 0 0 0.85em;
+}
+
+/* 标题：比正文大，但克制 —— 小窗里不需要夸张的字号跳跃 */
+.dg-prose h1,
+.dg-prose h2,
+.dg-prose h3,
+.dg-prose h4,
+.dg-prose h5,
+.dg-prose h6 {
+  margin: 1.4em 0 0.6em;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.dg-prose h1 { font-size: 1.5em; }
+.dg-prose h2 { font-size: 1.3em; }
+.dg-prose h3 { font-size: 1.15em; }
+.dg-prose h4,
+.dg-prose h5,
+.dg-prose h6 { font-size: 1em; }
+/* 标题紧跟正文时不要双倍空 */
+.dg-prose > h1:first-child,
+.dg-prose > h2:first-child,
+.dg-prose > h3:first-child {
+  margin-top: 0;
+}
+
+/* 链接 */
+.dg-prose a {
+  color: var(--dg-link);
+  text-decoration: none;
+  border-bottom: 0.5px solid color-mix(in srgb, var(--dg-link) 35%, transparent);
+}
+.dg-prose a:hover {
+  border-bottom-color: var(--dg-link);
+}
+
+/* 强调 */
+.dg-prose strong,
+.dg-prose b { font-weight: 600; }
+.dg-prose em,
+.dg-prose i { font-style: italic; }
+.dg-prose del,
+.dg-prose s { text-decoration: line-through; color: var(--dg-dim); }
+.dg-prose mark {
+  background: color-mix(in srgb, var(--dg-link) 18%, transparent);
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+/* 行内代码 */
+.dg-prose code {
+  font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.92em;
+  background: var(--dg-code);
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+}
+
+/* 代码块：横向滚动，不折行 —— 代码折行会破坏缩进结构 */
+.dg-prose pre {
+  margin: 0 0 0.85em;
+  padding: 10px 12px;
+  background: var(--dg-code);
+  border-radius: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dg-prose pre::-webkit-scrollbar { height: 0; }
+.dg-prose pre code {
+  background: none;
+  padding: 0;
+  font-size: 0.88em;
+  line-height: 1.6;
+  white-space: pre;
+}
+
+/* 列表 */
+.dg-prose ul,
+.dg-prose ol {
+  margin: 0 0 0.85em;
+  padding-left: 1.4em;
+}
+.dg-prose li {
+  margin: 0.25em 0;
+}
+.dg-prose li > ul,
+.dg-prose li > ol {
+  margin: 0.25em 0 0;
+}
+
+/* 引用 */
+.dg-prose blockquote {
+  margin: 0 0 0.85em;
+  padding: 0.1em 0 0.1em 0.9em;
+  border-left: 2px solid var(--dg-line-strong);
+  color: var(--dg-dim);
+}
+
+/* 图片：不超过正文宽度，圆角与面板协调 */
+.dg-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.6em 0;
+  border-radius: 10px;
+  background: var(--dg-field);
+}
+
+/* figure / figcaption */
+.dg-prose figure {
+  margin: 0.85em 0;
+}
+.dg-prose figcaption {
+  margin-top: 0.4em;
+  font-size: 0.85em;
+  color: var(--dg-faint);
+  text-align: center;
+}
+
+/* 分隔线 */
+.dg-prose hr {
+  margin: 1.4em 0;
+  border: 0;
+  border-top: 0.5px solid var(--dg-line);
+}
+
+/* 表格：横向滚动，避免撑破小窗 */
+.dg-prose table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 0 0.85em;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  scrollbar-width: none;
+}
+.dg-prose table::-webkit-scrollbar { height: 0; }
+.dg-prose th,
+.dg-prose td {
+  padding: 5px 9px;
+  border: 0.5px solid var(--dg-line);
+  text-align: left;
+}
+.dg-prose th {
+  background: var(--dg-field);
+  font-weight: 600;
 }
 
 .dg-read-link {

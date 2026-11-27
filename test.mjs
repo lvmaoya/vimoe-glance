@@ -8,6 +8,7 @@ import { MIN_HEIGHT, MIN_WIDTH, HEAD_HEIGHT, clampGeometry, moveBy, resizeBy } f
 
 installDom();
 const { htmlToText, parseFeed, relativeTime } = await import("./src/lib/feed.js");
+const { renderRich, richToText } = await import("./src/lib/rich.js");
 import * as T from "./src/lib/todos.js";
 
 let pass = 0;
@@ -201,6 +202,106 @@ console.log("\n【相对时间】");
   ok("超过一周给日期", /月.*日/.test(relativeTime("2026-11-01T12:00:00Z", now)), relativeTime("2026-11-01T12:00:00Z", now));
   ok("空值给空串", relativeTime("", now) === "");
   ok("坏日期给空串", relativeTime("not-a-date", now) === "");
+}
+
+// ——————————————————————————————
+// 富文本渲染（白名单安全）
+// ——————————————————————————————
+console.log("\n【富文本渲染】");
+{
+  // React 的 createElement 产物：{type, props:{children}}
+  const asArray = (x) => (Array.isArray(x) ? x : x === undefined || x === null ? [] : [x]);
+  const collect = (nodes, acc = []) => {
+    for (const node of asArray(nodes)) {
+      if (typeof node === "string") continue;
+      if (!node || typeof node !== "object") continue;
+      if (node.type) acc.push(node.type);
+      collect(node.props?.children, acc);
+    }
+    return acc;
+  };
+
+  const tags = (html) => collect(renderRich(html));
+
+  // —— 保留的标签 ——
+  ok("保留段落", tags("<p>a</p>").includes("p"));
+  ok("保留强调", tags("<p><strong>a</strong></p>").includes("strong"));
+  ok("保留行内代码", tags("<p><code>x</code></p>").includes("code"));
+  ok("保留代码块", tags("<pre><code>x</code></pre>").includes("pre"));
+  ok("保留列表", tags("<ul><li>a</li></ul>").includes("li"));
+  ok("保留标题", tags("<h2>a</h2>").includes("h2"));
+  ok("保留引用", tags("<blockquote>a</blockquote>").includes("blockquote"));
+  ok("保留图片", tags('<img src="https://a.com/x.png">').includes("img"));
+  ok("保留表格", tags("<table><tr><td>a</td></tr></table>").includes("table"));
+
+  // —— 安全：这些绝不能出现 ——
+  ok("挡掉 script", !tags("<script>alert(1)</script>").includes("script"));
+  ok("挡掉 style", !tags("<style>.x{}</style>").includes("style"));
+  ok("挡掉 iframe", !tags('<iframe src="https://evil.com"></iframe>').includes("iframe"));
+  ok("挡掉 form", !tags("<form><input></form>").includes("form"));
+  ok("挡掉 object", !tags("<object></object>").includes("object"));
+
+  // —— 危险协议 ——
+  const findLink = (html) => {
+    const walk = (nodes) => {
+      for (const node of asArray(nodes)) {
+        if (!node || typeof node !== "object") continue;
+        if (node.type === "a" && node.props?.href) return node.props.href;
+        const found = walk(node.props?.children);
+        if (found) return found;
+      }
+      return null;
+    };
+    return walk(renderRich(html));
+  };
+  ok("挡掉 javascript: 链接", findLink('<a href="javascript:alert(1)">x</a>') === null);
+  ok("挡掉 data:text 链接", findLink('<a href="data:text/html,<script>x</script>">x</a>') === null);
+  ok("保留 http 链接", findLink('<a href="https://a.com/x">x</a>') === "https://a.com/x");
+  ok("外链带 noreferrer", (() => {
+    const walk = (nodes) => {
+      for (const node of asArray(nodes)) {
+        if (!node || typeof node !== "object") continue;
+        if (node.type === "a" && node.props?.href) return node.props;
+        const f = walk(node.props?.children);
+        if (f) return f;
+      }
+      return null;
+    };
+    const p = walk(renderRich('<a href="https://a.com">x</a>'));
+    return p?.target === "_blank" && /noreferrer/.test(p?.rel ?? "");
+  })());
+
+  // —— 不认识的标签：内容不能丢 ——
+  {
+    // 不认识的标签降级成 Fragment，直接递归取出文本比对
+    const texts = (nodes, acc = []) => {
+      for (const node of Array.isArray(nodes) ? nodes : nodes == null ? [] : [nodes]) {
+        if (typeof node === "string") { acc.push(node); continue; }
+        if (!node || typeof node !== "object") continue;
+        texts(node.props?.children, acc);
+      }
+      return acc.join("");
+    };
+    const got = texts(renderRich("<article><p>正文在这里</p></article>"));
+    ok("不认识的标签保留内容", got.includes("正文在这里"), JSON.stringify(got));
+  }
+
+  // —— 真实数据 ——
+  {
+    const zb = parseFeed(readFileSync("test-fixtures/v2ex-atom.xml", "utf8"));
+    const withCode = zb.items.find((i) => /<code/.test(i.content));
+    if (withCode) {
+      const t = tags(withCode.content);
+      ok("真实条目里代码块被保留", t.includes("code") || t.includes("pre"), JSON.stringify(t.slice(0, 8)));
+    } else {
+      ok("真实条目里代码块被保留", true, "（本条无代码）");
+    }
+    ok("真实条目能渲染", renderRich(withCode?.content)?.length > 0);
+  }
+
+  // —— 空值 ——
+  ok("空输入返回 null", renderRich("") === null);
+  ok("htmlToText 与 richToText 一致", htmlToText("<p>a</p>") === richToText("<p>a</p>"));
 }
 
 console.log("\n结果:", pass, "通过 /", fail, "失败");

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { htmlToText, relativeTime } from "../lib/feed";
+import { relativeTime } from "../lib/feed";
+import { renderRich, richToText } from "../lib/rich";
 import { useFeed } from "../hooks/useFeed";
 
 /**
@@ -46,7 +47,12 @@ export function Sites({ data }) {
           </div>
           <h1 className="dg-read-title">{openItem.title}</h1>
           {openItem.author && <div className="dg-read-author">{openItem.author}</div>}
-          <div className="dg-read-body">{openItem.text}</div>
+          {/* 有富文本就渲染富文本，没有就退回纯文本 */}
+          {openItem.rich ? (
+            <div className="dg-prose">{openItem.rich}</div>
+          ) : (
+            <div className="dg-prose dg-prose-plain">{openItem.text}</div>
+          )}
           {openItem.link && (
             <a className="dg-read-link" href={openItem.link} target="_blank" rel="noreferrer">
               原文
@@ -87,7 +93,13 @@ function FeedBody({ feed, onOpen }) {
       <button
         type="button"
         className="dg-entry"
-        onClick={() => onOpen({ ...item, text: htmlToText(item.content) })}
+        onClick={() =>
+          onOpen({
+            ...item,
+            rich: renderRich(item.content),
+            text: richToText(item.content),
+          })
+        }
       >
         <span className="dg-entry-title">{item.title}</span>
         <span className="dg-entry-meta">

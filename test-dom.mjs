@@ -15,11 +15,15 @@ class TextNode {
     this.nodeType = 3;
     this.nodeValue = value;
     this.textContent = value;
+    // 文本节点没有子节点，rich.js 递归时会读 childNodes
+    this.childNodes = [];
+    this.children = [];
   }
 }
 
 class El {
   constructor(name, attrs = {}) {
+    this.nodeType = 1; // 真实 DOM 里元素节点是 1，文本是 3
     this.nodeName = name;
     this.tagName = name;
     this.attributes = attrs;
@@ -28,6 +32,15 @@ class El {
 
   getAttribute(name) {
     return Object.prototype.hasOwnProperty.call(this.attributes, name) ? this.attributes[name] : null;
+  }
+
+  /** 真实 DOM 里 childNodes 含文本节点，children 只有元素。 */
+  get childNodes() {
+    return this.children;
+  }
+
+  get firstChild() {
+    return this.children[0] ?? null;
   }
 
   get textContent() {
