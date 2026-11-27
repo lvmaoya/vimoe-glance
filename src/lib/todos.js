@@ -14,8 +14,18 @@ export function newId() {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
+/**
+ * 首次打开的默认数据。
+ *
+ * 预置 github：空着的话「订阅」页第一眼是白板，让人不知道能干什么。
+ * 只在没有任何存档时生效，用户删掉它也不会自己长回来。
+ */
 export function emptyData() {
-  return { schema: SCHEMA, todos: [], sites: [] };
+  return {
+    schema: SCHEMA,
+    todos: [],
+    sites: [{ id: newId(), title: "github.com", url: "https://github.com/" }],
+  };
 }
 
 /** 读盘。任何异常都回落到空数据 —— 坏数据不该让界面打不开。 */

@@ -1,8 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Select } from "./Select";
 import { PREFS } from "../lib/prefs";
 
-const SECTIONS = [{ id: "look", label: "外观" }];
+const SECTIONS = [
+  { id: "sites", label: "网站" },
+  { id: "look", label: "外观" },
+];
 
 /**
  * 设置弹窗。规格全部量自 Harness 官方设置面板：
@@ -10,7 +13,7 @@ const SECTIONS = [{ id: "look", label: "外观" }];
  *   左栏 188 / 条目 40 高、12 圆角、14px
  *   标题栏横贯顶部，右侧 28×28 圆形关闭
  */
-export function Sheet({ open, onClose, section, onSection, prefs, onPref }) {
+export function Sheet({ open, onClose, section, onSection, prefs, onPref, sites, onAddSite, onRemoveSite }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (event) => {
@@ -53,14 +56,76 @@ export function Sheet({ open, onClose, section, onSection, prefs, onPref }) {
           </nav>
 
           <div className="dg-pane">
-            {PREFS.map((pref) => (
-              <Row key={pref.key} label={pref.label} desc={pref.desc}>
-                <Select options={pref.options} value={prefs[pref.key]} onChange={(id) => onPref(pref.key, id)} />
-              </Row>
-            ))}
+            {section === "sites" ? (
+              <SiteManager sites={sites} onAdd={onAddSite} onRemove={onRemoveSite} />
+            ) : (
+              PREFS.map((pref) => (
+                <Row key={pref.key} label={pref.label} desc={pref.desc}>
+                  <Select options={pref.options} value={prefs[pref.key]} onChange={(id) => onPref(pref.key, id)} />
+                </Row>
+              ))
+            )}
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * 网址管理。订阅页只负责看，增删都在这里 ——
+ * 看网页的时候不该被「管理」的控件占地方。
+ */
+function SiteManager({ sites, onAdd, onRemove }) {
+  const [draft, setDraft] = useState("");
+
+  return (
+    <div className="dg-manage">
+      <div className="dg-manage-head">
+        <div className="dg-set-title">收藏的网站</div>
+        <div className="dg-set-desc">这些会出现在小窗的「订阅」页里</div>
+      </div>
+
+      <form
+        className="dg-manage-add"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const value = draft.trim();
+          if (!value) return;
+          onAdd(value);
+          setDraft("");
+        }}
+      >
+        <input
+          className="dg-manage-input"
+          value={draft}
+          placeholder="粘贴网址，回车添加"
+          onChange={(event) => setDraft(event.target.value)}
+        />
+        <button type="submit" className="dg-manage-btn">
+          添加
+        </button>
+      </form>
+
+      <ul className="dg-manage-list">
+        {sites.length === 0 && <li className="dg-empty">还没有收藏的网址</li>}
+        {sites.map((site) => (
+          <li key={site.id} className="dg-manage-item">
+            <div className="dg-manage-text">
+              <div className="dg-manage-title dg-truncate">{site.title}</div>
+              <div className="dg-manage-url dg-truncate">{site.url}</div>
+            </div>
+            <button
+              type="button"
+              className="dg-manage-del"
+              aria-label={`删除 ${site.title}`}
+              onClick={() => onRemove(site.id)}
+            >
+              删除
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

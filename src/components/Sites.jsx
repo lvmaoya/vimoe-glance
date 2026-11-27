@@ -1,54 +1,86 @@
+import { useEffect, useRef, useState } from "react";
+import { proxied } from "../lib/proxy-url";
+
 /**
- * 订阅（网站浏览）—— 占位页。
+ * 订阅：在小窗里显示收藏的网站。
  *
- * 这一版先空着：实测发现主流站点都用 X-Frame-Options / CSP 禁止被 iframe 嵌入
- * （github、HN、v2ex、MDN 全部 ERR_BLOCKED_BY_RESPONSE），
- * 而 Electron 宿主又关掉了 <webview> 标签、并拦截了新建窗口，
- * 所以「小窗里看真实网站」需要走代理，那部分还没做。
+ * 用 iframe 指向宿主代理（/dsh-glance/page/<base64url>）。
+ * 直接 iframe 原站是不行的 —— 主流站点都用 X-Frame-Options 拒绝嵌入，
+ * 所以必须让宿主把页面抓回来、剥掉那几个响应头再给浏览器。
  *
- * 现在只保留收藏夹的增删，让这块结构先立住，后面接上代理即可。
+ * 顶部是一排站点页签，内容区是 iframe。
  */
-export function Sites({ data, onChange, onAdd, onRemove }) {
+export function Sites({ data }) {
+  const [activeId, setActiveId] = useState(() => data.sites[0]?.id ?? null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const frameRef = useRef(null);
+
+  // 收藏被删光、或当前站点被删掉时，落到第一个
+  useEffect(() => {
+    if (data.sites.length === 0) {
+      setActiveId(null);
+      return;
+    }
+    if (!data.sites.some((site) => site.id === activeId)) setActiveId(data.sites[0].id);
+  }, [data.sites, activeId]);
+
+  const active = data.sites.find((site) => site.id === activeId) ?? null;
+
+  if (data.sites.length === 0) {
+    return (
+      <div className="dg-sites dg-sites-empty">
+        <div className="dg-empty">
+          还没有收藏的网址
+          <br />
+          在设置里添加
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="dg-sites">
-      <div className="dg-sites-note">
-        网站浏览还没接上。
-        <br />
-        主流站点都禁止被嵌入（X-Frame-Options），需要走代理才能显示。
+      <div className="dg-tabs">
+        {data.sites.map((site) => (
+          <button
+            key={site.id}
+            type="button"
+            className="dg-tab"
+            data-on={site.id === activeId ? "1" : "0"}
+            title={site.url}
+            onClick={() => setActiveId(site.id)}
+          >
+            <span className="dg-truncate">{site.title}</span>
+          </button>
+        ))}
+        <button
+          type="button"
+          className="dg-tab dg-tab-reload"
+          title="重新加载"
+          aria-label="重新加载"
+          onClick={() => setReloadKey((k) => k + 1)}
+        >
+          <svg viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M11.6 5.2A5 5 0 1 0 12 8" />
+            <path d="M11.6 1.8v3.6H8" />
+          </svg>
+        </button>
       </div>
 
-      <ul className="dg-site-list">
-        {data.sites.length === 0 && <li className="dg-empty">还没有收藏的网址</li>}
-        {data.sites.map((site) => (
-          <li key={site.id} className="dg-site">
-            <span className="dg-site-title dg-truncate">{site.title}</span>
-            <button
-              type="button"
-              className="dg-row-x"
-              aria-label={`删除 ${site.title}`}
-              title="删除"
-              onClick={() => onRemove(site.id)}
-            >
-              ×
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      <form
-        className="dg-add"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const input = event.currentTarget.elements.url;
-          const value = String(input.value || "").trim();
-          if (value) {
-            onAdd(value);
-            input.value = "";
-          }
-        }}
-      >
-        <input className="dg-add-input" name="url" placeholder="收藏一个网址，回车确认" />
-      </form>
+      <div className="dg-frame-wrap">
+        {active && (
+          <iframe
+            key={`${active.id}-${reloadKey}`}
+            ref={frameRef}
+            className="dg-frame"
+            title={active.title}
+            src={proxied(active.url)}
+            // 允许脚本和同源子资源：代理出来的页面要能跑自己的 JS
+            sandbox="allow-scripts allow-forms allow-same-origin allow-popups"
+            referrerPolicy="no-referrer"
+          />
+        )}
+      </div>
     </div>
   );
 }

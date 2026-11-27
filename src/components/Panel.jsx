@@ -20,7 +20,7 @@ const RESIZE_DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
 export function Panel() {
   const [open, setOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [section, setSection] = useState("look");
+  const [section, setSection] = useState("sites");
   // 默认待办：这是每天打开小窗的主要理由
   const [mode, setMode] = useState("todo");
   const [data, setData] = useState(() => loadData());
@@ -130,8 +130,8 @@ export function Panel() {
             {mode === "todo" ? (
               <Todos data={data} onChange={setData} onScrollState={setFade} />
             ) : (
-              <div className="dg-body" ref={bodyRef} onScroll={onScroll}>
-                <Sites data={data} onChange={setData} onAdd={addSite} onRemove={removeSite} />
+              <div className="dg-body dg-body-frame" ref={bodyRef} onScroll={onScroll}>
+                <Sites data={data} />
               </div>
             )}
           </div>
@@ -149,6 +149,9 @@ export function Panel() {
         onSection={setSection}
         prefs={prefs}
         onPref={(key, value) => setPrefs((prev) => ({ ...prev, [key]: value }))}
+        sites={data.sites}
+        onAddSite={addSite}
+        onRemoveSite={removeSite}
       />
     </div>
   );

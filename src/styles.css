@@ -671,24 +671,157 @@
 .dg-add-input::placeholder { color: var(--dg-faint); }
 .dg-add-hint { flex: 0 0 auto; font-size: 11px; color: var(--dg-faint); }
 
-/* —— 订阅占位 —— */
-.dg-sites-note {
-  margin: 4px 14px 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--dg-field);
-  font-size: 12px;
-  line-height: 20px;
-  color: var(--dg-dim);
+
+/* —— 订阅：页签 + iframe —— */
+
+.dg-sites {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
 }
-.dg-site-list { flex: 1 1 auto; overflow: auto; list-style: none; margin: 0; padding: 0; scrollbar-width: none; }
-.dg-site-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
-.dg-site {
+
+.dg-sites-empty {
+  align-items: center;
+  justify-content: center;
+}
+
+/* 页签条：横向滚动，不换行 */
+.dg-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dg-tabs::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+.dg-tab {
+  flex: 0 1 auto;
+  max-width: 140px;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dg-dim);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  padding: 7px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dg-tab:hover { background: var(--dg-hover); }
+.dg-tab[data-on="1"] { background: var(--dg-field); color: var(--dg-fg); }
+
+.dg-tab-reload {
+  flex: 0 0 auto;
+  padding: 7px;
+  margin-left: auto;
+}
+.dg-tab-reload svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* iframe 区：占满剩余空间，白底（网站多半是浅色的） */
+.dg-frame-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 10px 10px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  border: 0.5px solid var(--dg-line);
+}
+.dg-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+/* 订阅模式不再由外层滚动 */
+.dg-body-frame { overflow: hidden; }
+
+/* —— 设置里的网址管理 —— */
+
+.dg-manage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 4px 0 0;
+}
+.dg-manage-head { display: flex; flex-direction: column; gap: 2px; }
+.dg-manage-add {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
+}
+.dg-manage-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--dg-field);
+  color: var(--dg-fg);
+  font: inherit;
+  padding: 9px 12px;
+  outline: none;
+}
+.dg-manage-input::placeholder { color: var(--dg-faint); }
+.dg-manage-btn {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 10px;
+  background: var(--dg-selected);
+  color: var(--dg-fg);
+  font: inherit;
+  font-size: 13px;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+.dg-manage-btn:hover { background: var(--dg-hover); }
+
+.dg-manage-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  scrollbar-width: none;
+}
+.dg-manage-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+.dg-manage-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
   border-radius: 10px;
 }
-.dg-site:hover { background: var(--dg-field); }
-.dg-site-title { flex: 1 1 auto; min-width: 0; font-size: 13px; }
+.dg-manage-item:hover { background: var(--dg-field); }
+.dg-manage-text { flex: 1 1 auto; min-width: 0; }
+.dg-manage-title { font-size: 13px; color: var(--dg-fg); }
+.dg-manage-url { font-size: 11px; color: var(--dg-faint); margin-top: 2px; }
+.dg-manage-del {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dg-faint);
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.dg-manage-del:hover { color: var(--dg-error); background: var(--dg-hover); }

@@ -199,3 +199,51 @@ profile 的 `package.json` 必须带 `dsh.profile.bundles`，否则进程会静�
 - 只允许 GET / HEAD
 
 不依赖宿主的栅栏（新旧版本行为可能有差异），本地自校验，fail-closed。
+
+## 订阅（网站浏览）
+
+订阅页显示真实网站，收藏的网址在**设置 → 网站**里管理。
+
+### 为什么必须走代理
+
+直接 `<iframe src="https://github.com">` 是不行的，实测 10 个主流站点：
+github / HN / v2ex / MDN → `ERR_BLOCKED_BY_RESPONSE`（X-Frame-Options 或 CSP）
+bilibili / 知乎 → 连不上
+**没有一个能直接嵌入。**
+
+Electron 那边的路也堵死了：宿主设了 `webviewTag: false`、`will-attach-webview` 里
+`preventDefault()`，新建窗口一律 `deny`；插件跑在 `sandbox: true` 的渲染进程里，
+拿不到 `BrowserWindow`（真正的浏览器视图是主进程的 `WebContentsView`）。
+
+所以只能让**宿主**去抓页面：`/dsh-glance/page/<base64url>` → 抓回来 → 剥掉
+`X-Frame-Options` / `CSP` → 注入 `<base>` → 交给 iframe。
+
+### 实测效果
+
+github 通过代理后：正文 6005 字符、26 个样式表、11/25 张图、149 个链接，标题正常。
+
+### 三个必须做对的细节
+
+**① `<base>` 注入是命门**
+
+不做的话页面里的相对路径全部 404，白屏。在 `<head>` 开标签后插入
+`<base href="原站地址">`，相对引用就重新指向原站了。
+实测 solidot 从「图片 0/0、样式表 0」变成「图片 2/2、样式表 3」。
+
+**② 前缀路由不能带尾斜杠**
+
+宿主匹配规则是 `pathname === prefix || pathname.startsWith(prefix + "/")`。
+注册 `/dsh-glance/page/` 会拼成 `page//xxx`，永远命中不了 —— 表现为稳定的 404。
+
+**③ 连 IP 必须显式写 Host**
+
+为了绕开本机 DNS 污染，代理是解析出 IP 再连的。这时如果不发 `Host` 头，
+服务器不知道要哪个虚拟主机，github 的表现是**无限重定向**（最后报「重定向次数过多」）。
+
+### 边界
+
+- 只允许 `http` / `https`，其余协议直接拒绝
+- 不代理 POST，页面里的表单提交不会生效
+- 不重写 CSS/JS 里的 URL —— `<base>` 已经覆盖绝大多数情况
+- Cloudflare 盾的站点（如 ruanyifeng、w3.org）返回 "Just a moment..."，代理绕不过
+- 20s 超时、8MB 上限、最多 5 次重定向

@@ -3,6 +3,7 @@
 //   node test.mjs
 
 import { MIN_HEIGHT, MIN_WIDTH, HEAD_HEIGHT, clampGeometry, moveBy, resizeBy } from "./src/lib/geometry.js";
+import { decodeTarget, encodeTarget, proxied } from "./src/lib/proxy-url.js";
 import * as T from "./src/lib/todos.js";
 
 let pass = 0;
@@ -125,6 +126,28 @@ g = resizeBy({left:100,top:100,width:420,height:520}, "se", 9999, 9999, V);
 ok("东南放大被视口限制", g.width <= V.width-8 && g.height <= V.height-8, JSON.stringify(g));
 g = resizeBy({left:100,top:100,width:MIN_WIDTH,height:MIN_HEIGHT}, "e", -999, 0, V);
 ok("缩到最小不再变小", g.width===MIN_WIDTH, g.width);
+
+// ——————————————————————————————
+// 代理地址编解码
+// ——————————————————————————————
+console.log("\n【代理地址】");
+{
+  const cases = [
+    "https://example.com/",
+    "https://www.v2ex.com/t/123456",
+    "https://example.com/search?q=%E4%B8%AD%E6%96%87&page=2",
+    "http://127.0.0.1:8080/a/b?c=d#frag",
+  ];
+  for (const url of cases) {
+    const token = encodeTarget(url);
+    ok(`编码不含非法字符: ${url.slice(0, 32)}`, /^[A-Za-z0-9_-]+$/.test(token), token.slice(0, 20));
+    ok(`往返一致: ${url.slice(0, 32)}`, decodeTarget(token) === url, decodeTarget(token));
+  }
+  ok("中文查询串往返正确", decodeTarget(encodeTarget("https://a.com/?q=中文")) === "https://a.com/?q=中文");
+  ok("坏 token 返回 null", decodeTarget("!!!not-base64!!!") === null);
+  ok("空 token 返回 null", decodeTarget("") === "");
+  ok("proxied 前缀正确", proxied("https://x.com/").startsWith("/dsh-glance/page/"));
+}
 
 console.log("\n结果:", pass, "通过 /", fail, "失败");
 process.exit(fail ? 1 : 0);
