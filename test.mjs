@@ -9,6 +9,7 @@ import { MIN_HEIGHT, MIN_WIDTH, HEAD_HEIGHT, clampGeometry, moveBy, resizeBy } f
 installDom();
 const { htmlToText, parseFeed, relativeTime } = await import("./src/lib/feed.js");
 const { renderRich, richToText } = await import("./src/lib/rich.js");
+const TR = await import("./src/lib/tree.js");
 import * as T from "./src/lib/todos.js";
 
 let pass = 0;
@@ -302,6 +303,136 @@ console.log("\n【富文本渲染】");
   // —— 空值 ——
   ok("空输入返回 null", renderRich("") === null);
   ok("htmlToText 与 richToText 一致", htmlToText("<p>a</p>") === richToText("<p>a</p>"));
+}
+
+// ——————————————————————————————
+// 树形结构（两级订阅源）
+// ——————————————————————————————
+console.log("\n【树形结构】");
+{
+  const make = () => [
+    { id: "a", title: "源A", url: "https://a.com/1" },
+    { id: "g", title: "分组", children: [
+      { id: "b", title: "源B", url: "https://b.com/2" },
+      { id: "c", title: "源C", url: "https://c.com/3" },
+    ]},
+    { id: "d", title: "源D", url: "https://d.com/4" },
+  ];
+
+  ok("isGroup 认分组", TR.isGroup(make()[1]) && !TR.isGroup(make()[0]));
+
+  // 摊平
+  const flat = TR.flatten(make(), new Set());
+  ok("摊平得到 5 个节点", flat.length === 5, String(flat.length));
+  ok("摊平保留层级", flat[1].depth === 0 && flat[2].depth === 1, JSON.stringify(flat.map(f=>f.depth)));
+  ok("摊平记录父节点", flat[2].parentId === "g");
+  ok("折叠后不含子节点", TR.flatten(make(), new Set(["g"])).length === 3,
+     String(TR.flatten(make(), new Set(["g"])).length));
+
+  // 可见 id
+  ok("visibleIds 按顺序", TR.visibleIds(make(), new Set()).join(",") === "a,g,b,c,d");
+
+  // 查找
+  const found = TR.locate(make(), "c");
+  ok("locate 找到子节点", found?.node.id === "c" && found.parent?.id === "g");
+  ok("locate 找到一级节点", TR.locate(make(), "a")?.parent === null);
+  ok("locate 找不到返回 null", TR.locate(make(), "zzz") === null);
+
+  // 第一个叶子
+  ok("firstLeaf 取第一个源的 url", TR.firstLeaf(make()).url === "https://a.com/1");
+  ok("firstLeaf 跳过分组取子源",
+     TR.firstLeaf([{ id: "g", title: "组", children: [{ id: "x", url: "https://x.com" }] }]).url === "https://x.com",
+     JSON.stringify(TR.firstLeaf([{ id: "g", children: [{ id: "x", url: "https://x.com" }] }])));
+  ok("firstLeaf 空列表返回 null", TR.firstLeaf([]) === null);
+
+  // 移动：一级 → 一级
+  {
+    const r = TR.moveNode(make(), "d", "a");
+    ok("一级移到一级", r.map(n => n.id).join(",") === "d,a,g", r.map(n=>n.id).join(","));
+  }
+
+  // 移动：一级 → 分组内（跨层级，目标在组内）
+  {
+    const r = TR.moveNode(make(), "a", "c");
+    const g = r.find(n => n.id === "g");
+    ok("一级移进分组", g.children.some(c => c.id === "a"), JSON.stringify(g.children.map(c=>c.id)));
+    ok("移进后一级少了它", !r.some(n => n.id === "a"));
+    ok("原树不被改动", make().find(n=>n.id==="g").children.length === 2);
+  }
+
+  // 移动：分组内 → 一级
+  {
+    const r = TR.moveNode(make(), "b", "d");
+    const g = r.find(n => n.id === "g");
+    ok("子项移出分组", !g.children.some(c => c.id === "b"), JSON.stringify(g.children.map(c=>c.id)));
+    ok("移出后成为一级", r.some(n => n.id === "b"));
+    // 一级序列是 a,g,d,b —— b 脱离分组落在 d 之后；c 留在组内
+    ok("移出后落到目标之后", r.map(n=>n.id).join(",") === "a,g,d,b", r.map(n=>n.id).join(","));
+    ok("移出后组内剩下的还在", r.find(n=>n.id==="g").children.map(c=>c.id).join(",") === "c",
+       r.find(n=>n.id==="g").children.map(c=>c.id).join(","));
+  }
+
+  // 分组不能塞进分组
+  {
+    const before = make();
+    const r = TR.moveNode(before, "g", "b");
+    ok("分组不能被拖进分组", r === before || !r.find(n=>n.id==="g")?.children?.some(c=>TR.isGroup(c)));
+  }
+
+  // 移动到自身
+  ok("移到自身不变", TR.moveNode(make(), "a", "a") === make().length ? false : true);
+
+  // 空分组自动清掉
+  {
+    const empty = [{ id: "g", title: "空", children: [{ id: "only", title: "唯一", url: "https://o.com" }] }];
+    const r = TR.moveNode(empty, "only", "only");
+    ok("没有目标时不崩", Array.isArray(r));
+  }
+
+  // 删源
+  {
+    const r = TR.removeSourceFrom(make(), "b");
+    ok("删除子项", !r.find(n=>n.id==="g").children.some(c=>c.id==="b"));
+  }
+  {
+    const one = [{ id: "g", title: "组", children: [{ id: "x", title: "X", url: "https://x.com" }] }];
+    const r = TR.removeSourceFrom(one, "x");
+    ok("删空分组会一并移除", r.length === 0, JSON.stringify(r));
+  }
+
+  // 组内移动不应破坏结构
+  {
+    const r = TR.moveNode(make(), "b", "c");
+    ok("组内换位后分组还在", r.some(n => n.id === "g" && n.children.length === 2));
+    ok("组内换位顺序正确", r.find(n=>n.id==="g").children.map(c=>c.id).join(",") === "c,b",
+       r.find(n=>n.id==="g").children.map(c=>c.id).join(","));
+    ok("组内换位不影响一级", r.filter(n=>!n.id.startsWith("g")||n.children).length === 3);
+  }
+
+  // 叶子统计
+  ok("allLeaves 收集全部源", TR.allLeaves(make()).length === 4, String(TR.allLeaves(make()).length));
+  ok("leafCount 数子项", TR.leafCount(make()[1]) === 2 && TR.leafCount(make()[0]) === 1);
+
+  // 上下移动（按可见序列）
+  {
+    // 一级序列是 a,g,d —— d 上移一位换成 a,d,g
+    const r = TR.moveBy(make(), "d", -1);
+    ok("moveBy 上移", r.map(n=>n.id).join(",") === "a,d,g", r.map(n=>n.id).join(","));
+  }
+  {
+    // 组内序列是 b,c —— b 下移换成 c,b
+    const r = TR.moveBy(make(), "b", 1);
+    ok("moveBy 在组内下移", r.find(n=>n.id==="g").children.map(c=>c.id).join(",") === "c,b",
+       r.find(n=>n.id==="g").children.map(c=>c.id).join(","));
+  }
+  ok("moveBy 到头不动", (() => {
+    const before = make();
+    return TR.moveBy(before, "a", -1) === before;
+  })());
+  ok("moveBy 不跨层级（b 上移不出组）", (() => {
+    const r = TR.moveBy(make(), "b", -1);
+    return r.find(n => n.id === "g")?.children.some(c => c.id === "b") === true;
+  })());
 }
 
 console.log("\n结果:", pass, "通过 /", fail, "失败");

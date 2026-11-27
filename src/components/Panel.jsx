@@ -7,6 +7,7 @@ import { useDragResize } from "../hooks/useDragResize";
 import { useRefreshFade, useScrollFade } from "../hooks/useScrollFade";
 import { loadPrefs, savePrefs } from "../lib/prefs";
 import { loadData, newId, saveData } from "../lib/todos";
+import { moveBy, removeSourceFrom } from "../lib/tree";
 
 const DEFAULT_GEO = { left: null, top: null, width: 420, height: 520 };
 const RESIZE_DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
@@ -85,7 +86,7 @@ export function Panel() {
         ...prev.sources,
         // 追加到末尾而不是插到最前：小窗只显示第一个源，
         // 新加的源如果抢占第一位，用户刚点"添加"阅读内容就变了。
-        // 想让它上头条，去设置里按上移。
+        // 想让它上头条，拖动或按上移。
         {
           id: newId(),
           url: normalized,
@@ -96,17 +97,29 @@ export function Panel() {
   }, []);
 
   const removeSource = useCallback((id) => {
-    setData((prev) => ({ ...prev, sources: prev.sources.filter((s) => s.id !== id) }));
+    setData((prev) => ({ ...prev, sources: removeSourceFrom(prev.sources, id) }));
   }, []);
 
-  /** 小窗只显示第一个源，所以"调整顺序"就是选择看哪个。 */
-  const moveSource = useCallback((from, to) => {
+  /** 上下箭头：在可见序列里挪一位（分组和子项都能挪）。 */
+  const moveSource = useCallback((id, delta) => {
+    setData((prev) => ({
+      ...prev,
+      sources: moveBy(prev.sources, id, delta, new Set(prev.collapsed ?? [])),
+    }));
+  }, []);
+
+  /** 拖拽结束后整棵树替换成新顺序。 */
+  const reorderSources = useCallback((next) => {
+    setData((prev) => ({ ...prev, sources: next }));
+  }, []);
+
+  /** 展开/收起分组。折叠状态存盘，下次打开还是那样。 */
+  const toggleGroup = useCallback((id) => {
     setData((prev) => {
-      if (to < 0 || to >= prev.sources.length) return prev;
-      const next = [...prev.sources];
-      const [item] = next.splice(from, 1);
-      next.splice(to, 0, item);
-      return { ...prev, sources: next };
+      const folded = new Set(prev.collapsed ?? []);
+      if (folded.has(id)) folded.delete(id);
+      else folded.add(id);
+      return { ...prev, collapsed: [...folded] };
     });
   }, []);
 
@@ -188,9 +201,12 @@ export function Panel() {
         prefs={prefs}
         onPref={(key, value) => setPrefs((prev) => ({ ...prev, [key]: value }))}
         sources={data.sources}
+        collapsed={data.collapsed}
+        onToggleGroup={toggleGroup}
         onAddSource={addSource}
         onRemoveSource={removeSource}
         onMoveSource={moveSource}
+        onReorderSources={reorderSources}
       />
     </div>
   );

@@ -8,24 +8,25 @@
  */
 
 const KEY = "__dg_data";
-const SCHEMA = 2;
+const SCHEMA = 3;
 
 export function newId() {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
 /**
- * 默认订阅源。
+ * 默认订阅源（两级结构）。
  *
- * 全部实测过（2026-11）：HTTP 200、条目数正常、有日期有链接、
- * 未被 Cloudflare 拦截，而且**正文是全文**（中位数字符数 > 800），
- * 点开就能读完，不用跳原文。
+ * 全部实测过（2026-11）：
+ *   - HTTP 200、条目数正常、未被 Cloudflare 拦截
+ *   - **正文是全文**（去标签后中位字符数 > 1400），点开能直接读完
+ *   - 有日期字段（否则排序会错）
+ *   - **最近在更新** —— 这一条最容易忽略：
+ *     酷壳最新文章停在 43 个月前，Brendan Gregg 停在 10 个月前，
+ *     都被剔掉了。光看"能不能抓到"会把这些死源当成好源。
  *
- * 选源的标准是覆盖不同场景、互相不重复：
- *   中文技术深度 / 前端 / 系统底层 / AI 工具 / 软件推荐 / 社区
- * 不追求数量 —— 小窗只显示第一个源，塞 20 个只会让设置页变长。
- *
- * V2EX 中位数只有 264 字，但那是短帖社区的常态（不是被截断），保留作社区向。
+ * V2EX 单独做成分组：它有 10 个可用板块（实测），
+ * 全站混着二手交易和生活帖，分组后可以只留技术板块。
  */
 export const DEFAULT_SOURCES = [
   {
@@ -40,7 +41,7 @@ export const DEFAULT_SOURCES = [
   },
   {
     title: "美团技术",
-    url: "https://tech.meituan.com/feed/",
+    url: "https://tech.meituan.com/rss.xml",
     note: "工程深度",
   },
   {
@@ -65,9 +66,33 @@ export const DEFAULT_SOURCES = [
   },
   {
     title: "V2EX",
-    url: "https://www.v2ex.com/index.xml",
-    note: "社区短帖",
+    note: "社区 · 10 个板块",
+    children: [
+      { title: "技术", url: "https://www.v2ex.com/feed/tab/tech.xml" },
+      { title: "创意", url: "https://www.v2ex.com/feed/tab/creative.xml" },
+      { title: "问与答", url: "https://www.v2ex.com/feed/tab/qna.xml" },
+      { title: "酷工作", url: "https://www.v2ex.com/feed/tab/jobs.xml" },
+      { title: "交易", url: "https://www.v2ex.com/feed/tab/deals.xml" },
+      { title: "城市", url: "https://www.v2ex.com/feed/tab/city.xml" },
+      { title: "Python", url: "https://www.v2ex.com/feed/python.xml" },
+      { title: "Go", url: "https://www.v2ex.com/feed/go.xml" },
+      { title: "Apple", url: "https://www.v2ex.com/feed/tab/apple.xml" },
+      { title: "全站", url: "https://www.v2ex.com/index.xml" },
+    ],
   },
+];
+
+/**
+ * 备选源 —— 也全部实测过，只是不放进默认（默认太多会让设置页太长）。
+ * 用户想加可以从这里复制。
+ */
+export const EXTRA_SOURCES = [
+  { title: "fly.io", url: "https://fly.io/blog/feed.xml", note: "15396 字 · 4 天前" },
+  { title: "Netflix Tech", url: "https://netflixtechblog.com/feed", note: "16352 字 · 9 天前" },
+  { title: "Cloudflare", url: "https://blog.cloudflare.com/rss/", note: "12015 字 · 2 天前" },
+  { title: "GitHub Blog", url: "https://github.blog/feed/", note: "9224 字 · 1 天前" },
+  { title: "阮一峰周刊", url: "https://feeds.feedburner.com/ruanyifeng", note: "5348 字 · 3 小时前" },
+  { title: "爱范儿", url: "https://www.ifanr.com/feed", note: "4241 字 · 1 分钟前" },
 ];
 
 /**
@@ -78,8 +103,18 @@ export function emptyData() {
   return {
     schema: SCHEMA,
     todos: [],
-    sources: DEFAULT_SOURCES.map((item) => ({ id: newId(), title: item.title, url: item.url })),
+    sources: DEFAULT_SOURCES.map(withIds),
+    // 折叠状态单独存：它属于界面偏好，换了设备不该互相影响
+    collapsed: [],
   };
+}
+
+/** 递归补 id，并把 children 也补全。 */
+function withIds(item) {
+  const node = { id: newId(), title: item.title };
+  if (typeof item.url === "string") node.url = item.url;
+  if (Array.isArray(item.children)) node.children = item.children.map(withIds);
+  return node;
 }
 
 /** 读盘。任何异常都回落到空数据 —— 坏数据不该让界面打不开。 */
@@ -105,18 +140,44 @@ export function loadData() {
         ? parsed.sites
         : [];
 
-    const sources = rawSources
-      .filter((s) => s && typeof s.url === "string")
-      .map((s) => ({
-        id: typeof s.id === "string" ? s.id : newId(),
-        url: s.url,
-        title: typeof s.title === "string" && s.title ? s.title : s.url,
-      }));
+    const sources = normalizeSources(rawSources);
+    const collapsed = (Array.isArray(parsed.collapsed) ? parsed.collapsed : [])
+      .filter((id) => typeof id === "string");
 
-    return { schema: SCHEMA, todos, sources };
+    return { schema: SCHEMA, todos, sources, collapsed };
   } catch {
     return emptyData();
   }
+}
+
+/**
+ * 读盘时修正源列表。
+ *
+ * 宽度优先地逐层校验：单源必须有 url，分组的 children 递归处理，
+ * children 全坏掉的分组直接丢掉。老版本的扁平数组（没有 children）
+ * 原样兼容 —— 不主动改写成分组，避免用户升级后看见结构突变。
+ */
+function normalizeSources(list) {
+  const out = [];
+  for (const item of Array.isArray(list) ? list : []) {
+    if (!item || typeof item !== "object") continue;
+    const title = typeof item.title === "string" && item.title ? item.title : "";
+
+    if (Array.isArray(item.children)) {
+      const children = normalizeSources(item.children);
+      if (!children.length) continue;
+      out.push({ id: typeof item.id === "string" ? item.id : newId(), title: title || "分组", children });
+      continue;
+    }
+
+    if (typeof item.url !== "string") continue;
+    out.push({
+      id: typeof item.id === "string" ? item.id : newId(),
+      url: item.url,
+      title: title || item.url,
+    });
+  }
+  return out;
 }
 
 export function saveData(data) {

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { relativeTime } from "../lib/feed";
 import { renderRich, richToText } from "../lib/rich";
+import { firstLeaf } from "../lib/tree";
 import { useFeed } from "../hooks/useFeed";
 
 /**
@@ -10,9 +11,12 @@ import { useFeed } from "../hooks/useFeed";
  * 是的话点它应该返回列表，而不是关掉整个面板。
  */
 export function Sites({ data, openItem, onOpenItem }) {
-  // 只读设置里的第一个源。没有页签、没有刷新按钮 ——
-  // 想看别的源就去设置里调顺序，小窗里保持单一焦点。
-  const active = data.sources[0] ?? null;
+  // 只读第一个叶子源。没有页签、没有刷新按钮 ——
+  // 想看别的源就去设置里调整顺序，小窗里保持单一焦点。
+  //
+  // 用 firstLeaf 而不是 sources[0]：一级第一项可能是分组（V2EX），
+  // 分组本身没有 url，要取它第一个子源。
+  const active = firstLeaf(data.sources);
   const feed = useFeed(active);
 
   // 换了源就关掉详情，否则会停在上一个源的某篇文章里
@@ -21,7 +25,7 @@ export function Sites({ data, openItem, onOpenItem }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active?.id]);
 
-  if (data.sources.length === 0) {
+  if (!active) {
     return (
       <div className="dg-sites dg-sites-empty">
         <div className="dg-empty">
