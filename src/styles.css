@@ -297,21 +297,30 @@
   justify-content: center;
   pointer-events: none;
 }
-.dg-fish { display: block; overflow: visible; }
-.dg-fish-body { fill: var(--dg-faint); animation: dg-fade-body 1.15s ease-in-out infinite; }
-.dg-fish-tail {
-  fill: var(--dg-faint);
-  transform-origin: 29px 9px;
-  animation: dg-fade-tail 1.15s ease-in-out infinite, dg-wag 1.15s ease-in-out infinite;
+.dg-fish {
+  display: block;
+  /* 1024 的视框缩到 44px：跟面板里其他图标一个量级，不喧宾夺主 */
+  width: 44px;
+  height: 44px;
+  color: var(--dg-faint);
+  /* 呼吸感只做透明度，不用 transform —— 缩放会让边缘发虚 */
+  animation: dg-breathe 2.8s cubic-bezier(0.42, 0, 0.58, 1) infinite;
 }
-.dg-fish-eye { fill: var(--dg-bg); }
+.dg-fish path { fill: currentColor; }
 
-/* 身体与尾巴的明暗错开：像在摆尾，而不是整体呼吸 */
-@keyframes dg-fade-body { 0%, 100% { opacity: 0.78; } 50% { opacity: 0.34; } }
-@keyframes dg-fade-tail { 0%, 100% { opacity: 0.34; } 50% { opacity: 0.78; } }
-@keyframes dg-wag {
-  0%, 100% { transform: rotate(-7deg) scaleX(0.94); }
-  50% { transform: rotate(7deg) scaleX(1.02); }
+/*
+  透明度 0.2 → 0.85 → 0.2，2.8 秒一个来回。
+  曲线与原 SVG 的 keySplines 一致（.42 0 .58 1），是标准的 ease-in-out，
+  两头慢中间快，看起来像真的在呼吸而不是闪烁。
+*/
+@keyframes dg-breathe {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.85; }
+}
+
+/* 系统设置了减少动态效果就停下，别让等加载的人头晕 */
+@media (prefers-reduced-motion: reduce) {
+  .dg-fish { animation: none; opacity: 0.6; }
 }
 
 /* —— 八方向缩放手柄 —— */
