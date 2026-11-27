@@ -162,6 +162,22 @@ console.log("\n【Feed 解析】");
   let threw = false;
   try { parseFeed("<!DOCTYPE html><html><body>not a feed</body></html>"); } catch { threw = true; }
   ok("非 feed 内容会报错", threw);
+
+  // —— 命名空间前缀（真实崩过一次） ——
+  {
+    const zb = parseFeed(readFileSync("test-fixtures/zhoubao-rss.xml", "utf8"));
+    ok("带 dc: 命名空间的源能解析", zb.items.length > 5, String(zb.items.length));
+    ok("读到该源标题", zb.title === "潮流周刊", zb.title);
+    ok("条目有日期", !Number.isNaN(new Date(zb.items[0].date).getTime()), zb.items[0].date);
+    ok("条目有正文", zb.items[0].content.length > 500, "长度=" + zb.items[0].content.length);
+
+    // 这份源把 HTML 转义了一层，不先解码的话正文会显示成 &lt;img
+    const body = htmlToText(zb.items[0].content);
+    ok("转义过的正文能还原", !/&lt;|&gt;|&quot;/.test(body), body.slice(0, 60));
+    ok("还原后没有标签残留", !/<[a-z]/i.test(body), body.slice(0, 60));
+    ok("正文有实际内容", body.length > 100, "长度=" + body.length);
+  }
+
 }
 
 console.log("\n【HTML 转文本】");

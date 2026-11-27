@@ -51,6 +51,20 @@ class El {
   }
 
   querySelectorAll(selector) {
+    // 真实浏览器的 CSS 选择器里 `dc:creator` 会抛错（dc 被当成伪类）。
+    // 桩如果放行，就会漏掉线上必崩的 bug —— 所以这里也要抛。
+    for (const part of String(selector).split(",")) {
+      const name = part.trim();
+      if (name.includes(":") && !/^[\w-]+:[\w-]+$/.test(name.split(":").pop() ?? "")) {
+        // 形如 a:first-child 这种合法伪类不管；含未知伪类就抛
+        if (/^[a-z]+:/i.test(name)) {
+          throw new SyntaxError(
+            `Failed to execute 'querySelector' on 'Element': '${name}' is not a valid selector.`,
+          );
+        }
+      }
+    }
+
     const wanted = new Set(
       String(selector)
         .split(",")
@@ -78,6 +92,11 @@ class El {
 
   querySelector(selector) {
     return this.querySelectorAll(selector)[0] ?? null;
+  }
+
+  /** 按字面名字匹配，不解析冒号 —— 命名空间前缀要用这个。 */
+  getElementsByTagName(name) {
+    return this._all().filter((node) => node.tagName === name);
   }
 }
 

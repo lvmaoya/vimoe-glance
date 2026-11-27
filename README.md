@@ -264,8 +264,24 @@ V2EX、阮一峰、Feedburner 都没有 CORS 头，所以必须服务端代劳�
 - 正文用 `htmlToText` 降级成纯文本，不走 `dangerouslySetInnerHTML`：
   外部内容里的脚本不值得为排版冒险
 
-测试用的是真实抓下来的夹具（`test-fixtures/v2ex-atom.xml` 49 条、
-`sspai-rss.xml`），不是手写样例。
+**带命名空间前缀的标签不能用 querySelector。**
+`dc:creator`、`content:encoded` 里的 `dc:` 在 CSS 里会被当成伪类，
+真实浏览器直接抛 `not a valid selector`，整个源都读不出来
+（表现是界面上一条 "Failed to fetch"）。带冒号时改用 `getElementsByTagName`，
+它按字面名字匹配。
+
+**有些源把 HTML 再转义一层。**
+潮流周刊的 `<description>` 里是字面的 `&lt;img src=...`。不先解一层实体会
+把整段当成纯文本，页面上全是 `&lt;`。`htmlToText` 现在先 `unescapeOnce` 再解析标签。
+
+测试用的是真实抓下来的夹具，不是手写样例：
+
+- `v2ex-atom.xml` — Atom 格式，49 条
+- `sspai-rss.xml` — RSS 2.0
+- `zhoubao-rss.xml` — 带 `dc:` 命名空间 + 正文双层转义（这两个 bug 就是它暴露的）
+
+`test-dom.mjs` 是极小的 DOM 桩（不装 jsdom）。它**故意和浏览器一样严格**：
+遇到过非法选择器会像真浏览器那样抛错 —— 桩太宽松的话，线上必崩的 bug 测不出来。
 
 ### 已知边界
 

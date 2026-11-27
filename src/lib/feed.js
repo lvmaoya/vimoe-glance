@@ -7,6 +7,21 @@
  * 用 DOMParser 而不是正则：feed 里的正文常常带 HTML，正则会被嵌套标签搞乱。
  */
 
+/**
+ * 取第一个同名标签的文本。
+ *
+ * 带命名空间前缀的名字（dc:creator、content:encoded）**不能**用 querySelector：
+ * CSS 里的 `dc:` 会被当成伪类，真实浏览器直接抛
+ * "not a valid selector"。带冒号时改用 getElementsByTagName ——
+ * 它按字面名字匹配，不会解析冒号。
+ */
+function firstText(root, name) {
+  const node = String(name).includes(":")
+    ? root.getElementsByTagName(name)[0]
+    : root.querySelector(name);
+  return node?.textContent?.trim() ?? "";
+}
+
 /** 优先拿正文，退而求其次拿摘要。 */
 function pickContent(entry, kind) {
   if (kind === "atom") {
@@ -24,10 +39,9 @@ function pickContent(entry, kind) {
     return summary?.textContent ?? "";
   }
 
-  const encoded = entry.querySelector("encoded"); // content:encoded
-  if (encoded?.textContent) return encoded.textContent;
-  const description = entry.querySelector("description");
-  return description?.textContent ?? "";
+  const encoded = firstText(entry, "content:encoded") || firstText(entry, "encoded");
+  if (encoded) return encoded;
+  return firstText(entry, "description");
 }
 
 function pickLink(entry, kind) {
@@ -42,8 +56,8 @@ function pickLink(entry, kind) {
 
 function pickText(entry, ...names) {
   for (const name of names) {
-    const node = entry.querySelector(name);
-    if (node?.textContent) return node.textContent.trim();
+    const value = firstText(entry, name);
+    if (value) return value;
   }
   return "";
 }
@@ -93,9 +107,14 @@ export function parseFeed(xmlText) {
 export function htmlToText(html) {
   if (!html) return "";
 
+  // 很多源（潮流周刊等）把 HTML 再转义一层：正文里是字面的 "&lt;img"。
+  // 不先解一次，下面的解析会把整段当成纯文本，页面上就会出现一堆 &lt;。
+  // 只解一层 —— 源如果是双层转义，第二层本来就该作为文本显示。
+  const source = unescapeOnce(html);
+
   // 用 DOMParser 而不是临时 div：不挂到文档上，图片/脚本都不会触发加载
   const doc = new DOMParser().parseFromString(
-    `<body>${html}</body>`,
+    `<body>${source}</body>`,
     "text/html",
   );
   // 脚本、样式直接丢掉
@@ -111,6 +130,19 @@ export function htmlToText(html) {
     .replace(/[ \t]+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+/** 把 &lt; &gt; &amp; &quot; &#39; 解一层。 */
+function unescapeOnce(text) {
+  // 只有真的含实体才处理，避免正常文本被误伤
+  if (!/&(?:lt|gt|amp|quot|#39|#x27);/.test(text)) return text;
+  return text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&#x27;/g, "'")
+    // &amp; 必须最后解，否则 "&amp;lt;" 会被拆成 "&lt;" 再变成 "<"
+    .replace(/&amp;/g, "&");
 }
 
 /** 相对时间：3 分钟前 / 2 小时前 / 昨天 / 11月20日。 */
