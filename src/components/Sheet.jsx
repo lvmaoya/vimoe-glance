@@ -41,7 +41,6 @@ export function Sheet({
   onToggleGroup,
   onAddSource,
   onRemoveSource,
-  onMoveSource,
   onReorderSources,
 }) {
   useEffect(() => {
@@ -93,7 +92,6 @@ export function Sheet({
                 onToggleGroup={onToggleGroup}
                 onAdd={onAddSource}
                 onRemove={onRemoveSource}
-                onMove={onMoveSource}
                 onReorder={onReorderSources}
               />
             ) : (
@@ -120,15 +118,7 @@ export function Sheet({
  * 折叠的分组不接受拖入：子项不可见时目标位置是模糊的，
  * 与其猜用户想放哪儿，不如要求先展开。
  */
-function SourceManager({
-  sources,
-  collapsed,
-  onToggleGroup,
-  onAdd,
-  onRemove,
-  onMove,
-  onReorder,
-}) {
+function SourceManager({ sources, collapsed, onToggleGroup, onAdd, onRemove, onReorder }) {
   const [draft, setDraft] = useState("");
 
   const sensors = useSensors(
@@ -207,11 +197,8 @@ function SourceManager({
                   row={row}
                   current={row.id === firstId}
                   folded={folded.has(row.id)}
-                  canUp={rows.indexOf(row) > 0}
-                  canDown={rows.indexOf(row) < rows.length - 1}
                   onToggleGroup={() => onToggleGroup(row.id)}
                   onRemove={() => onRemove(row.id)}
-                  onMove={(delta) => onMove(row.id, delta)}
                 />
               ))}
             </ul>
@@ -222,8 +209,16 @@ function SourceManager({
   );
 }
 
-/** 一行：可能是分组标题，也可能是单个源。 */
-function SourceRow({ row, current, folded, canUp, canDown, onToggleGroup, onRemove, onMove }) {
+/**
+ * 一行：可能是分组标题，也可能是单个源。
+ *
+ * 整行可拖（跟待办列表一致）—— 之前只有一个小小的拖动柄，
+ * 平时还 opacity:0，得先让鼠标浮上去才找得到，实际很难用。
+ *
+ * 但行内有按钮（折叠箭头、删除），按住它们时不能被当成拖动起点，
+ * 所以拦掉指针事件冒泡。这也是待办列表里勾选框的做法。
+ */
+function SourceRow({ row, current, folded, onToggleGroup, onRemove }) {
   const group = isGroup(row.node);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: row.id,
@@ -237,25 +232,9 @@ function SourceRow({ row, current, folded, canUp, canDown, onToggleGroup, onRemo
       data-depth={row.depth}
       data-dragging={isDragging ? "1" : "0"}
       style={{ transform: CSS.Transform.toString(transform), transition }}
+      {...attributes}
+      {...listeners}
     >
-      <button
-        type="button"
-        className="dg-manage-grip"
-        aria-label="拖动排序"
-        title="拖动排序"
-        {...attributes}
-        {...listeners}
-      >
-        <svg viewBox="0 0 8 14" aria-hidden="true">
-          <circle cx="2" cy="3" r="1.1" />
-          <circle cx="6" cy="3" r="1.1" />
-          <circle cx="2" cy="7" r="1.1" />
-          <circle cx="6" cy="7" r="1.1" />
-          <circle cx="2" cy="11" r="1.1" />
-          <circle cx="6" cy="11" r="1.1" />
-        </svg>
-      </button>
-
       {group ? (
         <button
           type="button"
@@ -263,6 +242,7 @@ function SourceRow({ row, current, folded, canUp, canDown, onToggleGroup, onRemo
           aria-expanded={folded ? "false" : "true"}
           aria-label={folded ? `展开 ${row.node.title}` : `收起 ${row.node.title}`}
           title={folded ? "展开" : "收起"}
+          onPointerDown={(event) => event.stopPropagation()}
           onClick={onToggleGroup}
         >
           <svg viewBox="0 0 12 12" aria-hidden="true">
@@ -279,40 +259,19 @@ function SourceRow({ row, current, folded, canUp, canDown, onToggleGroup, onRemo
           {group && <span className="dg-manage-count">{row.node.children.length}</span>}
           {current && <span className="dg-manage-badge">当前</span>}
         </div>
-        <div className="dg-manage-url dg-truncate">
-          {group ? "分组" : row.node.url}
-        </div>
+        <div className="dg-manage-url dg-truncate">{group ? "分组" : row.node.url}</div>
       </div>
 
-      <div className="dg-manage-ops">
-        <button
-          type="button"
-          className="dg-manage-move"
-          aria-label="上移"
-          title="上移"
-          disabled={!canUp}
-          onClick={() => onMove(-1)}
-        >
-          <svg viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M6 9.5V2.8M2.8 6 6 2.8 9.2 6" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="dg-manage-move"
-          aria-label="下移"
-          title="下移"
-          disabled={!canDown}
-          onClick={() => onMove(1)}
-        >
-          <svg viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M6 2.5v6.7M2.8 6 6 9.2 9.2 6" />
-          </svg>
-        </button>
-        <button type="button" className="dg-manage-del" aria-label="删除" onClick={onRemove}>
-          删除
-        </button>
-      </div>
+      <button
+        type="button"
+        className="dg-manage-del"
+        aria-label={`删除 ${row.node.title}`}
+        title="删除"
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={onRemove}
+      >
+        删除
+      </button>
     </li>
   );
 }

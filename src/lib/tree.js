@@ -179,14 +179,62 @@ function pruneEmpty(nodes) {
 }
 
 /**
- * 加到分组末尾；没有分组就新建一个。
- * 用户在设置里手动添加源时用。
+ * 提取域名，用于"同域名的放到一起"。
+ * 去掉 www. 前缀 —— www.v2ex.com 和 v2ex.com 应该算同一个站。
  */
-export function addSourceTo(nodes, source, groupId = null) {
-  if (!groupId) return [...nodes, source];
-  return nodes.map((n) =>
-    n.id === groupId && isGroup(n) ? { ...n, children: [...n.children, source] } : n,
-  );
+export function hostOf(url) {
+  try {
+    return new URL(String(url)).hostname.replace(/^www\./i, "").toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+/** 分组取第一个子源的域名，单源取自己的。 */
+export function hostOfNode(node) {
+  if (!isGroup(node)) return hostOf(node.url);
+  for (const child of node.children) {
+    const host = hostOf(child.url);
+    if (host) return host;
+  }
+  return "";
+}
+
+/**
+ * 添加一个源，自动跟同域名的归到一起。
+ *
+ * 三种情况：
+ *   1. 已有同域名分组 —— 直接加进那个分组
+ *   2. 有个同域名的一级单源 —— 两个合成一个新分组（域名当标题）
+ *   3. 都没有 —— 作为一级单源追加到末尾
+ *
+ * 为什么只合成、不拆开：用户添加第二个同站地址时，
+ * 意图几乎总是"这个站的另一个板块"，而不是"我想看两个并列的条目"。
+ */
+export function addSourceAuto(nodes, source, makeId) {
+  const host = hostOf(source.url);
+  if (!host) return [...nodes, source];
+
+  // 1. 已有同域名分组
+  const groupIndex = nodes.findIndex((n) => isGroup(n) && hostOfNode(n) === host);
+  if (groupIndex >= 0) {
+    return nodes.map((n, i) =>
+      i === groupIndex ? { ...n, children: [...n.children, source] } : n,
+    );
+  }
+
+  // 2. 同域名的一级单源 → 合成分组，原来那个排前面
+  const singleIndex = nodes.findIndex((n) => !isGroup(n) && hostOf(n.url) === host);
+  if (singleIndex >= 0) {
+    const single = nodes[singleIndex];
+    const group = { id: makeId(), title: host, children: [single, source] };
+    const out = [...nodes];
+    out[singleIndex] = group;
+    return out;
+  }
+
+  // 3. 没有同源的，追加到末尾
+  return [...nodes, source];
 }
 
 /** 删掉一个源；分组因此变空就整个移除。 */
@@ -195,39 +243,6 @@ export function removeSourceFrom(nodes, id) {
     .filter((n) => n.id !== id)
     .map((n) => (isGroup(n) ? { ...n, children: n.children.filter((c) => c.id !== id) } : n));
   return pruneEmpty(next);
-}
-
-/**
- * 上下箭头用：在同层里上移/下移一位。
- *
- * 刻意**不跨层级** —— 箭头只是微调顺序。如果上移一位就掉进分组里，
- * 或者从分组里蹦出来，那个操作就不可预测了。
- * 跨层级靠拖拽，那是明确动作。
- */
-export function moveBy(nodes, id, delta) {
-  // 找到它所在的那一层
-  const siblings = (() => {
-    if (nodes.some((n) => n.id === id)) return nodes;
-    for (const node of nodes) {
-      if (isGroup(node) && node.children.some((c) => c.id === id)) return node.children;
-    }
-    return null;
-  })();
-  if (!siblings) return nodes;
-
-  const index = siblings.findIndex((n) => n.id === id);
-  const to = index + delta;
-  if (to < 0 || to >= siblings.length) return nodes;
-
-  const next = [...siblings];
-  const [moving] = next.splice(index, 1);
-  next.splice(to, 0, moving);
-
-  // 同层重排，直接换掉那一层即可
-  if (nodes.some((n) => n.id === id)) return next;
-  return nodes.map((n) =>
-    isGroup(n) && n.children.some((c) => c.id === id) ? { ...n, children: next } : n,
-  );
 }
 
 /** 所有叶子源（不管折叠状态），用于统计。 */

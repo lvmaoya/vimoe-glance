@@ -413,26 +413,53 @@ console.log("\n【树形结构】");
   ok("allLeaves 收集全部源", TR.allLeaves(make()).length === 4, String(TR.allLeaves(make()).length));
   ok("leafCount 数子项", TR.leafCount(make()[1]) === 2 && TR.leafCount(make()[0]) === 1);
 
-  // 上下移动（按可见序列）
+  // —— 自动按域名分组 ——
   {
-    // 一级序列是 a,g,d —— d 上移一位换成 a,d,g
-    const r = TR.moveBy(make(), "d", -1);
-    ok("moveBy 上移", r.map(n=>n.id).join(",") === "a,d,g", r.map(n=>n.id).join(","));
+    const empty = [];
+    let n = 0;
+    const mk = () => ({ id: "n" + (++n) });
+
+    // 第一个源：没有同源的，作为一级
+    let list = TR.addSourceAuto(empty, { id: "s1", title: "A", url: "https://a.com/feed" }, mk);
+    ok("首个源成为一级", list.length === 1 && !TR.isGroup(list[0]), JSON.stringify(list.map(x=>x.id)));
+
+    // 第二个同域名：两个合成一个分组
+    list = TR.addSourceAuto(list, { id: "s2", title: "B", url: "https://a.com/other" }, mk);
+    ok("同域名合并成分组", list.length === 1 && TR.isGroup(list[0]), JSON.stringify(list.length));
+    ok("分组标题是域名", list[0].title === "a.com", list[0].title);
+    ok("两个源都在组内", list[0].children.length === 2, String(list[0].children.length));
+    ok("原来那个排在前面", list[0].children[0].id === "s1", list[0].children[0].id);
+
+    // 第三个同域名：直接进已有分组
+    list = TR.addSourceAuto(list, { id: "s3", title: "C", url: "https://a.com/third" }, mk);
+    ok("同域名加进已有分组", list.length === 1 && list[0].children.length === 3);
+    ok("不会重复建分组", list.filter(TR.isGroup).length === 1);
+
+    // 不同域名：作为新的一级
+    list = TR.addSourceAuto(list, { id: "s4", title: "D", url: "https://b.com/feed" }, mk);
+    ok("不同域名另起一级", list.length === 2, String(list.length));
+    ok("新的一级是单源", !TR.isGroup(list[1]), JSON.stringify(list.map(x=>TR.isGroup(x))));
+
+    // 子域名视为同站
+    list = TR.addSourceAuto(list, { id: "s5", title: "E", url: "https://blog.b.com/feed" }, mk);
+    ok("子域名不算同站", list.length === 3, String(list.length));
+
+    // www 前缀要归为同一个
+    const w1 = TR.addSourceAuto([], { id: "w1", url: "https://www.site.com/a" }, mk);
+    const w2 = TR.addSourceAuto(w1, { id: "w2", url: "https://site.com/b" }, mk);
+    ok("www 前缀不区分", w2.length === 1 && TR.isGroup(w2[0]), JSON.stringify(w2.length));
   }
-  {
-    // 组内序列是 b,c —— b 下移换成 c,b
-    const r = TR.moveBy(make(), "b", 1);
-    ok("moveBy 在组内下移", r.find(n=>n.id==="g").children.map(c=>c.id).join(",") === "c,b",
-       r.find(n=>n.id==="g").children.map(c=>c.id).join(","));
-  }
-  ok("moveBy 到头不动", (() => {
-    const before = make();
-    return TR.moveBy(before, "a", -1) === before;
+
+  // 域名提取
+  ok("hostOf 去掉 www", TR.hostOf("https://www.v2ex.com/index.xml") === "v2ex.com",
+     TR.hostOf("https://www.v2ex.com/index.xml"));
+  ok("hostOf 保留子域名", TR.hostOf("https://blog.example.com/f") === "blog.example.com");
+  ok("hostOf 处理非法输入", TR.hostOf("not a url") === "");
+  ok("hostOfNode 取分组首个子源域名", (() => {
+    const g = { id: "g", children: [{ id: "c", url: "https://x.com/1" }, { id: "d", url: "https://y.com/2" }] };
+    return TR.hostOfNode(g) === "x.com";
   })());
-  ok("moveBy 不跨层级（b 上移不出组）", (() => {
-    const r = TR.moveBy(make(), "b", -1);
-    return r.find(n => n.id === "g")?.children.some(c => c.id === "b") === true;
-  })());
+  ok("hostOfNode 取单源域名", TR.hostOfNode({ id: "s", url: "https://z.com/f" }) === "z.com");
 }
 
 console.log("\n结果:", pass, "通过 /", fail, "失败");

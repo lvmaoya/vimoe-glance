@@ -773,6 +773,11 @@
   border-radius: 10px;
   /* 拖起来的时候不要跟随容器裁剪 */
   position: relative;
+  /* 整行可拖：给个抓手光标，跟待办列表一致 */
+  cursor: grab;
+  touch-action: none;
+  /* 拖动时别选中文字 */
+  user-select: none;
 }
 .dg-manage-item:hover { background: var(--dg-field); }
 
@@ -785,32 +790,13 @@
 
 /* 拖动中的那个浮起来 */
 .dg-manage-item[data-dragging="1"] {
+  cursor: grabbing;
   z-index: 2;
   background: var(--dg-surface);
   box-shadow: var(--dg-shadow-menu);
   opacity: 0.95;
 }
 
-/* 拖动柄：平时几乎不可见，hover 才显现 */
-.dg-manage-grip {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 14px;
-  height: 22px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--dg-faint);
-  cursor: grab;
-  opacity: 0;
-  transition: opacity 0.12s;
-  touch-action: none;
-}
-.dg-manage-item:hover .dg-manage-grip { opacity: 1; }
-.dg-manage-grip:active { cursor: grabbing; }
-.dg-manage-grip:focus-visible { opacity: 1; outline: 2px solid var(--dg-accent); outline-offset: 1px; border-radius: 4px; }
-.dg-manage-grip svg { fill: currentColor; width: 8px; height: 14px; }
 
 /* 折叠箭头 */
 .dg-manage-fold {
@@ -1167,29 +1153,6 @@
   gap: 2px;
 }
 
-.dg-manage-move {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--dg-dim);
-  cursor: pointer;
-}
-.dg-manage-move svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.dg-manage-move:hover:not(:disabled) { background: var(--dg-field); color: var(--dg-fg); }
-.dg-manage-move:disabled { opacity: 0.3; cursor: default; }
 
 /* —— 标题栏 logo 的第二种身份：在详情里变成返回箭头 —— */
 

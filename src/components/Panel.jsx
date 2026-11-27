@@ -7,7 +7,7 @@ import { useDragResize } from "../hooks/useDragResize";
 import { useRefreshFade, useScrollFade } from "../hooks/useScrollFade";
 import { loadPrefs, savePrefs } from "../lib/prefs";
 import { loadData, newId, saveData } from "../lib/todos";
-import { moveBy, removeSourceFrom } from "../lib/tree";
+import { addSourceAuto, removeSourceFrom } from "../lib/tree";
 
 const DEFAULT_GEO = { left: null, top: null, width: 420, height: 520 };
 const RESIZE_DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
@@ -82,30 +82,20 @@ export function Panel() {
     const normalized = /^https?:\/\//i.test(url) ? url : `https://${url}`;
     setData((prev) => ({
       ...prev,
-      sources: [
-        ...prev.sources,
-        // 追加到末尾而不是插到最前：小窗只显示第一个源，
-        // 新加的源如果抢占第一位，用户刚点"添加"阅读内容就变了。
-        // 想让它上头条，拖动或按上移。
+      sources: addSourceAuto(
+        prev.sources,
         {
           id: newId(),
           url: normalized,
           title: normalized.replace(/^https?:\/\//, "").split("/")[0],
         },
-      ],
+        newId,
+      ),
     }));
   }, []);
 
   const removeSource = useCallback((id) => {
     setData((prev) => ({ ...prev, sources: removeSourceFrom(prev.sources, id) }));
-  }, []);
-
-  /** 上下箭头：在可见序列里挪一位（分组和子项都能挪）。 */
-  const moveSource = useCallback((id, delta) => {
-    setData((prev) => ({
-      ...prev,
-      sources: moveBy(prev.sources, id, delta, new Set(prev.collapsed ?? [])),
-    }));
   }, []);
 
   /** 拖拽结束后整棵树替换成新顺序。 */
@@ -205,7 +195,6 @@ export function Panel() {
         onToggleGroup={toggleGroup}
         onAddSource={addSource}
         onRemoveSource={removeSource}
-        onMoveSource={moveSource}
         onReorderSources={reorderSources}
       />
     </div>
