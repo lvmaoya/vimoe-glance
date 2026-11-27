@@ -10,6 +10,11 @@
 const KEY = "__dg_data";
 const SCHEMA = 3;
 
+/** 合法的时间戳：正数且不是未来太远（容一点时钟漂移） */
+function isTime(value) {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 && value < Date.now() + 864e5;
+}
+
 export function newId() {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
@@ -131,6 +136,9 @@ export function loadData() {
         id: typeof t.id === "string" ? t.id : newId(),
         text: t.text.slice(0, 500),
         done: t.done === true,
+        // 老数据没有这两个字段，读进来是 undefined —— 统计那边要能接受这种
+        createdAt: isTime(t.createdAt) ? t.createdAt : undefined,
+        doneAt: isTime(t.doneAt) ? t.doneAt : undefined,
       }));
 
     // 兼容旧版 sites 字段（那时存的是普通网址）；迁移过来时补成 feed 地址
@@ -192,7 +200,14 @@ export function saveData(data) {
 export function addTodo(data, text) {
   const trimmed = String(text ?? "").trim().slice(0, 500);
   if (!trimmed) return data;
-  return { ...data, todos: [{ id: newId(), text: trimmed, done: false }, ...data.todos] };
+  return {
+    ...data,
+    todos: [
+      // createdAt 用毫秒时间戳：统计要按日期分组，字符串日期不好排序也不好比较
+      { id: newId(), text: trimmed, done: false, createdAt: Date.now() },
+      ...data.todos,
+    ],
+  };
 }
 
 export function updateTodo(data, id, patch) {
@@ -211,7 +226,15 @@ export function removeTodo(data, id) {
 }
 
 export function toggleTodo(data, id) {
-  return { ...data, todos: data.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)) };
+  return {
+    ...data,
+    todos: data.todos.map((t) => {
+      if (t.id !== id) return t;
+      const done = !t.done;
+      // 撤销完成时把 doneAt 清掉，避免留下一条"做完了但又没做完"的记录
+      return { ...t, done, doneAt: done ? Date.now() : undefined };
+    }),
+  };
 }
 
 export function clearDone(data) {

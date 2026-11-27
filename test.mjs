@@ -599,5 +599,59 @@ console.log("\n【待办统计】");
   })());
 }
 
+/* —— 按日期分组 —— */
+console.log("\n【按日期分组】");
+{
+  // 固定"现在"，让测试不依赖运行时刻
+  const NOW = new Date(2026, 10, 27, 15, 30, 0).getTime(); // 2026-11-27 15:30
+  const at = (y, m, d, hh = 12) => new Date(y, m - 1, d, hh, 0, 0).getTime();
+
+  ok("今天", ST.dayLabel(ST.groupByDay([{ id: "a", text: "x", createdAt: NOW }], NOW)[0].key, NOW) === "今天");
+  ok("昨天", ST.dayLabel(ST.groupByDay([{ id: "a", text: "x", createdAt: NOW - 864e5 }], NOW)[0].key, NOW) === "昨天");
+  ok("更早的只显示月日", ST.dayLabel(ST.groupByDay([{ id: "a", text: "x", createdAt: at(2026, 9, 14) }], NOW)[0].key, NOW) === "9月14日");
+  ok("跨年显示年份",
+     ST.dayLabel(ST.groupByDay([{ id: "a", text: "x", createdAt: at(2024, 9, 14) }], NOW)[0].key, NOW) === "2024年9月14日");
+
+  // 同一天不同时刻归到一组
+  const same = ST.groupByDay([
+    { id: "a", text: "早", createdAt: at(2026, 11, 27, 9) },
+    { id: "b", text: "晚", createdAt: at(2026, 11, 27, 23) },
+  ], NOW);
+  ok("同一天归一组", same.length === 1 && same[0].todos.length === 2, JSON.stringify(same.map(g=>g.todos.length)));
+
+  // 不同天分组，新的在前
+  const multi = ST.groupByDay([
+    { id: "a", text: "昨天", createdAt: NOW - 864e5 },
+    { id: "b", text: "今天", createdAt: NOW },
+    { id: "c", text: "前天", createdAt: NOW - 2 * 864e5 },
+  ], NOW);
+  ok("分成三组", multi.length === 3, String(multi.length));
+  ok("新的日期在前", multi[0].label === "今天", JSON.stringify(multi.map(g=>g.label)));
+  ok("最后是最老的", multi[2].label === "9月14日" || multi[2].label.includes("11月25日"), multi[2].label);
+
+  // 没有 createdAt 的老数据
+  const legacy = ST.groupByDay([
+    { id: "a", text: "有日期", createdAt: NOW },
+    { id: "b", text: "没日期" },
+    { id: "c", text: "有日期2", createdAt: NOW - 864e5 },
+  ], NOW);
+  ok("老数据归入「更早」", legacy.some(g => g.label === "更早"), JSON.stringify(legacy.map(g=>g.label)));
+  ok("「更早」排最后", legacy[legacy.length - 1].label === "更早", JSON.stringify(legacy.map(g=>g.label)));
+  ok("「更早」收到没日期的", legacy.find(g=>g.label==="更早").todos.length === 1);
+
+  // 边界
+  ok("空数组分成零组", ST.groupByDay([], NOW).length === 0);
+  ok("null 分成零组", ST.groupByDay(null, NOW).length === 0);
+  ok("createdAt 为 0 视为无日期", ST.groupByDay([{ id: "a", text: "x", createdAt: 0 }], NOW)[0].label === "更早");
+  ok("createdAt 非数字视为无日期", ST.groupByDay([{ id: "a", text: "x", createdAt: "2026" }], NOW)[0].label === "更早");
+
+  // 组内统计
+  const gs = ST.groupStat([{ done: true }, { done: false }, { done: true }]);
+  ok("组统计 total", gs.total === 3, String(gs.total));
+  ok("组统计 done", gs.done === 2, String(gs.done));
+  ok("组统计 open", gs.open === 1, String(gs.open));
+  ok("空组统计不炸", ST.groupStat([]).total === 0 && ST.groupStat(null).done === 0);
+}
+
 console.log("\n结果:", pass, "通过 /", fail, "失败");
 process.exit(fail ? 1 : 0);

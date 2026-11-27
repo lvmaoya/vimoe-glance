@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Select } from "./Select";
 import { PREFS } from "../lib/prefs";
 import { flatten, isGroup } from "../lib/tree";
-import { recent, summarize } from "../lib/stats";
+import { groupByDay, groupStat, summarize } from "../lib/stats";
 
 const SECTIONS = [
   { id: "sites", label: "订阅" },
@@ -268,80 +268,77 @@ function SourceRow({ row, current, onSelect, onRemove }) {
 }
 
 /**
- * 统计：折叠条目。
+ * 统计。
  *
- * 用 <details> 而不是自己维护 open 状态 —— 折叠展开是浏览器原生行为，
- * 键盘、读屏、找内文定位全都免费，没必要重写一遍。
- * 默认只展开第一项，其余收起，免得一进来就被一屏数字糊住。
+ * 上面是四块固定指标，下面按创建日期分组折叠。
+ *
+ * 折叠用原生 <details>：键盘、读屏、页面内查找定位全都免费。
+ * 没用宿主的 DisclosureRow —— 那个包是 431KB 单文件，
+ * 依赖 clsx / katex / shiki 一整套，只为一个折叠行引进来不划算。
  */
 function StatsPanel({ todos }) {
   const s = useMemo(() => summarize(todos), [todos]);
-  const latest = useMemo(() => recent(todos, 3), [todos]);
+  const groups = useMemo(() => groupByDay(todos), [todos]);
 
   return (
     <div className="dg-stats">
-      <details className="dg-fold" open>
-        <summary className="dg-fold-sum">
-          <span className="dg-fold-title">总览</span>
-          <span className="dg-fold-hint">
-            {s.done}/{s.total}
-          </span>
-        </summary>
-        <div className="dg-fold-body">
-          <div className="dg-stat-grid">
-            <Stat label="全部" value={s.total} />
-            <Stat label="已完成" value={s.done} />
-            <Stat label="待办" value={s.open} />
-            <Stat label="完成率" value={`${s.rate}%`} />
-          </div>
-          {/* 进度条比数字更快读懂比例 */}
-          <div className="dg-bar" role="img" aria-label={`完成率 ${s.rate}%`}>
-            <div className="dg-bar-fill" style={{ width: `${s.rate}%` }} />
-          </div>
-        </div>
-      </details>
+      {/* 上方：固定指标块 */}
+      <div className="dg-stat-cards">
+        <Card label="全部" value={s.total} />
+        <Card label="已完成" value={s.done} />
+        <Card label="待办" value={s.open} />
+        <Card label="完成率" value={`${s.rate}%`} bar={s.rate} />
+      </div>
 
-      <details className="dg-fold">
-        <summary className="dg-fold-sum">
-          <span className="dg-fold-title">最近添加</span>
-          <span className="dg-fold-hint">{latest.length}</span>
-        </summary>
-        <div className="dg-fold-body">
-          {latest.length === 0 ? (
-            <div className="dg-fold-empty">还没有待办</div>
-          ) : (
-            <ul className="dg-stat-list">
-              {latest.map((todo) => (
-                <li key={todo.id} data-done={todo.done ? "1" : "0"} className="dg-truncate">
-                  {todo.text}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </details>
-
-      <details className="dg-fold">
-        <summary className="dg-fold-sum">
-          <span className="dg-fold-title">最长的待办</span>
-        </summary>
-        <div className="dg-fold-body">
-          {s.longest ? (
-            <div className="dg-stat-quote">{s.longest.text}</div>
-          ) : (
-            <div className="dg-fold-empty">还没有待办</div>
-          )}
-        </div>
-      </details>
+      {/* 下方：按日期折叠。默认展开最近一天，其余收起 */}
+      <div className="dg-stat-days">
+        {groups.length === 0 ? (
+          <div className="dg-fold-empty">还没有待办</div>
+        ) : (
+          groups.map((group, index) => {
+            const stat = groupStat(group.todos);
+            return (
+              <details key={group.key} className="dg-fold" open={index === 0}>
+                <summary className="dg-fold-sum">
+                  <span className="dg-fold-title">{group.label}</span>
+                  <span className="dg-fold-hint">
+                    {stat.done}/{stat.total}
+                  </span>
+                </summary>
+                <div className="dg-fold-body">
+                  <ul className="dg-stat-list">
+                    {group.todos.map((todo) => (
+                      <li
+                        key={todo.id}
+                        data-done={todo.done ? "1" : "0"}
+                        className="dg-stat-item"
+                      >
+                        <span className="dg-stat-dot" aria-hidden="true" />
+                        <span className="dg-stat-text">{todo.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+            );
+          })
+        )}
+      </div>
     </div>
   );
 }
 
-function Stat({ label, value }) {
+/** 顶部指标块：数字 + 标签，完成率额外带一条细进度条 */
+function Card({ label, value, bar }) {
   return (
-    <div className="dg-stat">
-      <div className="dg-stat-num">{value}</div>
-      <div className="dg-stat-label">{label}</div>
+    <div className="dg-card">
+      <div className="dg-card-num">{value}</div>
+      <div className="dg-card-label">{label}</div>
+      {bar !== undefined && (
+        <div className="dg-card-bar">
+          <div className="dg-card-bar-fill" style={{ width: `${bar}%` }} />
+        </div>
+      )}
     </div>
   );
 }

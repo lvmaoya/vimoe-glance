@@ -701,11 +701,60 @@
 
 /* —— 设置：统计 —— */
 
-.dg-stats { display: flex; flex-direction: column; gap: 6px; }
+.dg-stats { display: flex; flex-direction: column; gap: 14px; }
 
 /*
-  折叠条目。用 <details>，summary 就是标题行。
-  去掉默认的三角标记，自己画一个朝右的，展开时转 90 度。
+  上方四块指标。用 grid 等分，窄屏自动变两列。
+  align-content 让四块在内容不同高时也顶部对齐。
+*/
+.dg-stat-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.dg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--dg-field);
+  min-width: 0;
+}
+.dg-card-num {
+  font-size: 20px;
+  line-height: 26px;
+  color: var(--dg-fg);
+  /* 等宽数字：位数变化时不会左右跳 */
+  font-variant-numeric: tabular-nums;
+}
+.dg-card-label {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--dg-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dg-card-bar {
+  height: 3px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background: var(--dg-hover);
+  overflow: hidden;
+}
+.dg-card-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--dg-accent);
+}
+
+/* 下方：按日期折叠 */
+.dg-stat-days { display: flex; flex-direction: column; gap: 6px; }
+
+/*
+  折叠条目。<details> 自带展开收起，summary 是标题行。
+  去掉默认三角标记，自己画一个朝右的小箭头，展开时转 45 度朝下。
 */
 .dg-fold {
   border-radius: 10px;
@@ -721,7 +770,6 @@
   list-style: none;
   user-select: none;
 }
-/* Safari 也要单独关一次 */
 .dg-fold-sum::-webkit-details-marker { display: none; }
 .dg-fold-sum:focus-visible {
   outline: 2px solid var(--dg-accent);
@@ -746,56 +794,43 @@
   color: var(--dg-faint);
   font-variant-numeric: tabular-nums;
 }
-.dg-fold-body { padding: 0 var(--dg-inset-x) 12px; }
-.dg-fold-empty { font-size: 12px; color: var(--dg-faint); }
+.dg-fold-body { padding: 0 var(--dg-inset-x) 10px; }
+.dg-fold-empty { padding: 4px 0; font-size: 12px; color: var(--dg-faint); }
 
-/* 四个数字并排。等宽数字，位数变化时不会左右跳 */
-.dg-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-.dg-stat { display: flex; flex-direction: column; gap: 2px; }
-.dg-stat-num {
-  font-size: 18px;
-  line-height: 24px;
-  color: var(--dg-fg);
-  font-variant-numeric: tabular-nums;
-}
-.dg-stat-label { font-size: 11px; color: var(--dg-faint); }
-
-/* 进度条：比读数字更快看出比例 */
-.dg-bar {
-  height: 4px;
-  margin-top: 10px;
-  border-radius: 2px;
-  background: var(--dg-hover);
-  overflow: hidden;
-}
-.dg-bar-fill {
-  height: 100%;
-  border-radius: 2px;
-  background: var(--dg-accent);
-  transition: width 0.2s ease;
-}
-
+/* 待办条目：小圆点 + 文本 */
 .dg-stat-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
+}
+.dg-stat-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   font-size: 12px;
+  line-height: 18px;
   color: var(--dg-fg);
 }
-.dg-stat-list li[data-done="1"] { color: var(--dg-faint); text-decoration: line-through; }
-.dg-stat-quote {
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--dg-fg);
-  /* 长文本折行显示，别撑破面板 */
-  overflow-wrap: anywhere;
+.dg-stat-dot {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--dg-faint);
+}
+/* 已完成的画成实心，和未完成区分 */
+.dg-stat-item[data-done="1"] .dg-stat-dot {
+  background: var(--dg-faint);
+  border-color: var(--dg-faint);
+}
+.dg-stat-text { min-width: 0; overflow-wrap: anywhere; }
+.dg-stat-item[data-done="1"] .dg-stat-text {
+  color: var(--dg-faint);
+  text-decoration: line-through;
 }
 
 /* —— 输入 —— */

@@ -33,8 +33,69 @@ export function summarize(todos) {
 
 /**
  * 最近添加的几条。
- * 新条目是 unshift 到数组头的，所以数组前几项就是最新的 —— 不需要时间戳。
+ * 新条目是 unshift 到数组头的，所以数组前几项就是最新的。
  */
 export function recent(todos, count = 3) {
   return (Array.isArray(todos) ? todos : []).slice(0, Math.max(0, count));
+}
+
+/* —— 按日期分组 —— */
+
+const DAY = 864e5;
+
+/** 把时间戳归到当天零点，用作分组键 */
+function dayKey(time) {
+  const d = new Date(time);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+/**
+ * 日期标题。"今天 / 昨天 / 9月14日 / 2024年9月14日"。
+ * 今年内不显示年份 —— 平时的待办基本都在今年，多一个年份只是噪音。
+ */
+export function dayLabel(key, now = Date.now()) {
+  const today = dayKey(now);
+  if (key === today) return "今天";
+  if (key === today - DAY) return "昨天";
+  const d = new Date(key);
+  const md = `${d.getMonth() + 1}月${d.getDate()}日`;
+  return d.getFullYear() === new Date(now).getFullYear() ? md : `${d.getFullYear()}年${md}`;
+}
+
+/**
+ * 按创建日期分组。
+ *
+ * 返回 [{ key, label, todos }]，新的日期在前。
+ * 没有 createdAt 的老数据统一归到一组，label 是"更早"
+ * —— 不猜它的日期，也不假装它属于今天。
+ */
+export function groupByDay(todos, now = Date.now()) {
+  const list = Array.isArray(todos) ? todos : [];
+  const buckets = new Map();
+  const undated = [];
+
+  for (const todo of list) {
+    if (typeof todo?.createdAt === "number" && todo.createdAt > 0) {
+      const key = dayKey(todo.createdAt);
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(todo);
+    } else {
+      undated.push(todo);
+    }
+  }
+
+  const groups = [...buckets.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .map(([key, items]) => ({ key, label: dayLabel(key, now), todos: items }));
+
+  // "更早"永远排最后 —— 它不是一个具体日期，放在时间轴上没有位置
+  if (undated.length) groups.push({ key: 0, label: "更早", todos: undated });
+  return groups;
+}
+
+/** 某一组的完成情况，给折叠标题用 */
+export function groupStat(todos) {
+  const total = todos?.length ?? 0;
+  const done = (todos ?? []).filter((t) => t.done === true).length;
+  return { total, done, open: total - done };
 }
