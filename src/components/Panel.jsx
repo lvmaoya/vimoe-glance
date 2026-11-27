@@ -214,8 +214,9 @@ export function Panel() {
       data-density={prefs.density}
     >
       <button type="button" className="dg-dot" aria-label="速记" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span className="dg-logo" aria-hidden="true">
-          V
+        {/* 收起态：一个大写 D，单独一个字母在圆形里更稳 */}
+        <span className="dg-logo" data-form="dot" aria-hidden="true">
+          D
         </span>
       </button>
 

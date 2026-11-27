@@ -36,8 +36,9 @@ export function PanelHead({ mode, reading, onClose, onToggleMode, onOpenSettings
             <path d="M8.6 2.4 4 7l4.6 4.6" />
           </svg>
         ) : (
-          <span className="dg-logo" aria-hidden="true">
-            V
+          // 展开态：D + 小写 o，两个字母才是"名字"而不是"缩写"
+          <span className="dg-logo" data-form="head" aria-hidden="true">
+            D<em>o</em>
           </span>
         )}
       </button>

@@ -147,15 +147,38 @@
   align-items: center;
 }
 /* logo：衬线斜体，非加粗，当艺术字用 —— 这是它从一开始的形态 */
+/*
+  标志字：收起态一个 D，展开态 Do。
+
+  用衬线斜体是因为它在小尺寸下比无衬线更有"签名感"，
+  而且和宿主界面里的其他字形成对比 —— 这是品牌位，不是正文。
+
+  两种形态分开给尺寸：单个字母在圆里要有分量，
+  两个字母塞进标题栏则要收一点，否则会比旁边的日期还抢眼。
+*/
 .dg-logo {
   font-family: Georgia, "Times New Roman", "Songti SC", serif;
   font-style: italic;
   font-weight: 400;
-  font-size: 17px;
   line-height: 1;
   display: block;
   padding: 0 2px;
   letter-spacing: 0.02em;
+}
+.dg-logo[data-form="dot"] { font-size: 17px; }
+
+/* 展开态：两个字母，字号收小、字距收紧，看起来像一个词而不是两个字符 */
+.dg-logo[data-form="head"] {
+  font-size: 15px;
+  letter-spacing: 0;
+  /* o 比大写 D 矮，往上提一点让视觉基线平齐 */
+  display: flex;
+  align-items: baseline;
+}
+/* <em> 只用来给 o 一个可挂钩的名字，样式仍继承父级，不要浏览器的默认斜体叠加 */
+.dg-logo[data-form="head"] em {
+  font-style: inherit;
+  font-size: 0.92em;
 }
 .dg-burger svg { width: 15px; height: 15px; display: block; }
 .dg-burger svg path { fill: currentColor; }
