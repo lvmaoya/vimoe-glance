@@ -904,10 +904,13 @@
   border-radius: 6px;
 }
 
-/* 正在显示的那个源：整行淡染，靠"当前"标签来指明 */
-.dg-manage-item[data-current="1"] { background: var(--dg-selected); }
-/* hover 时不要再压掉选中态，否则鼠标一过就看不出哪个是当前源了 */
-.dg-manage-item[data-current="1"]:hover { background: var(--dg-selected); }
+/*
+  正在显示的那个源：底色和 hover 用同一个值，视觉上是同一种"被点亮"。
+  之前用的是 --dg-selected（比 hover 更浅），鼠标移上去时当前行反而变亮，
+  等于在说"你正指着的这个不是当前的" —— 现在两者一致，只靠"当前"标签区分。
+*/
+.dg-manage-item[data-current="1"],
+.dg-manage-item[data-current="1"]:hover { background: var(--dg-field); }
 
 /*
   分组标题不再有默认底色 —— 一整块灰底压在列表里显得很重，
