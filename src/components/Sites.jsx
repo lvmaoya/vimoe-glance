@@ -1,38 +1,40 @@
-import { useEffect, useRef, useState } from "react";
-import { proxied } from "../lib/proxy-url";
+import { useEffect, useState } from "react";
+import { htmlToText, relativeTime } from "../lib/feed";
+import { useFeed } from "../hooks/useFeed";
 
 /**
- * 订阅：在小窗里显示收藏的网站。
+ * 订阅（RSS 阅读器）。
  *
- * 用 iframe 指向宿主代理（/dsh-glance/page/<base64url>）。
- * 直接 iframe 原站是不行的 —— 主流站点都用 X-Frame-Options 拒绝嵌入，
- * 所以必须让宿主把页面抓回来、剥掉那几个响应头再给浏览器。
- *
- * 顶部是一排站点页签，内容区是 iframe。
+ * 小窗里看一屏内容：顶部是来源页签，下面是条目列表，点开某条换成全文。
+ * 增删源都在设置里，这里只负责读。
  */
 export function Sites({ data }) {
-  const [activeId, setActiveId] = useState(() => data.sites[0]?.id ?? null);
+  const [activeId, setActiveId] = useState(() => data.sources[0]?.id ?? null);
+  const [openItem, setOpenItem] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const frameRef = useRef(null);
 
-  // 收藏被删光、或当前站点被删掉时，落到第一个
+  // 源被删光、或当前源被删掉时，落到第一个
   useEffect(() => {
-    if (data.sites.length === 0) {
+    if (data.sources.length === 0) {
       setActiveId(null);
       return;
     }
-    if (!data.sites.some((site) => site.id === activeId)) setActiveId(data.sites[0].id);
-  }, [data.sites, activeId]);
+    if (!data.sources.some((s) => s.id === activeId)) setActiveId(data.sources[0].id);
+  }, [data.sources, activeId]);
 
-  const active = data.sites.find((site) => site.id === activeId) ?? null;
+  const active = data.sources.find((s) => s.id === activeId) ?? null;
+  const feed = useFeed(active);
 
-  if (data.sites.length === 0) {
+  // 换源就关掉详情，否则会停在上一个源的某篇文章里
+  useEffect(() => setOpenItem(null), [activeId]);
+
+  if (data.sources.length === 0) {
     return (
       <div className="dg-sites dg-sites-empty">
         <div className="dg-empty">
-          还没有收藏的网址
+          还没有订阅源
           <br />
-          在设置里添加
+          在设置里添加 RSS 地址
         </div>
       </div>
     );
@@ -41,23 +43,23 @@ export function Sites({ data }) {
   return (
     <div className="dg-sites">
       <div className="dg-tabs">
-        {data.sites.map((site) => (
+        {data.sources.map((source) => (
           <button
-            key={site.id}
+            key={source.id}
             type="button"
             className="dg-tab"
-            data-on={site.id === activeId ? "1" : "0"}
-            title={site.url}
-            onClick={() => setActiveId(site.id)}
+            data-on={source.id === activeId ? "1" : "0"}
+            title={source.url}
+            onClick={() => setActiveId(source.id)}
           >
-            <span className="dg-truncate">{site.title}</span>
+            <span className="dg-truncate">{source.title}</span>
           </button>
         ))}
         <button
           type="button"
           className="dg-tab dg-tab-reload"
-          title="重新加载"
-          aria-label="重新加载"
+          title="刷新"
+          aria-label="刷新"
           onClick={() => setReloadKey((k) => k + 1)}
         >
           <svg viewBox="0 0 14 14" aria-hidden="true">
@@ -67,20 +69,68 @@ export function Sites({ data }) {
         </button>
       </div>
 
-      <div className="dg-frame-wrap">
-        {active && (
-          <iframe
-            key={`${active.id}-${reloadKey}`}
-            ref={frameRef}
-            className="dg-frame"
-            title={active.title}
-            src={proxied(active.url)}
-            // 允许脚本和同源子资源：代理出来的页面要能跑自己的 JS
-            sandbox="allow-scripts allow-forms allow-same-origin allow-popups"
-            referrerPolicy="no-referrer"
-          />
-        )}
-      </div>
+      {openItem ? (
+        <article className="dg-read">
+          <div className="dg-read-head">
+            <button type="button" className="dg-back" onClick={() => setOpenItem(null)}>
+              <svg viewBox="0 0 14 14" aria-hidden="true">
+                <path d="M8.6 2.4 4 7l4.6 4.6" />
+              </svg>
+              返回
+            </button>
+            <span className="dg-read-date">{relativeTime(openItem.date)}</span>
+          </div>
+          <h1 className="dg-read-title">{openItem.title}</h1>
+          {openItem.author && <div className="dg-read-author">{openItem.author}</div>}
+          <div className="dg-read-body">{openItem.text}</div>
+          {openItem.link && (
+            <a className="dg-read-link" href={openItem.link} target="_blank" rel="noreferrer">
+              原文
+            </a>
+          )}
+        </article>
+      ) : (
+        <ul className="dg-list">
+          <FeedBody feed={feed} onOpen={setOpenItem} />
+        </ul>
+      )}
     </div>
   );
+}
+
+/** 列表区：加载中 / 出错 / 空 / 正常，四种状态各自给一句话。 */
+function FeedBody({ feed, onOpen }) {
+  if (feed.status === "loading" || feed.status === "idle") {
+    return <li className="dg-empty">读取中…</li>;
+  }
+
+  if (feed.status === "error") {
+    return (
+      <li className="dg-empty">
+        读取失败
+        <br />
+        <span className="dg-error-text">{feed.error}</span>
+      </li>
+    );
+  }
+
+  if (feed.items.length === 0) {
+    return <li className="dg-empty">这个源暂时没有内容</li>;
+  }
+
+  return feed.items.map((item, index) => (
+    <li key={item.id || index}>
+      <button
+        type="button"
+        className="dg-entry"
+        onClick={() => onOpen({ ...item, text: htmlToText(item.content) })}
+      >
+        <span className="dg-entry-title">{item.title}</span>
+        <span className="dg-entry-meta">
+          {item.author && <span className="dg-entry-author">{item.author}</span>}
+          <span>{relativeTime(item.date)}</span>
+        </span>
+      </button>
+    </li>
+  ));
 }

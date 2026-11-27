@@ -3,7 +3,7 @@ import { Select } from "./Select";
 import { PREFS } from "../lib/prefs";
 
 const SECTIONS = [
-  { id: "sites", label: "网站" },
+  { id: "sites", label: "订阅" },
   { id: "look", label: "外观" },
 ];
 
@@ -13,7 +13,7 @@ const SECTIONS = [
  *   左栏 188 / 条目 40 高、12 圆角、14px
  *   标题栏横贯顶部，右侧 28×28 圆形关闭
  */
-export function Sheet({ open, onClose, section, onSection, prefs, onPref, sites, onAddSite, onRemoveSite }) {
+export function Sheet({ open, onClose, section, onSection, prefs, onPref, sources, onAddSource, onRemoveSource }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (event) => {
@@ -57,7 +57,7 @@ export function Sheet({ open, onClose, section, onSection, prefs, onPref, sites,
 
           <div className="dg-pane">
             {section === "sites" ? (
-              <SiteManager sites={sites} onAdd={onAddSite} onRemove={onRemoveSite} />
+              <SourceManager sources={sources} onAdd={onAddSource} onRemove={onRemoveSource} />
             ) : (
               PREFS.map((pref) => (
                 <Row key={pref.key} label={pref.label} desc={pref.desc}>
@@ -73,17 +73,16 @@ export function Sheet({ open, onClose, section, onSection, prefs, onPref, sites,
 }
 
 /**
- * 网址管理。订阅页只负责看，增删都在这里 ——
- * 看网页的时候不该被「管理」的控件占地方。
+ * 订阅源管理。小窗里只负责读，增删都在这里。
  */
-function SiteManager({ sites, onAdd, onRemove }) {
+function SourceManager({ sources, onAdd, onRemove }) {
   const [draft, setDraft] = useState("");
 
   return (
     <div className="dg-manage">
       <div className="dg-manage-head">
-        <div className="dg-set-title">收藏的网站</div>
-        <div className="dg-set-desc">这些会出现在小窗的「订阅」页里</div>
+        <div className="dg-set-title">订阅源</div>
+        <div className="dg-set-desc">填 RSS / Atom 地址，会出现在小窗的「订阅」页</div>
       </div>
 
       <form
@@ -99,7 +98,7 @@ function SiteManager({ sites, onAdd, onRemove }) {
         <input
           className="dg-manage-input"
           value={draft}
-          placeholder="粘贴网址，回车添加"
+          placeholder="粘贴 RSS 地址，回车添加"
           onChange={(event) => setDraft(event.target.value)}
         />
         <button type="submit" className="dg-manage-btn">
@@ -108,18 +107,18 @@ function SiteManager({ sites, onAdd, onRemove }) {
       </form>
 
       <ul className="dg-manage-list">
-        {sites.length === 0 && <li className="dg-empty">还没有收藏的网址</li>}
-        {sites.map((site) => (
-          <li key={site.id} className="dg-manage-item">
+        {sources.length === 0 && <li className="dg-empty">还没有订阅源</li>}
+        {sources.map((source) => (
+          <li key={source.id} className="dg-manage-item">
             <div className="dg-manage-text">
-              <div className="dg-manage-title dg-truncate">{site.title}</div>
-              <div className="dg-manage-url dg-truncate">{site.url}</div>
+              <div className="dg-manage-title dg-truncate">{source.title}</div>
+              <div className="dg-manage-url dg-truncate">{source.url}</div>
             </div>
             <button
               type="button"
               className="dg-manage-del"
-              aria-label={`删除 ${site.title}`}
-              onClick={() => onRemove(site.id)}
+              aria-label={`删除 ${source.title}`}
+              onClick={() => onRemove(source.id)}
             >
               删除
             </button>

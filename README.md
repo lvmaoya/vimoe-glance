@@ -200,50 +200,75 @@ profile 的 `package.json` 必须带 `dsh.profile.bundles`，否则进程会静�
 
 不依赖宿主的栅栏（新旧版本行为可能有差异），本地自校验，fail-closed。
 
-## 订阅（网站浏览）
+## 订阅（RSS 阅读器）
 
-订阅页显示真实网站，收藏的网址在**设置 → 网站**里管理。
+小窗的「订阅」是一个 RSS 阅读器，不是网页浏览器。双击标题栏切换。
 
-### 为什么必须走代理
+- 顶部页签切换订阅源，下面是条目列表
+- 点条目进详情页读全文，返回回列表
+- **增删订阅源在设置里**，小窗只负责读
 
-直接 `<iframe src="https://github.com">` 是不行的，实测 10 个主流站点：
-github / HN / v2ex / MDN → `ERR_BLOCKED_BY_RESPONSE`（X-Frame-Options 或 CSP）
-bilibili / 知乎 → 连不上
-**没有一个能直接嵌入。**
+### 为什么不嵌 iframe 了
 
-Electron 那边的路也堵死了：宿主设了 `webviewTag: false`、`will-attach-webview` 里
-`preventDefault()`，新建窗口一律 `deny`；插件跑在 `sandbox: true` 的渲染进程里，
-拿不到 `BrowserWindow`（真正的浏览器视图是主进程的 `WebContentsView`）。
+早先版本用 iframe + 网页代理显示真实网站，能跑但代价大：要剥 `X-Frame-Options`、
+注入 `<base>`、重写链接，还会被 Cloudflare 挡。而且 V2EX 的 feed **自带全文**，
+根本不值得为此模拟一个浏览器。
 
-所以只能让**宿主**去抓页面：`/dsh-glance/page/<base64url>` → 抓回来 → 剥掉
-`X-Frame-Options` / `CSP` → 注入 `<base>` → 交给 iframe。
+改成一个抓取路由，只把 XML 拿回来，其余交给前端解析渲染。
 
-### 实测效果
+### 抓取路由
 
-github 通过代理后：正文 6005 字符、26 个样式表、11/25 张图、149 个链接，标题正常。
+```
+GET /dsh-glance/feed?url=<encodeURIComponent>
+```
 
-### 三个必须做对的细节
+只做三件事：解析地址 → 抓 XML → 原样返回。不解析、不改写。
+限制：仅 http(s)、15s 超时、4MB 上限、最多 5 次重定向。
 
-**① `<base>` 注入是命门**
+### 为什么这一跳必须由宿主做
 
-不做的话页面里的相对路径全部 404，白屏。在 `<head>` 开标签后插入
-`<base href="原站地址">`，相对引用就重新指向原站了。
-实测 solidot 从「图片 0/0、样式表 0」变成「图片 2/2、样式表 3」。
+浏览器直接 `fetch` 外部 RSS 会被 CORS 拦。实测：
 
-**② 前缀路由不能带尾斜杠**
+```
+从网页 fetch V2EX RSS   →  Failed to fetch      （没有 Access-Control-Allow-Origin）
+从网页 fetch sspai      →  200                  （有该头）
+```
 
-宿主匹配规则是 `pathname === prefix || pathname.startsWith(prefix + "/")`。
-注册 `/dsh-glance/page/` 会拼成 `page//xxx`，永远命中不了 —— 表现为稳定的 404。
+V2EX、阮一峰、Feedburner 都没有 CORS 头，所以必须服务端代劳。
 
-**③ 连 IP 必须显式写 Host**
+### DNS：两个连环坑
 
-为了绕开本机 DNS 污染，代理是解析出 IP 再连的。这时如果不发 `Host` 头，
-服务器不知道要哪个虚拟主机，github 的表现是**无限重定向**（最后报「重定向次数过多」）。
+**坑一：本机 DNS 返回能解析但连不通的地址**
 
-### 边界
+`www.v2ex.com` 被解析到 `66.220.149.32`，TCP 直接超时。所以 DoH 兜底不能
+只在 `lookup` 抛错时触发 —— 那种情况反而不常见，**能解析但连不通**才是常态。
 
-- 只允许 `http` / `https`，其余协议直接拒绝
-- 不代理 POST，页面里的表单提交不会生效
-- 不重写 CSS/JS 里的 URL —— `<base>` 已经覆盖绝大多数情况
-- Cloudflare 盾的站点（如 ruanyifeng、w3.org）返回 "Just a moment..."，代理绕不过
-- 20s 超时、8MB 上限、最多 5 次重定向
+现在两路并行：本机 DNS 和 Cloudflare DoH 同时发起，地址合并后一起竞速。
+
+**坑二：串行试地址会把刷新拖死**
+
+坏地址要占满 15 秒超时。串行时哪怕好地址排第二，用户也要等 34 秒。
+改成所有地址**同时**发起、先成功者胜：
+
+| | 串行 | 竞速 |
+|---|---|---|
+| 首次 | 34.8s | 4.0s |
+| 缓存后 | 32.2s | **0.8s** |
+
+### 解析
+
+`src/lib/feed.js` 同时吃 RSS 2.0 和 Atom：
+
+- V2EX 用 Atom（条目是 `<entry>`），博客多用 RSS 2.0（`<item>`）
+- 用 `DOMParser` 而不是正则 —— feed 正文常带 HTML，正则会被嵌套标签搞乱
+- 正文用 `htmlToText` 降级成纯文本，不走 `dangerouslySetInnerHTML`：
+  外部内容里的脚本不值得为排版冒险
+
+测试用的是真实抓下来的夹具（`test-fixtures/v2ex-atom.xml` 49 条、
+`sspai-rss.xml`），不是手写样例。
+
+### 已知边界
+
+- Cloudflare 盾的站点（ruanyifeng.com）返回 "Just a moment..."，抓不到内容
+- 只抓 RSS，不抓 HTML 页面
+- 正文是纯文本，图片和富文本排版会丢失

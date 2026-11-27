@@ -2,8 +2,12 @@
 //
 //   node test.mjs
 
+import { readFileSync } from "node:fs";
+import { installDom } from "./test-dom.mjs";
 import { MIN_HEIGHT, MIN_WIDTH, HEAD_HEIGHT, clampGeometry, moveBy, resizeBy } from "./src/lib/geometry.js";
-import { decodeTarget, encodeTarget, proxied } from "./src/lib/proxy-url.js";
+
+installDom();
+const { htmlToText, parseFeed, relativeTime } = await import("./src/lib/feed.js");
 import * as T from "./src/lib/todos.js";
 
 let pass = 0;
@@ -128,25 +132,59 @@ g = resizeBy({left:100,top:100,width:MIN_WIDTH,height:MIN_HEIGHT}, "e", -999, 0,
 ok("缩到最小不再变小", g.width===MIN_WIDTH, g.width);
 
 // ——————————————————————————————
-// 代理地址编解码
+// Feed 解析（用真实抓下来的夹具）
 // ——————————————————————————————
-console.log("\n【代理地址】");
+console.log("\n【Feed 解析】");
 {
-  const cases = [
-    "https://example.com/",
-    "https://www.v2ex.com/t/123456",
-    "https://example.com/search?q=%E4%B8%AD%E6%96%87&page=2",
-    "http://127.0.0.1:8080/a/b?c=d#frag",
-  ];
-  for (const url of cases) {
-    const token = encodeTarget(url);
-    ok(`编码不含非法字符: ${url.slice(0, 32)}`, /^[A-Za-z0-9_-]+$/.test(token), token.slice(0, 20));
-    ok(`往返一致: ${url.slice(0, 32)}`, decodeTarget(token) === url, decodeTarget(token));
-  }
-  ok("中文查询串往返正确", decodeTarget(encodeTarget("https://a.com/?q=中文")) === "https://a.com/?q=中文");
-  ok("坏 token 返回 null", decodeTarget("!!!not-base64!!!") === null);
-  ok("空 token 返回 null", decodeTarget("") === "");
-  ok("proxied 前缀正确", proxied("https://x.com/").startsWith("/dsh-glance/page/"));
+  // —— Atom（V2EX） ——
+  const atom = parseFeed(readFileSync("test-fixtures/v2ex-atom.xml", "utf8"));
+  ok("Atom 能解析出条目", atom.items.length > 40, String(atom.items.length));
+  ok("Atom 读到 feed 标题", atom.title === "V2EX", atom.title);
+
+  const first = atom.items[0];
+  ok("Atom 条目有标题", !!first.title && first.title !== "（无标题）", first.title?.slice(0, 30));
+  ok("Atom 条目有链接", first.link.startsWith("https://www.v2ex.com/t/"), first.link);
+  ok("Atom 条目有日期", !Number.isNaN(new Date(first.date).getTime()), first.date);
+  ok("Atom 条目有作者", !!first.author, first.author);
+  // 不同帖子正文长短差别很大（16 ~ 19901 字符），所以看整体而不是首条
+  const lens = atom.items.map((i) => i.content.length);
+  ok("Atom 条目带正文", lens.filter((n) => n > 0).length === lens.length, "有正文的条数=" + lens.filter((n) => n > 0).length);
+  ok("Atom 有长文条目", Math.max(...lens) > 1000, "最长=" + Math.max(...lens));
+  ok("Atom id 唯一", new Set(atom.items.map((i) => i.id)).size === atom.items.length);
+
+  // —— RSS 2.0（sspai） ——
+  const rss = parseFeed(readFileSync("test-fixtures/sspai-rss.xml", "utf8"));
+  ok("RSS 能解析出条目", rss.items.length >= 1, String(rss.items.length));
+  ok("RSS 条目有标题", !!rss.items[0].title, rss.items[0].title?.slice(0, 30));
+  ok("RSS 条目有链接", rss.items[0].link.startsWith("http"), rss.items[0].link?.slice(0, 40));
+
+  // —— 坏输入 ——
+  let threw = false;
+  try { parseFeed("<!DOCTYPE html><html><body>not a feed</body></html>"); } catch { threw = true; }
+  ok("非 feed 内容会报错", threw);
+}
+
+console.log("\n【HTML 转文本】");
+{
+  ok("去掉标签", htmlToText("<p>你好</p>").includes("你好") && !htmlToText("<p>你好</p>").includes("<p>"));
+  ok("段落之间换行", /\n/.test(htmlToText("<p>一</p><p>二</p>")), JSON.stringify(htmlToText("<p>一</p><p>二</p>")));
+  ok("丢弃 script", !htmlToText("<p>a</p><script>alert(1)</script>").includes("alert"));
+  ok("丢弃 style", !htmlToText("<style>.x{color:red}</style><p>a</p>").includes("color"));
+  ok("空输入给空串", htmlToText("") === "");
+  ok("压缩多余空行", !/\n{3,}/.test(htmlToText("<p>a</p><br><br><br><p>b</p>")));
+}
+
+console.log("\n【相对时间】");
+{
+  const now = new Date("2026-11-27T12:00:00Z").getTime();
+  ok("刚刚", relativeTime("2026-11-27T11:59:40Z", now) === "刚刚");
+  ok("分钟前", relativeTime("2026-11-27T11:30:00Z", now) === "30 分钟前", relativeTime("2026-11-27T11:30:00Z", now));
+  ok("小时前", relativeTime("2026-11-27T09:00:00Z", now) === "3 小时前", relativeTime("2026-11-27T09:00:00Z", now));
+  ok("昨天", relativeTime("2026-11-26T06:00:00Z", now) === "昨天", relativeTime("2026-11-26T06:00:00Z", now));
+  ok("几天前", relativeTime("2026-11-24T12:00:00Z", now) === "3 天前", relativeTime("2026-11-24T12:00:00Z", now));
+  ok("超过一周给日期", /月.*日/.test(relativeTime("2026-11-01T12:00:00Z", now)), relativeTime("2026-11-01T12:00:00Z", now));
+  ok("空值给空串", relativeTime("", now) === "");
+  ok("坏日期给空串", relativeTime("not-a-date", now) === "");
 }
 
 console.log("\n结果:", pass, "通过 /", fail, "失败");

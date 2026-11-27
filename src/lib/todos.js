@@ -17,14 +17,20 @@ export function newId() {
 /**
  * 首次打开的默认数据。
  *
- * 预置 github：空着的话「订阅」页第一眼是白板，让人不知道能干什么。
- * 只在没有任何存档时生效，用户删掉它也不会自己长回来。
+ * 预置 V2EX 全站：空着的话「订阅」页第一眼是白板。
+ * 只在没有任何存档时生效，用户删掉不会自己长回来。
  */
 export function emptyData() {
   return {
     schema: SCHEMA,
     todos: [],
-    sites: [{ id: newId(), title: "github.com", url: "https://github.com/" }],
+    sources: [
+      {
+        id: newId(),
+        title: "V2EX",
+        url: "https://www.v2ex.com/index.xml",
+      },
+    ],
   };
 }
 
@@ -44,7 +50,14 @@ export function loadData() {
         done: t.done === true,
       }));
 
-    const sites = (Array.isArray(parsed.sites) ? parsed.sites : [])
+    // 兼容旧版 sites 字段（那时存的是普通网址）；迁移过来时补成 feed 地址
+    const rawSources = Array.isArray(parsed.sources)
+      ? parsed.sources
+      : Array.isArray(parsed.sites)
+        ? parsed.sites
+        : [];
+
+    const sources = rawSources
       .filter((s) => s && typeof s.url === "string")
       .map((s) => ({
         id: typeof s.id === "string" ? s.id : newId(),
@@ -52,7 +65,7 @@ export function loadData() {
         title: typeof s.title === "string" && s.title ? s.title : s.url,
       }));
 
-    return { schema: SCHEMA, todos, sites };
+    return { schema: SCHEMA, todos, sources };
   } catch {
     return emptyData();
   }

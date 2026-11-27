@@ -1,0 +1,1273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>V2EX</title>
+<subtitle>way to explore</subtitle>
+
+
+<link rel="alternate" type="text/html" href="https://www.v2ex.com/" />
+<link rel="self" type="application/atom+xml" href="https://www.v2ex.com/index.xml" />
+<id>https://www.v2ex.com/</id>
+
+<updated>2026-11-27T01:03:52Z</updated>
+
+<rights>Copyright © 2010-2018, V2EX</rights>
+<entry>
+	<title>[信息安全] 网传 Hysteria 的多名代码贡献者已经被抓</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260196#reply0" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260196</id>
+	<published>2026-11-27T01:03:52Z</published>
+	<updated>2026-11-27T01:03:52Z</updated>
+	<author>
+		<name>fengli3</name>
+		<uri>https://www.v2ex.com/member/fengli3</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>写代码只为让同胞能看个 YouTube，结果自己先进了看守所。</p>
+
+	]]></content>
+</entry><entry>
+	<title>[分享创造] 一个支持对白和环境声的 MAGI-2 在线视频生成器</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260195#reply0" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260195</id>
+	<published>2026-11-27T01:03:36Z</published>
+	<updated>2026-11-27T01:01:36Z</updated>
+	<author>
+		<name>jiames1969</name>
+		<uri>https://www.v2ex.com/member/jiames1969</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>最近试了一个把 MAGI-2 视频模型放到浏览器里的工具，叫 Magi 2 AI。它支持文字生成视频、图片生成视频，也可以放入最多 4 张参考图；可以选择 5、10 或 15 秒、多个画幅，并在同一次生成里加入对白、音效和环境声，输出 1080p MP4。按秒计费，没有订阅。</p>
+<p>如果你也在找适合快速做带声音短片的工具，可以看看 <a href="https://magiaimaker.com/" rel="nofollow">Magi 2 AI video generator</a>。</p>
+
+	]]></content>
+</entry><entry>
+	<title>[分享发现] Mole 黑五终于来啦，一年仅一次的 8 折，附带最近有意思的更新</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260194#reply0" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260194</id>
+	<published>2026-11-27T01:02:03Z</published>
+	<updated>2026-11-27T01:02:03Z</updated>
+	<author>
+		<name>tw93</name>
+		<uri>https://www.v2ex.com/member/tw93</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>很多小伙伴问我 Mole 有没有黑五，想了想，那就整！</p>
+<p>当前黑五已开启，一年仅一次的最低折扣 8 折，Mac 和 Windows 两个产品都支持，仅 15.2 刀，一次购买，永久高频持续更新～</p>
+<p>当前想做着最简，不管知不知道活动的小伙伴，直接去官网 <a href="https://mole.fit/" rel="nofollow">https://mole.fit/</a>  下单就自动享受黑五，无需折购券，欢迎还没有买的小伙伴去瞧瞧，先试用不合适也支持 14 天无理由退款～</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://cdn.tw93.fun/uPic/mole-black-friday54.gif"/></p>
+<p>最近更新了不少东西也同步给小伙，AI 工具的维护和清理越来越全了，现在你安装的 CLI 也支持卸载了，分析里面更好用了，可以一次选多个删除，状态页面每一个标签都可以点击试试会有惊喜，甚至还给你加上了方便的一键隐藏屏幕上图标。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://cdn.tw93.fun/uPic/mole-updates-139.jpg"/></p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://cdn.tw93.fun/uPic/mole-updates-251.jpg"/></p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://cdn.tw93.fun/uPic/mole-updates-303.jpg"/></p>
+<p>此外我的所有产品不会加入任何遥测，以及除了激活绑定之外的多余接口访问，因为我不是很喜欢大厂那一套非常详细细致的埋点系统，用户隐私永远是第一位。</p>
+
+	]]></content>
+</entry><entry>
+	<title>[分享发现] 《HelloGitHub》第 128 期</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260193#reply0" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260193</id>
+	<published>2026-11-27T01:01:22Z</published>
+	<updated>2026-11-27T01:01:22Z</updated>
+	<author>
+		<name>xueweihan</name>
+		<uri>https://www.v2ex.com/member/xueweihan</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<blockquote>
+<p>兴趣是最好的老师，<strong>HelloGitHub</strong> 让你对开源感兴趣！</p>
+</blockquote>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126220121778-1871149923.png"/></p>
+<h2>简介</h2>
+<p><strong>HelloGitHub</strong> 分享 GitHub 上有趣、入门级的开源项目。</p>
+<blockquote>
+<p><a href="https://github.com/521xueweihan/HelloGitHub" rel="nofollow">github.com/521xueweihan/HelloGitHub</a></p>
+</blockquote>
+<p>这里有实战项目、入门教程、黑科技、开源书籍、大厂开源项目等，涵盖多种编程语言 Python、Java、Go、C/C++、Swift...让你在短时间内感受到开源的魅力，爱上开源！</p>
+<hr/>
+<blockquote>
+<p>以下为本期内容｜每月 <strong>28</strong> 号更新</p>
+</blockquote>
+<h3>C 项目</h3>
+<p>1、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/da-luce/astroterm" rel="nofollow">astroterm</a>：终端里的天文馆。这是一款用 C 语言编写的终端星图工具，能用 ASCII 字符实时显示恒星、行星、月亮和星座的位置。它支持自定义日期和地理位置，可以查看过去、现在或未来的星空，还能显示精确的月相和星座连线。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349729-1741419423.png"/></p>
+<p>2、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/wireshark/wireshark" rel="nofollow">wireshark</a>：跨平台的网络抓包分析工具。这是一款开源的网络协议分析工具，可实时捕获数据包或读取抓包文件，解析数百种协议，让你看清网络上正在发生的事。它支持数据包过滤、离线分析、着色标记和多种格式导出，提供图形界面及 TShark 命令行工具，适用于 Windows、Linux 和 macOS。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349256-112288860.png"/></p>
+<h3>C# 项目</h3>
+<p>3、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/MoFeng2223/BrimDeck" rel="nofollow">BrimDeck</a>：查看 AI 编程额度的灵动岛。这是一款用 C# 编写的 Windows 灵动岛工具，可在屏幕顶部查看 Claude、Codex、Cursor 等 AI 编程工具的额度与用量，并集成音乐控制、系统监控、设备电量显示、剪贴板记录等功能。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349578-2095585470.png"/></p>
+<p>4、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio" rel="nofollow">DiscImageStudio</a>：在光盘上刻出图案的工具。这是一款用 C# 编写的光盘绘图工具，可在兼容的 CD、DVD 和单层蓝光盘上刻出肉眼可见的图案。它支持图层排版、影调调整、盘面预览与镜像导出，提供 Windows 桌面版以及 Linux 和 macOS 的命令行版本。来自 <a href="https://hellogithub.com/user/WXsG1bU6pYM4Col" rel="nofollow">@卡诺</a> 的分享</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215350155-537821365.png"/></p>
+<h3>C++ 项目</h3>
+<p>5、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/mg-chao/snow-shot" rel="nofollow">snow-shot</a>：免费开源的截图和录屏工具。这是一款适用于 Windows 和 macOS 系统的免费开源截图工具，提供区域截图、滚动长截图、标注、贴图和离线 OCR 文字识别等功能。它能够录屏并导出视频或 GIF 动图，还可以开启 MCP 让 AI 调用截图功能。来自 <a href="https://hellogithub.com/user/THqcKV8MsAIiu5d" rel="nofollow">@吃凹吃凹</a> 的分享</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215352568-1618226782.png"/></p>
+<h3>Go 项目</h3>
+<p>6、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/Ciao1019/ArcMD" rel="nofollow">ArcMD</a>：Arc 风格的 Markdown 编辑器。这是一款用纯 Go 开发的 Markdown 编辑器，借鉴 Arc 浏览器的侧边栏与多空间设计，直接读写本地文件。它支持所见即所得编辑、12 种手绘标注、双向链接与 PDF 导出，适用于 Windows、macOS 和 Linux 平台。来自 <a href="https://hellogithub.com/user/OTFpImdJ2BM4aef" rel="nofollow">@Ciao1019</a> 的分享</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215350366-1036286765.png"/></p>
+<p>7、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/hanxi/cups-web" rel="nofollow">cups-web</a>：把家用打印机变成网络打印服务。这是一款基于通用打印系统实现的网页打印工具，可通过浏览器上传文件，向家用 USB 打印机下发打印任务。它支持 PDF、图片和 Office 文档打印，提供打印预览、多用户管理和打印记录查询，可用 Docker 部署，适合家庭和小型办公室使用。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349371-1899775472.png"/></p>
+<p>8、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/TwiN/gatus" rel="nofollow">gatus</a>：可自托管的服务状态监控工具。这是一款用 Go 编写的服务监控工具，能够定期检查服务健康状况，并通过网页展示运行状态。它支持用 YAML 配置检查规则，可根据状态码、响应时间、返回内容和证书有效期判断异常，通过 Slack、Teams 等渠道发送告警，支持 Docker 部署。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349495-450554760.jpg"/></p>
+<p>9、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/t8y2/motty" rel="nofollow">motty</a>：集成 AI 助手的远程连接工具。这是一款用 Go 编写的桌面 SSH 客户端，不依赖 Electron 和内嵌浏览器。它把终端、SFTP 文件面板、端口转发、远程桌面和 AI 助手放在同一个窗口里，支持从 PuTTY、Xshell、MobaXterm 等 11 种工具导入主机，适用于 Windows、macOS 和 Linux 系统。来自 <a href="https://hellogithub.com/user/p0UjnC1TLtyvWSx" rel="nofollow">@skyler</a> 的分享</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215351499-769421874.png"/></p>
+<p>10、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/egoist/mygo" rel="nofollow">mygo</a>：纯 Go 的跨平台桌面开发框架。这是一个纯 Go 编写的桌面应用开发框架，支持用 Web 前端或原生界面构建应用，可生成几 MB 的可执行文件。它无需 cgo，提供系统托盘、全局快捷键和自动更新等功能，支持 Windows、macOS 和 Linux。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349181-1496883828.png"/></p>
+<h3>JavaScript 项目</h3>
+<p>11、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/DavidHDev/canvas-ui" rel="nofollow">canvas-ui</a>：为网页添加交互特效的组件库。这是一个基于 Canvas 的创意组件库，提供流体模拟、玻璃折射、粒子动画等 35 种特效组件，在叠加特效的同时保留文字选择、链接点击等交互。它支持 React、Vue、Svelte 等框架，提供 WebGL 和 WebGPU 两种渲染方式，可通过 shadcn 命令将源码添加到项目中。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215350940-729957175.gif"/></p>
+<p>12、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/spaansba/ForesightJS" rel="nofollow">ForesightJS</a>：预测用户意图的网页预加载库。该项目能够根据鼠标移动的方向预测用户要点击哪个链接，在光标移到链接上之前就开始加载目标内容，同时支持键盘导航，在手机上则可在链接进入可视区域或用户刚触碰链接时触发预取，减少等待时间。来自 <a href="https://hellogithub.com/user/flX2o1DIcCwYmRy" rel="nofollow">@Bart Spaans</a> 的分享</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349552-1995115455.gif"/></p>
+<p>13、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/patch-gg/pixelfx" rel="nofollow">pixelfx</a>：用代码生成的像素游戏特效库。这是一个零依赖的 JavaScript 像素特效库，内置火焰、爆炸、魔法、天气等 200 多种特效与动画。它支持修改配色、镜像和导出精灵图，可直接用于网页游戏或导入 Godot、Unity 等引擎使用，还提供了用于制作新特效的 Claude Code 技能。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215407051-1205501140.gif"/></p>
+<p>14、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/davidmonterocrespo24/velxio" rel="nofollow">velxio</a>：浏览器里的开发板与电路模拟器。这是一款开源的开发板与电路仿真工具，可在浏览器中编写代码、连接元件和运行程序，无需实体硬件。它支持 Arduino、ESP32 和 Raspberry Pi Pico 等开发板，提供 150 多种交互式电子元件、串口监视器和示波器，还可通过 Docker 自部署。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215350035-952430857.png"/></p>
+<p>15、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/Noniv/web-ocean" rel="nofollow">web-ocean</a>：浏览器里的实时海面模拟器。这是一个基于 WebGPU 的实时海洋渲染项目，不依赖游戏引擎或渲染库，压缩后的单个 HTML 文件仅 60KB 左右。它能呈现海浪、浪花、海面波光和日落云层，支持自由移动视角、调节风浪与光照，可在浏览器中直接打开。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349364-1959036641.jpg"/></p>
+<h3>Python 项目</h3>
+<p>16、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/NVIDIA/auto-ontology" rel="nofollow">auto-ontology</a>：帮 AI 看懂业务数据的框架。这是一个 NVIDIA 开源的 Python 框架，可自动梳理数据库结构，建立业务术语、指标定义与数据表之间的对应关系，帮助 AI 理解业务数据。它支持 PostgreSQL、MySQL 等 10 种数据引擎，提供自然语言查询、可视化编辑和人工审核，查询结果附带 SQL 与执行步骤。</p>
+<p>17、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/kornia/kornia" rel="nofollow">kornia</a>：可微分的计算机视觉库。这是一个基于 PyTorch 的计算机视觉库，提供 1200 多个算子，涵盖图像滤波、几何变换、边缘检测、相机模型和特征匹配等功能。它支持批量处理和 GPU 加速，多数算子可自动求导，内置 LoFTR、LightGlue、SAM 等预训练模型，适用于深度学习训练、三维视觉和机器人等场景。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349980-1888842194.png"/></p>
+<p>18、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/phone-harness/phone-harness" rel="nofollow">phone-harness</a>：让 AI 助手帮你操作手机的命令行工具。这是一款让 AI 智能体操作手机的工具，可接入 Claude Code、Codex 等，完成屏幕读取、点击、滑动和文字输入。它通过 Mac 的 iPhone 镜像或 Android 的 adb 连接手机，无需在手机上安装额外应用。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215358038-648441681.gif"/></p>
+<p>19、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/andreafrancia/trash-cli" rel="nofollow">trash-cli</a>：命令行里的回收站工具。这是一款用 Python 编写的命令行回收站工具，删除文件时会先将其移入回收站，能够避免 rm 误删后无法找回。它与桌面共用同一个回收站，会记录文件的原始路径、删除时间和权限，提供放入、查看、恢复、清空和按规则删除等命令，可清空指定天数前删除的文件，支持在脚本或终端中使用。</p>
+<h3>Rust 项目</h3>
+<p>20、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/thtbee/nectarlink" rel="nofollow">nectarlink</a>：安卓手机与电脑的互联工具。这是一款连接 Android 手机与 Windows、Linux 电脑的开源工具，无需注册，支持本地直连和端到端加密。它集成通知同步、消息回复、剪贴板共享、文件传输和投屏等功能，还可在电脑上独立打开手机应用。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215350016-233285373.png"/></p>
+<p>21、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/h4ckf0r0day/obscura" rel="nofollow">obscura</a>：面向 AI 智能体的轻量级无头浏览器。这是一款用 Rust 编写的无头浏览器，专为网页抓取和 AI 智能体自动化设计，可以直接替换无头 Chrome。它内置 V8 引擎并实现了 CDP 协议，兼容 Puppeteer 和 Playwright，内存占用仅 30MB，支持截图、导出 PDF、并行抓取和反指纹检测，无需安装 Chrome 和 Node.js。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349230-184338655.png"/></p>
+<p>22、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/oinkvm/oink" rel="nofollow">oink</a>：一套键鼠操控多台 Mac 和 PC。这是一款跨电脑共享键鼠与音频的工具，支持 Windows 和 macOS 系统。它可用任意电脑的键鼠操控其他电脑，支持剪贴板同步、跨设备拖拽文件、局域网自动发现，以及将多台电脑的声音汇集到一副耳机播放。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215350432-1114292002.png"/></p>
+<p>23、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/max-sixty/worktrunk" rel="nofollow">worktrunk</a>：并行开发的 Git 工作树工具。这是一款用 Rust 编写的 Git 工作树管理工具，方便在独立目录中并行运行 Claude Code、Codex 等编程助手。它支持按分支名创建和切换工作树、查看变更状态、合并后自动清理，并可通过钩子自动安装依赖和启动开发服务。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215355012-1007850789.gif"/></p>
+<h3>Skills</h3>
+<p>24、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/Donchitos/Claude-Code-Game-Studios" rel="nofollow">Claude-Code-Game-Studios</a>：用 Claude Code 组建游戏开发团队。这是一个面向 Claude Code 的游戏开发模板，内置 40+ 个智能体和 70 多项技能，模拟游戏工作室的分工协作。它覆盖策划、编程、美术、测试和发布等环节，并提供 Godot、Unity、Unreal Engine 专业智能体，辅助开发者推进游戏项目。</p>
+<p>25、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/Oldcircle/geo-sleuth" rel="nofollow">geo-sleuth</a>：让 AI 看照片推断拍摄地点。这是一个根据照片地理定位技能，支持 Claude Code、Codex 等 6 款 AI 编程助手。它通过分析照片中的山脊、桥梁和阴影等线索，结合地图数据、高程数据、卫星图与街景查找拍摄地点，输出坐标、镜头朝向、误差范围和证据图。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349664-188832089.gif"/></p>
+<p>26、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/kubai087/kubai-icons" rel="nofollow">kubai-icons</a>：用 AI 绘制整套的动态图标。这是一个适用于 Claude Code 和 Codex 的 AI 技能，能根据文字描述绘制风格统一的动态图标，比如鼠标移上去，文件夹会打开、日历会翻页。它包含 2000 多个图标，可直接用作 React 或 Vue 组件，也可下载为静态 SVG 文件。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215350826-111224234.gif"/></p>
+<p>27、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/GoogleChrome/modern-web-guidance" rel="nofollow">modern-web-guidance</a>：让 AI 写出现代 Web 代码的技能包。该项目是由 Chrome、Edge、Firefox 和 MDN 团队共同维护的 AI 编程技能，引导编程智能体放弃过时写法，改用浏览器原生的现代 Web 特性。它涵盖 200 多个 Web 新特性的用法、兼容性和降级方案，能够离线检索指南、扫描代码中的过时写法，支持 Claude Code、Codex 和 GitHub Copilot CLI 等工具。</p>
+<p>28、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/DozenTwelve/Papermorph" rel="nofollow">Papermorph</a>：把课本变成会讲解的互动网页。这是一款适用于 Claude Code 和 OpenCode 的 AI 技能，可将 PDF 教材、故事转化为带旁白、动画和交互内容的网页。支持随堂测验、学习进度保存和 MP4 视频导出，生成的网页还可以作为静态网站独立部署。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349540-177639107.png"/></p>
+<p>29、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/Vincentwei1021/video-shotcraft" rel="nofollow">video-shotcraft</a>：让 AI 帮你做产品宣传片。这是一款适用于 Claude Code 和 Codex 的 AI 制作视频技能，能够基于产品的真实页面截图，用 Remotion 绘制可编辑的产品宣传片。它内置 100 多张镜头配方卡、150 个动效样片，支持自动分镜、音乐卡点、音效设计和逐帧检查，还能导出为剪映草稿。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215411582-868567797.gif"/></p>
+<h3>Swift 项目</h3>
+<p>30、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/onehumanbeing/esp32-iphone-agent" rel="nofollow">esp32-iphone-agent</a>：让 AI 自己操作苹果手机。该项目是用一块约 7 美元的 ESP32-S3 开发板，让 AI 通过 AirPlay 看到 iPhone 屏幕，再借助开发板模拟的鼠标和键盘点击、滑动和打字。手机无需越狱，就能完成自动化操作。</p>
+<p>31、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/Saffsanity/sill" rel="nofollow">sill</a>：在手机和平板上操作 Mac 窗口。这是一款免费开源的 Mac 远程控制工具，能够在 iPhone 或 iPad 上查看和操作单个窗口或整个桌面。它支持触控、键鼠、Apple Pencil 和文本剪贴板共享，可通过局域网、USB 或无线直连使用，无需账号或服务器。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215351819-880629781.png"/></p>
+<p>32、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/govijr/terminal-mac" rel="nofollow">terminal-mac</a>：在终端里运行完整的 macOS。这是一款用 Swift 编写的 macOS 虚拟机工具，能在终端里显示和操控一台独立的 Mac，专为 AI 智能体的电脑操作设计。它基于 Apple 虚拟化框架运行，通过 MCP 提供截图、点击、输入等工具，智能体操作时不会移动宿主机的鼠标，也不会改动剪贴板，支持在 Ghostty、Kitty 和 iTerm2 中查看画面。</p>
+<h3>人工智能</h3>
+<p>33、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/vercel-labs/agent-desktop" rel="nofollow">agent-desktop</a>：让 AI 智能体操作桌面应用。这是一款 Vercel 开源的桌面自动化工具，通过操作系统无障碍接口读取界面结构，让 AI 智能体直接定位并操作控件。它支持点击、输入、窗口管理和滚动等操作，提供命令行、库和 MCP 服务多种接入方式，适用于 macOS、Windows 和 Linux。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349346-1420869437.png"/></p>
+<p>34、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/Fei-Craft/DS-Bot" rel="nofollow">DS-Bot</a>：专为 DSH 设计的 AI 机器人团队。这是一款基于 DeepSeek Harness 构建的 AI 协作工具，可创建拥有独立记忆的助手，在群聊中分派任务、协作完成工作。它支持定时任务、浏览器操作和 Office 文档编辑，也能接入微信、飞书等聊天软件，适用于 Windows、macOS 和 Linux 系统。来自 <a href="https://hellogithub.com/user/c27RnBmd0pGUDEX" rel="nofollow">@qianlima</a> 的分享</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349279-177906771.png"/></p>
+<p>35、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/oceanbase/powercontext" rel="nofollow">powercontext</a>：让 AI 助手共享项目记忆。这是一个由 OceanBase 开源的智能体上下文服务，可长期保存项目决策、约束和进度，方便跨会话、跨智能体接续工作。它支持接入 Claude Code、Codex，提供任务交接、经验复用、历史版本追溯和可视化管理等功能。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215355310-194122988.gif"/></p>
+<h3>其它</h3>
+<p>36、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/jamesondh/chimera-vocal-synth" rel="nofollow">chimera-vocal-synth</a>：模拟人体发声的人声合成器。这是一款基于物理建模的人声合成器，用 Rust 编写并编译为 WebAssembly 在浏览器中运行。它不用采样也不用神经网络，而是模拟肺、声带、声道、嘴唇和鼻腔来发出声音，支持拖动舌头和嘴唇实时发音、输入文字朗读或演唱、Beatbox 打击乐，还能模拟鸟鸣、海豹和大象等动物叫声。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349601-240663958.png"/></p>
+<p>37、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/setube/github-chinese" rel="nofollow">github-chinese</a>：GitHub 界面汉化与增强插件。这是一款将 GitHub 界面翻译成中文的浏览器插件，可跟随页面切换实时翻译，支持下载加速、搜索结果过滤、图片预览和文件夹打包下载，适用于 Chrome、Edge、Firefox 和 Safari 浏览器。</p>
+<p>38、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/Arjun-Ingole/hop" rel="nofollow">hop</a>：无需 U 盘安装双系统。这是一款 Windows 下的双系统安装辅助工具，无需 U 盘即可在保留 Windows 的同时安装 Linux。它支持 Ubuntu、Linux Mint、Fedora 等发行版，可下载镜像、分配磁盘空间并配置启动项，重启后进入 Linux 安装程序，根据提示就能完成安装。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349235-1237009306.png"/></p>
+<p>39、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/ob-f/OpenBot" rel="nofollow">OpenBot</a>：用安卓手机打造低成本机器人。该项目是用智能手机当“大脑”的开源机器人项目，可将 Android 手机与小车机身结合，机身参考成本约 50 美元。它提供硬件制作指南、手机应用和模型训练代码，支持人物跟随、实时自主导航和遥控驾驶。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349334-995953175.jpg"/></p>
+<p>40、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/pikvm/pikvm" rel="nofollow">pikvm</a>：基于树莓派的远程电脑控制方案。这是一个基于树莓派的开源远程控制方案，通过浏览器即可查看电脑画面、操作键鼠，无需依赖被控电脑的操作系统。支持 1080p 视频传输、电源控制和虚拟光驱，即使系统无法启动，也能远程进入 BIOS 排查问题，或挂载镜像重装系统。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215349530-908854817.png"/></p>
+<p>41、<a href="https://hellogithub.com/periodical/statistics/click?target=https://github.com/DhvanilPatel/swarm-cursors" rel="nofollow">swarm-cursors</a>：看一群光标重新绘制网页。这是一款有趣的 Chrome 浏览器扩展插件，可将当前网页暂时变成空白画布，再用一群光标画框、打字、对齐和拖拽，逐步还原页面界面。它支持跟随滚动构建、倍速播放和交互音效，还可随时切回原网页。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://img2024.cnblogs.com/blog/759200/202611/759200-20261126215352392-2043822818.png"/></p>
+<h2>最后</h2>
+<p>感谢您的阅读 ❤️</p>
+
+	]]></content>
+</entry><entry>
+	<title>[问与答] google ai pro 半价今天还能搞吗</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260192#reply3" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260192</id>
+	<published>2026-11-27T01:00:42Z</published>
+	<updated>2026-11-27T01:04:51Z</updated>
+	<author>
+		<name>shanex</name>
+		<uri>https://www.v2ex.com/member/shanex</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>我看消息都说 26 号最后一天，今天黑五额</p>
+
+	]]></content>
+</entry><entry>
+	<title>[分享创造] PinShell：一款写给 AI 的趣应用</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260191#reply0" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260191</id>
+	<published>2026-11-27T00:58:25Z</published>
+	<updated>2026-11-27T00:55:25Z</updated>
+	<author>
+		<name>Nicoo</name>
+		<uri>https://www.v2ex.com/member/Nicoo</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>PinShell 的第一用户不是人，是 AI 。</p>
+<p>打开它，只有一个菜单栏图标、一个空窗口和一个模板库；真正让它动起来的是 Agent——通过 MCP / CLI 把 HTML 推到屏幕上。平时 claude、codex 这类工具用多了，某天突发奇想如果给 ai 一个可以主动自由发挥的窗口会发生什么，于是有了 PinShell 。</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://i.v2ex.co/647J63ka.png"/></p>
+<hr/>
+<p>我们平时用的软件，交互层是给人设计的：菜单、按钮、表单。AI 来了之后，主流做法是让 AI 去操作这些为人设计的界面。PinShell 反过来——它没有聊天框，没有复杂菜单，API 就是主界面。Agent 拿到一块始终置顶的空白 HTML 画布，想显示什么就现写什么。</p>
+<p>这件事能成立，是因为 HTML/CSS/JS 是模型最熟悉的画笔：布局、动画、SVG、音频、视频都能直接写，写完立刻生效。PinShell 本体只是一层很薄的壳（NSPanel + WKWebView），「画什么」完全交给 Agent。</p>
+<p>于是它很适合做一些没用但开心的事：</p>
+<ul>
+<li>桌宠：Agent 跑任务时它在角落换情绪。</li>
+<li>AI 电台：根据心情挑一张唱片，转盘转起来。</li>
+<li>小决定：午饭吃什么，交给转盘和 3D 硬币。</li>
+<li>小游戏：慢慢来、摸摸鱼。</li>
+</ul>
+<p>亦可以很适用：待办、目标进度、番茄钟、系统监控、工作日历、股票看板。目前提供十多个模板，都是单文件 HTML，可独立更新，也可以让你的 Agent 修改或现做一个，欢迎提 pr 分享你制作的模板。</p>
+<p><strong>技术实现</strong></p>
+<ul>
+<li>MCP server 和 CLI 共用一条 <code>control.sock</code>，Claude Code、Codex、Cursor 这类客户端复制一段 JSON 就能接。</li>
+<li>双向事件：页面上的按钮、表单、拖拽、勾选会回传给 Agent。比如待办模板勾掉一条，Agent 会收到 <code>todo-list:changed</code>。</li>
+<li>但页面不能主动叫醒 Agent。标准 MCP 没有服务端发起会话的能力，所以事件是队列式的：Agent 阻塞在 <code>pinshell_await_event</code> / <code>pinshell_poll_events</code> 时才能实时收到。这个限制听起来扫兴，但它逼着交互设计成「Agent 主导、页面响应」，反而更稳定。</li>
+<li>页面全部跑在本地 <code>file://</code>，模板库支持自建 HTTPS 源，带版本号和校验。Agent 能画的东西很多，能碰到的边界很小。</li>
+</ul>
+<p>仓库：<a href="https://github.com/niyongsheng/PinShell" rel="nofollow">https://github.com/niyongsheng/PinShell</a></p>
+<p>官网：<a href="https://pinshell.looplooptech.com/" rel="nofollow">https://pinshell.looplooptech.com/</a></p>
+
+	]]></content>
+</entry><entry>
+	<title>[🤖Vibe Coding] 让 Gemini 当主控，让 Codex 干活。</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260190#reply0" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260190</id>
+	<published>2026-11-27T00:57:08Z</published>
+	<updated>2026-11-27T00:57:08Z</updated>
+	<author>
+		<name>Artemisr</name>
+		<uri>https://www.v2ex.com/member/Artemisr</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>让 Gemini 当主控，让 Codex 干活。</p>
+<p>聊完需求，直接一句：</p>
+<blockquote>
+<p>用 ATO 派 Codex 去做。</p>
+</blockquote>
+<p>Gemini 负责理解目标、安排任务、跟进结果，Codex Worker 在后台推进代码实现。ATO 把派工、执行、进度和交付串起来。</p>
+<p>你继续讨论下一个想法，后台的任务继续跑。想知道进展，问一句就能查；想看看成果，代码改动和执行记录都有据可看。</p>
+<p>一个主控对话，调动后台执行能力。</p>
+<p>ATO 想做的，就是让你从反复搬运上下文、切换窗口、盯着 Agent 干活中解放出来，把精力放在需求、判断和最终成果上。</p>
+<p>让想法更快进入代码，让 AI 协作真正进入日常开发。</p>
+<p>ATO 已开源，欢迎体验、提建议、点个 Star。</p>
+<p><a href="https://github.com/Aias00/agent-task-orchestrator" rel="nofollow">https://github.com/Aias00/agent-task-orchestrator</a></p>
+
+	]]></content>
+</entry><entry>
+	<title>[Google Gemini] 为啥我的账号看不到黑五价？</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260189#reply3" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260189</id>
+	<published>2026-11-27T00:53:31Z</published>
+	<updated>2026-11-27T01:01:47Z</updated>
+	<author>
+		<name>afeiche</name>
+		<uri>https://www.v2ex.com/member/afeiche</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>之前没订阅过，为啥看不到新用户的黑五价格，pro 包年还得 199</p>
+
+	]]></content>
+</entry><entry>
+	<title>[分享创造] 最近 Antigravity 重置太频繁了，于是我上线了一个 Agy Reset 重置信号监测站，让你不错过每一次重置，且本贴随楼抽 50 位评论者每位赠送 50$V2EX</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260187#reply7" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260187</id>
+	<published>2026-11-27T00:44:21Z</published>
+	<updated>2026-11-26T16:44:21Z</updated>
+	<author>
+		<name>licoycn</name>
+		<uri>https://www.v2ex.com/member/licoycn</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>现在 Google 找到了属于他们自己的"Tibo" - Varun Mohan，而 OpenAI 的 Tibo 却不再是真正的"Tibo"。</p>
+<p><strong>站点地址：<a href="https://agyreset.com" rel="nofollow">https://agyreset.com</a></strong></p>
+<p>如果监测到有重置排期、重置确认都会发布信号，订阅了邮件的都会进行推送，就不会让你错过每一次的重置，包括各个通知渠道都有机器或人工手动通知，尽全力不让你错过重置 😂 </p>
+<p>同时也提供开放 API、SKill、MCP 的集成，有需要可以自取集成～</p>
+<p><img alt="image.png" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://s3.ap-tokyo-2.megas4.com/lotek4kvdldmsi7bcqlu5uekid66gkw5yt6jo/piclink-cn/2026/11/27/thFvjf2k.png"/></p>
+<p>同时 <a href="http://quosparr.com/" rel="nofollow">Quosparr</a>也集成了重置推送，一边观察额度，一边给你留意重置信号～</p>
+<p><img alt="image.png" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://s3.ap-tokyo-2.megas4.com/lotek4kvdldmsi7bcqlu5uekid66gkw5yt6jo/piclink-cn/2026/11/27/zT4U3f8c.png"/></p>
+<h2>评论福利</h2>
+<p>截止北京时间今日 21 点，随机抽取评论区 50 名回复者每位赠送 50 $V2EX ，注意若未绑定 SOL 则无法发放，视为无效，逾期不补。</p>
+
+	]]></content>
+</entry><entry>
+	<title>[问与答] 请问一下，有办流量卡的方法吗？</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260186#reply4" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260186</id>
+	<published>2026-11-27T00:42:02Z</published>
+	<updated>2026-11-27T00:58:35Z</updated>
+	<author>
+		<name>AzureTT</name>
+		<uri>https://www.v2ex.com/member/AzureTT</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>各个平台似乎都搜不到流量卡，线下营业厅也没有，现在想办一张高流量低资费的流量卡，不知道该去哪里办？</p>
+<p>各位有知道可靠的方式吗？</p>
+
+	]]></content>
+</entry><entry>
+	<title>[问与答] 大额存单有推荐的吗</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260185#reply0" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260185</id>
+	<published>2026-11-27T00:37:18Z</published>
+	<updated>2026-11-27T00:37:18Z</updated>
+	<author>
+		<name>510908220</name>
+		<uri>https://www.v2ex.com/member/510908220</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>这炒股总是亏，想着先存点大额存单，有推荐的吗，相对安全、利率差不多的</p>
+
+	]]></content>
+</entry><entry>
+	<title>[Google Gemini] Google AI Pro 挽留半价到期后，黑五老用户通道无优惠，补买 Plus 仍不触发 5 折年付，求问还有救吗？</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260184#reply1" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260184</id>
+	<published>2026-11-27T00:33:06Z</published>
+	<updated>2026-11-26T18:33:06Z</updated>
+	<author>
+		<name>glouhao</name>
+		<uri>https://www.v2ex.com/member/glouhao</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>账号区域： 美区账号（结算页显示 US$199.99/年）。</p>
+<p>历史订阅： 今年 5 月曾尝试退订原价 Google AI Pro（5 TB），触发了官方连续半年的半价挽留优惠（$9.99/月）。</p>
+<p>到期情况： 该挽留半价订阅已于 11 月 26 日（昨天）正式到期，到期前因在“老用户抢先通道”一直刷不出黑五优惠，主动取消了自动续费。</p>
+<p>今天早上一看到期了，按论坛里说法买了 plus，还是触发不了老用户优惠，现在按 gemini 说法退款了。看下午 27 号给不给优惠，是在不给我就买别人的垃圾号了。</p>
+
+	]]></content>
+</entry><entry>
+	<title>[分享创造] 给 Antigravity 打包了套后台浏览器插件：faster-mac-use + browser-routing（macOS 开源）</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260183#reply0" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260183</id>
+	<published>2026-11-27T00:18:56Z</published>
+	<updated>2026-11-27T00:18:56Z</updated>
+	<author>
+		<name>FantasyChen</name>
+		<uri>https://www.v2ex.com/member/FantasyChen</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>Antigravity 自带的电脑和浏览器子代理用起来偏慢，也没法直接复用已登录的 Chrome 标签页。之前做了个 macOS 后台多光标引擎 <code>faster-mac-use</code>，用了一阵发现单装 MCP 还不够，模型还是会惯性走内置浏览器，或者看个视频字幕、查个搜索结果都去开网页。</p>
+<p>刚发了 <code>v0.5.8</code>，把自用的 <code>browser-routing</code> 五通道路由技能和 <code>faster-mac-use</code> 打包成了一键安装的 Antigravity 原生插件（Claude Code / Codex 也能装技能）：</p>
+<ul>
+<li>API / Git / YouTube 字幕直接走 CLI，公开搜索走 <code>search_web</code>，需要交互再走 <code>fmu</code> 后台无头 / Chrome MV3 标签组 / Swift AX 原生应用；</li>
+<li>过去 7 天本机 8,600+ 次真实调用：中位延迟 49–145 ms，平均 578 tok，0.0 px 鼠标偏移。</li>
+</ul>
+<p>一行装完：</p>
+<pre><code class="language-bash">uvx --from faster-mac-use fmu setup --antigravity
+</code></pre>
+<p>GitHub（附中文 README 与架构图）：<a href="https://github.com/lifan-builds/faster-mac-use" rel="nofollow">https://github.com/lifan-builds/faster-mac-use</a></p>
+<p>局限：原生 macOS AX/OCR 仅限 Mac（需辅助功能权限），已登录 Chrome 需加载仓库内的 MV3 扩展。</p>
+
+	]]></content>
+</entry><entry>
+	<title>[职场话题] 一个人公司（OPC）现在怎么样了</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260182#reply4" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260182</id>
+	<published>2026-11-27T00:15:32Z</published>
+	<updated>2026-11-27T01:00:15Z</updated>
+	<author>
+		<name>marshelloword</name>
+		<uri>https://www.v2ex.com/member/marshelloword</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>一人公司真的如国家描述的那么好吗？<br/>
+张乾超走进位于杭州市滨江区的办公室。略显空旷的空间里，这位 1997 年出生的年轻人独坐工位，带领“数字员工”开启一天的工作。电脑屏幕上，80 个 AI 智能体同步启动，各司其职——市场调研智能体抓取海外社媒热点，产品设计智能体生成新款棒球帽草图，客户接待智能体自动回复海外询盘…… (新华社)</p>
+
+	]]></content>
+</entry><entry>
+	<title>[🤖Vibe Coding] 给兄弟们看下我最近怎么用 claude 远程 vibe 的</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260181#reply10" />
+	<id>tag:www.v2ex.com,2026-11-27:/t/1260181</id>
+	<published>2026-11-27T00:09:15Z</published>
+	<updated>2026-11-27T00:58:44Z</updated>
+	<author>
+		<name>Godblessu</name>
+		<uri>https://www.v2ex.com/member/Godblessu</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>搞了个这玩意 <a href="https://ternssh.com/desktop/" rel="nofollow">https://ternssh.com/desktop/</a><br/>
+远程组一台 windows 或者 macos 跑起来，再跑一个 cloudflare 的 0 信任，可以直接访问远程 windows/macos 的终端直接 vibe，像这样，无处不在随时 vibe</p>
+<p><img alt="img" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://i.v2ex.co/kvMJiSrk.png"/></p>
+
+	]]></content>
+</entry><entry>
+	<title>[推广] 提供 Claude 成品号+保姆服务</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260180#reply2" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260180</id>
+	<published>2026-11-26T23:46:15Z</published>
+	<updated>2026-11-27T00:14:33Z</updated>
+	<author>
+		<name>noodlesu</name>
+		<uri>https://www.v2ex.com/member/noodlesu</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>我自己的 max 号一直免 kyc，也帮几个朋友用上了，所以试着提供以下全套保姆服务，包括:</p>
+<ul>
+<li>提供 pro/max/ultra 号使用</li>
+<li>一人一号，不一号多卖(客户要求拼车的除外)</li>
+<li>环境设置</li>
+<li>海外宽带</li>
+<li>每月订阅</li>
+<li>手机保活</li>
+<li>等等</li>
+</ul>
+<p>按我提供的方法使用，如果被封号了，可以免费换号，也可以按剩余天数退款 50%(若申诉成功，一个月后返还)。</p>
+<p>除了在国内使用，其它不能违反 claude 的要求(如用于蒸馏、中转站、破解、色情、污辱式使用等等，详见 <a href="https://www.anthropic.com/legal" rel="nofollow">https://www.anthropic.com/legal</a>) ，因这些原因导致的封号，不退款。</p>
+<p>有需要的请绿泡泡联系 dG9wYWktMjAyNg==</p>
+
+	]]></content>
+</entry><entry>
+	<title>[macOS] 不用 Wireshark，我用 PortGlass 看本地请求</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260179#reply1" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260179</id>
+	<published>2026-11-26T23:45:55Z</published>
+	<updated>2026-11-26T23:45:55Z</updated>
+	<author>
+		<name>deterrer</name>
+		<uri>https://www.v2ex.com/member/deterrer</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>本地调服务的时候，想看一眼请求和返回，以前总得在终端和 Wireshark 之间来回切，太重了。所以我做了个原生 Mac 小工具 PortGlass。</p>
+<p>用法很简单：</p>
+<ol>
+<li>输入端口，比如 8080</li>
+<li>本机服务选 lo0，其他网络流量选对应网卡比如 en0</li>
+<li>点「开始监听」，按系<img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://raw.githubusercontent.com/liangzhiyu/portglass/main/docs/screenshot.png"/>统提示完成管理员授权</li>
+<li>向服务发请求，列表里点一条记录，就能看请求和返回、搜索、导出 JSON</li>
+</ol>
+<p>关键点：</p>
+<ul>
+<li>不建代理，不改证书，不占被监听的端口</li>
+<li>抓包结果只在内存里，不写入磁盘、不上传服务器，除非你手动导出</li>
+<li>原生 Mac 窗口，液态玻璃界面，Go + MyGo 做的，Apple Silicon，macOS 14+</li>
+<li>HTTP/1.x 请求响应配对，支持 chunked、gzip、keep-alive 等；HTTPS 不解密，显示为已加密</li>
+</ul>
+<p>下载：<a href="http://github.com/liangzhiyu/portglass" rel="nofollow">github.com/liangzhiyu/portglass</a> ，Releases 里有 Apple 芯片版 DMG，MIT 开源。</p>
+<p>想加 HTTP/2、WebSocket 吗？评论区说。</p>
+
+	]]></content>
+</entry><entry>
+	<title>[求职] [求职] 新手全栈 | Base 福建 | 两年独立开发 | Umich</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260177#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260177</id>
+	<published>2026-11-26T20:36:39Z</published>
+	<updated>2026-11-25T20:36:39Z</updated>
+	<author>
+		<name>Kawaiiash</name>
+		<uri>https://www.v2ex.com/member/Kawaiiash</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<h1>关于我</h1>
+<p>24 岁，美国公民，因家中病人的照护原因 长期 Base 福建。</p>
+<p>希望找个<code>有技术大哥</code>的团队，主要是想学技术，闭门造车对我来说是一件坏事。</p>
+<p>希望是在福建省内，寻求全职或远程开发工作，对工资要求不高，够点外卖就行。</p>
+<p>本人英语口语和书写都不错，接待过不少的外贸客户，接待客户算是一项隐藏技能。</p>
+<p>本人 Dota 天梯最高 13000，如果你也打 Dota，能帮我介绍工作，我可以带你打 Dota。</p>
+<ul>
+<li>除了第一个项目，其它所有项目均独立负责开发+部署。</li>
+<li>近半年主要使用 Codex 辅助开发，负责架构、技术决策、调试及交付。</li>
+<li>C/C++ Rust Go 为学校课程基础水平，其余为工作水平</li>
+</ul>
+<h2>教育经历</h2>
+<p>本科就读于：密歇根大学安娜堡分校 文理学院（LSA）CS 专业。</p>
+<p>跟着导师做过 3 年的 Research，内容是调用 各种魔改的 Transformer 做各种实验。</p>
+<h2>项目经历</h2>
+<p>以下全部项目均由本人独立负责 需求对接 - LLM 辅助设计 - 部署上线 - 测试 - 前后端联调。</p>
+<p>项目全是真实产生商业用途的正式项目，不是假的，有些是甲方的需要保密，大部分可以进行远程演示。</p>
+<h2>二元合约交易系统（DApp 甲方委托）</h2>
+<p>类似 Polymarket 的加密货币价格预测及下单功能。使用 Spring Boot 开发后端 API，独立完成前后端联调，考虑并发场景，并使用 Codex 辅助编写多场景测试用例，因为项目涉及到金额计算，甲方的测试工程师负责验收。</p>
+<h2>亚马逊商品数据采集工具（甲方委托）</h2>
+<p>使用 Python 爬虫工具链开发亚马逊的商品数据采集工具，负责数据获取及处理。</p>
+<h2>亚马逊电商仓库管理系统（甲方委托）</h2>
+<p>Node 全栈开发的跨境电商仓库管理系统的开发，功能包括：进出库，成本计算。</p>
+<h2>厦门瑞昱鑫生物科技有限公司官网（甲方委托）</h2>
+<p>帮朋友开发的企业落地页，技术栈为 React.js，纯静态，做了些简单的 SEO 优化，用于公司门户展示</p>
+<h2>多租户在线客服系统（个人产品，年费约 1000 美元）</h2>
+<p>使用 Springboot + React 开发的 H5 客服系统，单个账号售价 1000 美元/年，功能包括基础的即时通讯，Google Translate API，</p>
+<h2>企业库存与成本管理系统（新建，鹤壁、桂平三家工厂的甲方委托）</h2>
+<p>帮开化学中间体工厂的老板朋友开发的记账系统，用于记录三家工厂的五金配件，原材料，回收溶剂的成本与库存，使用 Springboot + React + Tailwind 完成部署，以及 EXCEL 的自动生成与导出</p>
+<h2>外贸 AI Agent 聊天系统（甲方委托）</h2>
+<p>使用 Node 全栈，帮本地帽子工厂开发的 AI Agent 系统，Facebook 投广告，在用户打开聊天窗口后，Messenger 账号接入 GPT6-LUNA 的 API 进行自动回复询盘。</p>
+<h2>技术栈</h2>
+<ul>
+<li><strong>语言：</strong> Java、JavaScript、TypeScript、Python、C/C++、Go、Dart、Rust</li>
+<li><strong>框架：</strong> Spring Boot、Node.js、React、Vue、Next.js、Flutter</li>
+<li><strong>数据库：</strong> PostgreSQL、MySQL、Redis</li>
+<li><strong>运维：</strong> Docker、Nginx、AWS</li>
+</ul>
+<h2>求职意向</h2>
+<p>希望找到一个全职，Base 福建本地/远程的开发工作。</p>
+<p><strong>个人情况：</strong> 美国公民，无中国居民身份证，因家中病人的照护原因长期居住中国福建，用工及结算方式可协商。</p>
+<p><strong>常用邮箱 1：</strong> <a href="mailto:foreverxin1005@gmail.com">foreverxin1005@gmail.com</a></p>
+<p><strong>常用邮箱 2：</strong> <a href="mailto:xinleroy@umich.edu">xinleroy@umich.edu</a></p>
+<p><strong>绿色聊天:</strong> SadTarnished</p>
+<p><strong>企鹅聊天:</strong> 755770</p>
+<p><strong>Github:</strong> <a href="https://github.com/KawaiiAsh" rel="nofollow">https://github.com/KawaiiAsh</a></p>
+<p><strong>个人网站</strong> <a href="https://www.xinleroy.com" rel="nofollow">https://www.xinleroy.com</a></p>
+
+	]]></content>
+</entry><entry>
+	<title>[Firefox] SMS Code Filler (Firefox Addon) in Mac 1.2</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260175#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260175</id>
+	<published>2026-11-26T19:10:30Z</published>
+	<updated>2026-11-26T19:10:30Z</updated>
+	<author>
+		<name>lylehust</name>
+		<uri>https://www.v2ex.com/member/lylehust</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>更新到 1.2.0，添加了 Apple Mail 的支持。现在也可以读取 Mail 中的验证码了。</p>
+<p>获取 message.app 和 Mail 里的验证码，并自动填充入页面相应的位置，只适用于 Firefox 。macOS 需要 Apple Silicon 11.0+ 或者 Intel 10.15+。</p>
+<p><a href="https://github.com/lylehust/sms-code-filler" rel="nofollow">https://github.com/lylehust/sms-code-filler</a></p>
+<p><a href="https://addons.mozilla.org/en-US/firefox/addon/sms-code-filler/" rel="nofollow">https://addons.mozilla.org/en-US/firefox/addon/sms-code-filler/</a></p>
+
+	]]></content>
+</entry><entry>
+	<title>[macOS] SMS Code Filler (Firefox Addon) in Mac 1.2.0</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260174#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260174</id>
+	<published>2026-11-26T18:31:13Z</published>
+	<updated>2026-11-26T18:31:13Z</updated>
+	<author>
+		<name>lylehust</name>
+		<uri>https://www.v2ex.com/member/lylehust</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>更新到 1.2.0，添加了 Apple Mail 的支持。现在也可以读取 mail 中的验证码了。</p>
+<p>获取 message.app 或 Mail 里的验证码，并自动填充入页面相应的位置，只适用于 Firefox 。macOS 需要 Apple Silicon 11.0+ 或者 Intel 10.15+。</p>
+<p><a href="https://github.com/lylehust/sms-code-filler" rel="nofollow">https://github.com/lylehust/sms-code-filler</a></p>
+<p><a href="https://addons.mozilla.org/en-US/firefox/addon/sms-code-filler/" rel="nofollow">https://addons.mozilla.org/en-US/firefox/addon/sms-code-filler/</a></p>
+
+	]]></content>
+</entry><entry>
+	<title>[Google Gemini] Gemini 模型是不是降智了？</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260173#reply1" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260173</id>
+	<published>2026-11-26T17:45:34Z</published>
+	<updated>2026-11-26T18:45:34Z</updated>
+	<author>
+		<name>Linioi</name>
+		<uri>https://www.v2ex.com/member/Linioi</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>感觉 Antigravity 的 Gemini 4 Neon 这两天变笨了。<br/>
+不知道使用 AI Studio 的 API Key 调用会不会聪明一点。</p>
+<p>另外 Neon 和 Carbon 到底哪个更强？看 Google 口径似乎 Carbon 更好，但是大家好像都在推荐 Neon。</p>
+
+	]]></content>
+</entry><entry>
+	<title>[分享创造] 有没有可以帮做网站的</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260172#reply3" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260172</id>
+	<published>2026-11-26T17:24:36Z</published>
+	<updated>2026-11-26T17:23:36Z</updated>
+	<author>
+		<name>pangjiuquan</name>
+		<uri>https://www.v2ex.com/member/pangjiuquan</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>我们想做一个企业内部的培训学习考试平台</p>
+
+	]]></content>
+</entry><entry>
+	<title>[程序员] 你们用 FRP 时最怕遇到什么问题？我在做一个平台，想听真话</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260171#reply12" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260171</id>
+	<published>2026-11-26T17:03:45Z</published>
+	<updated>2026-11-27T00:10:51Z</updated>
+	<author>
+		<name>chenyu600</name>
+		<uri>https://www.v2ex.com/member/chenyu600</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>先交代身份：我在做 SpaceFrp，这篇有自荐成分，也确实想听大家的实际使用体验。<br/>
+最近一直在改节点状态、隧道管理、Windows 客户端和流量规则。做的过程中发现，隧道能连上只是第一步；掉线后能不能及时发现、流量怎么算、免费额度有什么限制、客户端是否容易上手，都会影响长期使用。<br/>
+想请教大家：你们主要用 FRP 做开发调试、远程桌面、NAS，还是长期运行服务？选服务时最在意什么？又有哪些问题会让你直接放弃一个平台？<br/>
+我做的是 SpaceFrp：<a href="https://frp.spacezs.cn/" rel="nofollow">https://frp.spacezs.cn/</a><br/>
+愿意体验的话，欢迎直接说哪里不好用；不打算使用也欢迎聊聊以前踩过的坑。我会认真看回复。<br/>
+V2EX 内部优惠码：SFP-HW2Q5CAM</p>
+
+	]]></content>
+</entry><entry>
+	<title>[分享创造] [开源] 写完文档，一键投递多自媒体平台，自动传图+生成小红书/抖音 3:4 卡片，欢迎佬给项目点点 star</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260170#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260170</id>
+	<published>2026-11-26T16:48:42Z</published>
+	<updated>2026-11-26T16:47:42Z</updated>
+	<author>
+		<name>leileigwl</name>
+		<uri>https://www.v2ex.com/member/leileigwl</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>佬友们好，分享一个自己从零写到开源发布的桌面端文档编辑器：<strong>Vmark（维记）</strong>。</p>
+<p>写技术总结、踩坑笔记或产品文档时，大家大概率都遇到过同一件事：文档写完了，往公众号、知乎、掘金、CSDN、博客园、百家号一粘贴，<strong>图片外链直接裂开</strong>、格式得重调；想同步发个小红书或抖音图文，还得另外找工具拼图、一个个切浏览器填文案。</p>
+<p>所以我做了 <strong>Vmark</strong>，把“平时专注写文档”和“写完直接推 10 个平台草稿箱”放到同一个桌面应用里：</p>
+<h3><strong>1. 平时写文档：顺手的编辑与阅读细节</strong></h3>
+<ul>
+<li><strong>编辑 / 只读双模式</strong>：右上角一键切换只读阅读视图，阅读时点击文内图片支持<strong>放大、缩小、复位</strong>；</li>
+<li><strong>输入手感</strong>：按 <code>/</code> 呼出命令菜单、<code>Tab</code> / <code>Shift+Tab</code> 支持表格跳格与列表缩进，原生支持 Mermaid 流程图、KaTeX 公式、GFM 表格与 Callout；</li>
+<li><strong>24 套浅色 / 深色主题 + 自定义 CSS</strong>：外观灵感参考了社区多位作者的优秀设计并集成优化，内置登录窗口顶栏也会跟随软件浅/深色实时变色；</li>
+<li><strong>工作区管理</strong>：支持切换目录、新建空白文章、批量删除旧文档、大纲直跳及系统文件管理器定位，也支持把平台旧文章拉回本地保存为 <code>.md</code>。</li>
+</ul>
+<h3><strong>2. 写完分发：自动转图 + 10 平台直接进草稿箱</strong></h3>
+<ul>
+<li><strong>自动上传转存，不改原文件</strong>：只在内存里读取本地 <code>./assets/</code> 与外部图片链接并转存至各平台图床，解决跨平台裂图，原始 <code>.md</code> 文件保持原样；</li>
+<li><strong>通用信息填一次、平台专属各自管</strong>：标题、摘要、标签共用；公众号单独封面、掘金分类与社交卡片分开配置；未登录或少填项会直接高亮提醒且不卡住其他平台；</li>
+<li><strong>小红书 &amp; 抖音内置浏览器 3:4 视觉卡片</strong>：参考社区开源卡片项目的设计灵感，直接把正文分页渲染为 1080×1440 视觉卡片（不插多余封面卡），后台隔离窗口自动传图、填标题正文与话题、清掉联想浮层并存进草稿箱，最后人工点一下即可发布。</li>
+</ul>
+<h3><strong>3. 合规边界与当前现状（重要）</strong></h3>
+<ul>
+<li>
+<p><strong>仅写入草稿箱</strong>：默认全部平台仅推入对应账号<strong>草稿箱</strong>，不代替用户直发公开内容，不涉刷量或绕过平台反爬；</p>
+</li>
+<li>
+<p><strong>本地加密隔离</strong>：各平台使用独立本地沙箱会话分区，凭据由操作系统安全存储（macOS Keychain / Windows DPAPI）加密保管，零第三方服务器中转；</p>
+</li>
+<li>
+<p><strong>开源协议</strong>：AGPL-3.0 + 商业双授权</p>
+</li>
+<li>
+<p><strong>GitHub 仓库</strong>：<code><a href="https://github.com/leileigwl/vmark" rel="nofollow">https://github.com/leileigwl/vmark</a></code></p>
+</li>
+<li>
+<p><strong>官网</strong>：<code><a href="https://vmark.leileigwl.cn" rel="nofollow">https://vmark.leileigwl.cn</a></code></p>
+</li>
+<li>
+<p><strong>Release 下载</strong>：<code><a href="https://github.com/leileigwl/vmark/releases/latest" rel="nofollow">https://github.com/leileigwl/vmark/releases/latest</a></code></p>
+</li>
+</ul>
+<p>觉得有用的欢迎去 GitHub 点个 Star，如果有建议或者遇到问题，欢迎直接在 GitHub 提出 Issues！</p>
+
+	]]></content>
+</entry><entry>
+	<title>[推广] [福利] 711Proxy 动态住宅 IP 送 10 个 1G CDK，先到先得｜渠道价 100G 300 元，官网要 $99</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260169#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260169</id>
+	<published>2026-11-26T16:43:53Z</published>
+	<updated>2026-11-26T16:40:53Z</updated>
+	<author>
+		<name>yitongproxy</name>
+		<uri>https://www.v2ex.com/member/yitongproxy</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>各位佬好，我是做 711Proxy 渠道的，不是官方号。直接送 10 个 1G 的官方 CDK，先到先得。</p>
+<p>怎么用：</p>
+<ol>
+<li>在 <a href="http://711proxy.com" rel="nofollow">711proxy.com</a> 注册账号，已经有账号的直接用原来的</li>
+<li>登录后台兑换下面任意一个 CDK，流量直接进你自己的账号</li>
+<li>领了的佬回帖说一声用的是第几个，方便后面的人跳过；顺便说下拿来跑什么，我看到都会回</li>
+</ol>
+<p>CDK：</p>
+<ol>
+<li><code>uM4wQECGhCif</code></li>
+<li><code>ljJlUWmCjGS2</code></li>
+<li><code>0xHIYqdFxpNA</code></li>
+<li><code>iD0gTbZvy1wP</code></li>
+<li><code>BUvmeYnONnzW</code></li>
+<li><code>LNyVaHKxDWr4</code></li>
+<li><code>0jNQM636a0Gj</code></li>
+<li><code>u7ugeR7IGjck</code></li>
+<li><code>3ozAEKJryX5i</code></li>
+<li><code>fdKd91Dx4EK3</code></li>
+</ol>
+<p>码是 11 月 27 日生成的，后台显示有效期 30 天，领了尽快兑换。</p>
+<p>下面是后台的生成记录：</p>
+<p><img alt="Uzp4G2W6Rd6RcC8WDVjY36LAXyAXQs0H.webp" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://cdn.nodeimage.com/i/Uzp4G2W6Rd6RcC8WDVjY36LAXyAXQs0H.webp"/></p>
+<p>没抢到的、或者 1G 不够测的，私信或电报找我，说一下用途和要的国家，单独发你测试。</p>
+<p>711 的情况：<br/>
+官网写的是 1 亿+ IP、200+ 国家地区，能定位到国家、州、城市，并发不限，HTTP / SOCKS5 都能用。</p>
+<p>下面是我 11 月自己测的（美国出口为主）：</p>
+<ul>
+<li>按重复率估算，美国有效 IP 大约 9 万，网段很分散，主要是 Comcast、AT&amp;T、Verizon、Charter 这些本地运营商</li>
+<li>成功率 99% 左右，延迟中位数 1.3 秒</li>
+<li>粘性会话设 30 分钟，测了 9 个会话，8 个全程没换 IP</li>
+<li>加州定位大约 98% 能落在加州</li>
+<li>亚马逊页面通过率九成以上；Google 搜索弹验证码很多，主要做 SERP 的不建议用它</li>
+</ul>
+<p>注意：711 网关拦截国内网络直连，要放在海外服务器上用。</p>
+<p>后面要买的话，也是发官方 CDK 兑换到你自己的账号里，余额和用量在官网后台都能看到，老用户不用换号、不用改代码。</p>
+<p>价格（渠道表价）：10G 40 元，100G 300 元，500G 1400 元。实际成交比表价低，量大私聊问。</p>
+<p>对比一下官网（11 月 21 日看的普通套餐）：40G 是 $56，100G 是 $99（限时价），500G 档 $0.76/G，按 6.7 算约 5.1 元/G。</p>
+<p>另外有不限流量的套餐，需要的私聊。</p>
+<p>电报：<a href="https://t.me/yitong886" rel="nofollow">https://t.me/yitong886</a></p>
+<p>微信：ytip886</p>
+
+	]]></content>
+</entry><entry>
+	<title>[程序员] google 申请转区失败导致无法使用反重力的解决方案</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260168#reply12" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260168</id>
+	<published>2026-11-26T16:31:44Z</published>
+	<updated>2026-11-27T00:56:29Z</updated>
+	<author>
+		<name>jfie132</name>
+		<uri>https://www.v2ex.com/member/jfie132</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>假设已经购买了 ai 套餐但是发现转区死活不通过，这个时候有个变通办法：注册新的谷歌账号（确保注册的时候 vpn 全程开启，这样新账号的地区默认是对的），然后之前的老账号开启家庭组并设置套餐共享，再把新账号拉进去，最后新账号就可以使用老账号的套餐了</p>
+
+	]]></content>
+</entry><entry>
+	<title>[OpenAI] semianalysis 做了一期前沿大模型执行任务的评测，6.2Astra 似乎并不差</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260167#reply9" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260167</id>
+	<published>2026-11-26T16:18:45Z</published>
+	<updated>2026-11-26T20:07:44Z</updated>
+	<author>
+		<name>seraphlz</name>
+		<uri>https://www.v2ex.com/member/seraphlz</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p><a href="https://newsletter.semianalysis.com/p/evaluating-recent-model-releases" rel="nofollow">https://newsletter.semianalysis.com/p/evaluating-recent-model-releases</a><br/>
+详细评测结果：<a href="https://gdpx.semianalysis.com/" rel="nofollow">https://gdpx.semianalysis.com/</a><br/>
+包括芯片设计、网络安全、生物学、金融、法律、量化交易、RSI、硬件设计、材料科学、对齐、软件工程，11 个领域 206 项任务。</p>
+<p>总榜前 6 名依次是：6.2 Astra，Fable 5.2，Opus 5.5，6.2 Sol，Gemini 4 Carbon，Neon。</p>
+<p>原文里面有对这几家最新模型的点评细节，其中，关于 Astra 6.2 有几段对评测结果与公众评论表现出巨大差异的分析，deepl 翻译过来是这么说的：</p>
+<p>“尽管推特上的舆论近期一直在贬低 Astra 6.2、吹捧 Gemini 4 Neon，但我们认为 GDPx 准确反映了模型在前沿领域能力的真实相对排名。随着我们在后续章节中按领域细分总体得分，这一点将变得更加清晰，但在原始智能方面，Astra 和 Fable 仍明显领先于所有其他模型。只是目前大多数推特意见领袖所处理的问题难度尚不足以真正将前沿模型推向极限，因此我们认为推特上的舆论更多反映的是模型使用体验的舒适度，而非模型的原始智商。我们认同 OpenAI 最新一轮的模型使用体验极其糟糕，就像那位自闭症同事——虽然他古怪得离谱，但大家还是得忍受他的胡闹。我们认为这归因于 OpenAI 在 SFT 数据质量欠佳的情况下，对模型进行了极其严苛且深度的大规模强化学习训练。”</p>
+<p>“值得注意的是，6.2 Astra 在软件工程方面的表现平平，而这正是 X 平台上大多数用户评估模型时最看重的领域。其得分仅为 Fable 5.2 的半数。从质量上看，该模型在遵循指令时往往过于字面化，无法推断用户意图或做出合理假设，与之对话总体上令人感到烦躁。大多数用户处理的科学问题并不够复杂，无法让 6.2 版 Astra 展现其“天才”之处，因此公众对其评价普遍不佳也就不足为奇了。”</p>
+
+	]]></content>
+</entry><entry>
+	<title>[推广] Roblox 玩家正在用「谢谢」搭一座塔，分享一份 The Great Build 玩法指南</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260166#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260166</id>
+	<published>2026-11-26T16:14:47Z</published>
+	<updated>2026-11-26T16:14:47Z</updated>
+	<author>
+		<name>919936091</name>
+		<uri>https://www.v2ex.com/member/919936091</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>如果你和朋友进了不同的 Roblox 服务器，你们放下的方块还能出现在同一座塔上。11 月 25 日到 30 日，Roblox 的 The Great Build 活动让每个玩家每小时领一块免费的 Gratitude Block，选一句想说的话和一个想感谢的对象，再把这块积木送到大家一起搭的塔上。</p>
+<p>活动里有个挺有意思的细节：自己的方块会高亮成白色，好友的是绿色。想知道朋友把那句「谢谢」送给了谁，可以顺着绿色找过去，点开方块读一读。</p>
+<p>分享一份英文独立攻略，里面有 Roblox 官方游戏入口、领方块的位置和 10 枚活动徽章的对照表。第一次进游戏的话，跟着蓝色箭头找到拉杆，等上方显示 <code>Ready to Build</code>，就可以送出第一块了。</p>
+<p><a href="https://thegreatbuild.org/" rel="nofollow">The Great Build 活动指南</a></p>
+
+	]]></content>
+</entry><entry>
+	<title>[Google Gemini] 试了一下用过 jio 的账号开通黑五优惠 google AI pro</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260163#reply3" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260163</id>
+	<published>2026-11-26T16:01:36Z</published>
+	<updated>2026-11-26T17:01:36Z</updated>
+	<author>
+		<name>runfox</name>
+		<uri>https://www.v2ex.com/member/runfox</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<ol>
+<li>
+<p>先删除 jio 的订阅</p>
+</li>
+<li>
+<p>订阅一个月的 google ai plus。当时显示的是 1.49，但付款时就显示 you're not eligible for the introductory price, but you can still subscribe without it，最后付款是 4.99。此时就有不好的预感，升级时可能会出错。</p>
+</li>
+<li>
+<p>在 GOOGLE ONE 中点升级，选年付，就可以看到$99 的 google ai pro。但是付款时又显示 you're not eligible for the introductory price, but you can still subscribe without it，付款金额变成了 199。此时切记取消付款。</p>
+</li>
+<li>
+<p>在谷歌钱包中另添加一张借记卡或信用卡（有些人把原来的支付卡都删除了，其实不需要）。</p>
+</li>
+<li>
+<p>在 GOOGLE ONE 中再选升级--年付--$99 的 google ai pro，支付时一定要选用新的卡付款，就成功了。邮件显示退回了$4.82。</p>
+</li>
+</ol>
+<p>支付用的是万事达借记卡。发现借记卡也好用的。</p>
+
+	]]></content>
+</entry><entry>
+	<title>[分享创造] 用 3 小时 Vibe Coding 搓了个像素小游戏：《FDE 的 100 种死法》（含 100 个真实 B2B/AI 交付翻车原型）</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260162#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260162</id>
+	<published>2026-11-26T15:56:41Z</published>
+	<updated>2026-11-26T15:56:41Z</updated>
+	<author>
+		<name>trafly</name>
+		<uri>https://www.v2ex.com/member/trafly</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>试玩地址：<a href="https://fde.daretob2b.com/" rel="nofollow">https://fde.daretob2b.com/</a> （手机/电脑打开即玩，免登录）</p>
+<p><img alt="" class="embedded_image" loading="lazy" referrerpolicy="no-referrer" rel="noreferrer" src="https://i.v2ex.co/k0zmv08L.png"/></p>
+<p>想做《FDE 的 100 种死法》这个点子很久了，一直没动手主要是没设计过游戏，机制怎么落地脑子里一直比较空。 今天在群里看到朋友分享 <a href="http://mopan.ai" rel="nofollow">mopan.ai</a> 的招聘帖，点进去发现是个挺好玩的游戏引擎 / MEME 开发机，找朋友要了个邀请码，花了大概 3 小时就把基础版原型搓出来了。后来因为引擎还在快速迭代中，我就直接导出了代码，自己补上了全网计数器、比惨排行榜和真实案例原型，部署到了自己的域名下。</p>
+<p>玩法很简单： 扮演驻场工程师黑飞，在「客户信任 / 系统稳定 / 项目利润 / 个人理智」四维数值归零前，顶住甲方 VP、内网守门神、画饼销售等 6 位克星的轮番轰炸。共收录 100 种死法（带 96 个真实行业翻车原型 + 残血地狱预警机制），有 5 条命可以“带伤续命”。</p>
+<p>FDE 真是个苦活累活，现场碰到的状况五花八门。大家平时交付踩过什么离谱的坑，欢迎在下面留言吐槽——后续新增 #101+ 死法时会保留案例来源（署名）。</p>
+<p>再次感谢 <a href="http://mopan.ai" rel="nofollow">mopan.ai</a>，又让我 Vibe Coding 爽了一回，哈哈。</p>
+
+	]]></content>
+</entry><entry>
+	<title>[Surge] 出两个已经用不到的过期 surge for mac 授权</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260160#reply2" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260160</id>
+	<published>2026-11-26T15:29:49Z</published>
+	<updated>2026-11-26T15:29:49Z</updated>
+	<author>
+		<name>mooyo</name>
+		<uri>https://www.v2ex.com/member/mooyo</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>授权 1. 更新时间到 2025/11/13 40</p>
+<p>授权 2. 更新到 2026/7/4 65</p>
+<p>两个都有群 理论上是商量着续费，现在看大概率两个都不会续</p>
+<p>绿泡泡 bGVuZ3l1NzM4Mg==</p>
+
+	]]></content>
+</entry><entry>
+	<title>[投资] 冷知识, 长江电力 &gt; 腾讯</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260157#reply1" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260157</id>
+	<published>2026-11-26T15:09:18Z</published>
+	<updated>2026-11-26T16:09:18Z</updated>
+	<author>
+		<name>zsxzy</name>
+		<uri>https://www.v2ex.com/member/zsxzy</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>2016 年 11 月至 2026 年 11 月 26 日，假设初始各投入 1 万元（分红全复投）： </p>
+<p>招商银行： 34,815 元（年化约 13.29%）；<br/>
+长江电力： 34,438 元（年化约 13.16%）；<br/>
+腾讯控股： 20,218 元（年化约 7.30%）。</p>
+<p>招行 10 年累计分红（按 2016 年购买力折算）约贡献一半收益，长江电力更是“股息奶牛”——股价只涨 1.4 倍，但分红再投把总收益推到 2.4 倍。</p>
+<p>长江电力靠“稳”取胜：中间几乎没有大回撤，一路阴涨；招行则经历了 2022-2023 年地产风波带来的明显调整后创新高。</p>
+<p>看起来科技股长持不一定是好选择, Apple 等少数公司例外</p>
+
+	]]></content>
+</entry><entry>
+	<title>[分享创造] 燃烧了 100 刀的 Gemini4Neon，我做了歌收公开来源的 AI 商业案例库（已整理 164 个产品与 48 篇开发者档案）</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260155#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260155</id>
+	<published>2026-11-26T15:00:03Z</published>
+	<updated>2026-11-26T15:30:15Z</updated>
+	<author>
+		<name>brightguo</name>
+		<uri>https://www.v2ex.com/member/brightguo</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>天天刷到有人通过 AI 赚多少多少，点进去都是一堆假消息。真正用 AI 的实际没多少变现的，都是一堆人在割韭菜。</p>
+<p>真好买了 Gemini4，我做了个只认公开出处的商业案例与开发者档案站：<strong>MakerGain</strong></p>
+<ul>
+<li>中文首页：<a href="https://makergain.com/zh/?utm_source=v2ex" rel="nofollow">https://makergain.com/zh/?utm_source=v2ex</a></li>
+<li>MRR 榜单：<a href="https://makergain.com/zh/rankings/?utm_source=v2ex" rel="nofollow">https://makergain.com/zh/rankings/?utm_source=v2ex</a></li>
+<li>独立开发者故事：<a href="https://makergain.com/zh/makers/?utm_source=v2ex" rel="nofollow">https://makergain.com/zh/makers/?utm_source=v2ex</a></li>
+</ul>
+<h3>1. 我给自己定的几条“反注水”硬规则</h3>
+<ul>
+<li><strong>只写有公开出处的事实</strong>：每个收入数字、定价、获客动作都挂原始来源（支付平台公开页、官方博客、播客/访谈原文、财报等），文章底部的参考来源可一键展开核对。</li>
+<li><strong>区分「记录核验」和「创始人自报」</strong>：榜单默认只把近 90 天内、有可核验记录（如 Stripe / TrustMRR 连接页等）的口径放在一起排，不和口头自报混排。</li>
+<li><strong>没披露就标「未披露」</strong>：绝不靠流量估算收入，也不把未披露当成 0。</li>
+</ul>
+<h3>2. 整理完 164 个 AI 案例 + 48 篇开发者档案后的几个直观观察</h3>
+<p>截至目前站内已收录 <strong>164 个 AI 商业案例</strong>（其中 <strong>82 个</strong> 有可核对的公开收入披露）和 <strong>48 篇独立开发者故事</strong>，按行业看（单个产品可跨多标签）：</p>
+<ul>
+<li>音视频（40）：<a href="https://makergain.com/zh/industries/media/?utm_source=v2ex" rel="nofollow">https://makergain.com/zh/industries/media/?utm_source=v2ex</a></li>
+<li>营销获客（35）：<a href="https://makergain.com/zh/industries/marketing/?utm_source=v2ex" rel="nofollow">https://makergain.com/zh/industries/marketing/?utm_source=v2ex</a></li>
+<li>写作内容（31）：<a href="https://makergain.com/zh/industries/writing/?utm_source=v2ex" rel="nofollow">https://makergain.com/zh/industries/writing/?utm_source=v2ex</a></li>
+<li>效率办公（30）&amp; 图片设计（30）</li>
+<li>生活娱乐（14）、客服问答（13）、编程开发（13）、垂直行业（6）</li>
+</ul>
+<p>几个比较有意思的切片：</p>
+<ol>
+<li><strong>能长期公开挂 Stripe / 记录核验收入的，大多不是纯“套壳聊天”，而是切具体工作流的工具</strong>：目前站内近 93 天有记录核验的头部里，开源社媒排期工具 Postiz（$397.8K/月）、AI 简历工具 Rezi（$238.7K/月）、营销归因 Cometly（$195.8K/月）、AEO Engine（$190.1K/月）排在最前面；中腰部也有不少切得很细的产品做到 $40K–$67K/月（比如 Promptwise、Boothie、<a href="http://Vid.AI" rel="nofollow">Vid.AI</a>、<a href="http://Kolbo.AI" rel="nofollow">Kolbo.AI</a>）。</li>
+<li><strong>细分小需求 + 克制迭代往往活得更稳</strong>：比如站里收的一篇独立开发者案例 Derek Boyer（<a href="https://makergain.com/zh/makers/derek-boyer/?utm_source=v2ex" rel="nofollow">https://makergain.com/zh/makers/derek-boyer/?utm_source=v2ex</a> ），做的是给自驾公路旅行找风景点/廊桥的导航应用 WanderWay，用 Claude Code 改代码补测试，但涉及实际行车指引的两处改动依然坚持自己实车上路测过再发版。</li>
+<li><strong>定价和获客比模型本身更决定生死</strong>：同类音视频/营销产品里，按分钟/积分卖额度、月订阅、一次性买断、开源自部署+云托管几种路线收入差距非常大。</li>
+</ol>
+<h3>3. 一点技术实现（欢迎拍砖）</h3>
+<ul>
+<li>前台走的是 Next.js 静态导出 + Cloudflare Worker / R2 边缘托管，整站做了中/繁/英/日/韩 5 个语言版本，附带每日 AI 商业动态（Signals）和部分案例的语音朗读。</li>
+<li>全文搜索走 Worker 代理到 MySQL 搜索投影，文章页不额外下载全站索引包。</li>
+<li>支持 RSS（<a href="https://makergain.com/zh/feed.xml" rel="nofollow">https://makergain.com/zh/feed.xml</a> ）和刚修通的邮件周报订阅（<a href="https://makergain.com/zh/subscription?utm_source=v2ex" rel="nofollow">https://makergain.com/zh/subscription?utm_source=v2ex</a> ）。</li>
+<li>为了省钱，极端的省钱，我用了 OpenAI 免费的 API Key，以及白嫖很多 api 的最低额度</li>
+</ul>
+<h3>4. 想听听大家们的反馈</h3>
+<ol>
+<li>如果你也在做独立开发或研究 AI 出海，查一个产品案例时<strong>最想先看到哪两三个维度</strong>？（比如：首月冷启动渠道、具体套餐价格对比、还是技术栈/API 成本？）</li>
+<li>页面排版、加载速度、或者数据口径上有哪些看着别扭的地方，欢迎直接开喷。</li>
+<li>如果你有自己做、或者觉得值得拆解的真实 AI 产品（不管体量大小，只要有公开出处就行），欢迎评论区丢链接，我可以排进后续收录。</li>
+<li>还不知道咋盈利，目前我就靠着录视频把号做起来，通过流量赚点看看。（我已经做了好几个抖音号了，都是十万粉丝上下，知道做起来也没那么容易）</li>
+</ol>
+
+	]]></content>
+</entry><entry>
+	<title>[推广] 做了一个聚合 MAGI-2 / Veo 3.1 / Seedance 的在线 AI 视频生成站，注册送体验积分，欢迎 V 友拍砖</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260153#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260153</id>
+	<published>2026-11-26T14:56:04Z</published>
+	<updated>2026-11-26T14:56:04Z</updated>
+	<author>
+		<name>wfls2008</name>
+		<uri>https://www.v2ex.com/member/wfls2008</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>最近在折腾 AI 视频生成，发现想同时对比 MAGI-2、MiniMax H3 Max、Seedance 2.0、Veo 3.1 这些模型挺麻烦的——要么要各个平台单独注册绑卡，要么得自己折腾 API 和存储。</p>
+<p>索性花时间自己撸了一个纯浏览器可用的多模型 AI 视频/图像工作区，已经上线跑起来了，发到「分享创造」请各位 V 友体验拍砖：</p>
+<p><strong>地址</strong>：<a href="https://magi2app.com" rel="nofollow">https://magi2app.com</a> （支持中/英文切换：<a href="https://magi2app.com/zh" rel="nofollow">https://magi2app.com/zh</a> ）</p>
+<h3>主要做了什么</h3>
+<ul>
+<li><strong>多模型统一工作区</strong>：首页和专属工作区默认主打 <strong>MAGI-2</strong>（文生视频 / 图生视频，支持原生同步音频），同时在一个积分池里集成了 MiniMax H3 Max（含单图 3D 运镜控制）、Seedance 2.0 系列、Veo 3.1 以及几款常用生图/去背景/超分工具。</li>
+<li><strong>零门槛直接试</strong>：支持 Google 一键登录，<strong>新账号默认送 25 积分（不用绑卡）</strong>，足够直接生成体验视频或图片。</li>
+<li><strong>浏览器内完整闭环</strong>：从首页草稿、参数选择（时长/比例/分辨率）、异步生成到历史记录回看都在浏览器里完成，不需要本地显卡。</li>
+</ul>
+<h3>顺便分享下技术栈（供同行参考）</h3>
+<p>整个站点全栈跑在 Cloudflare 边缘上，冷启动和全球访问延迟都比较舒服：</p>
+<ul>
+<li><strong>框架</strong>：TanStack Start + React 19 + Vite 8 + TypeScript</li>
+<li><strong>部署与数据库</strong>：Cloudflare Workers + D1（Drizzle ORM），静态媒体走 R2</li>
+<li><strong>样式与组件</strong>：Tailwind CSS 4 + shadcn/ui（Base Nova）</li>
+<li><strong>国际化</strong>：Paraglide JS（编译期 tree-shaking，无运行时开销）</li>
+</ul>
+<h3>V 友专属福利</h3>
+<p>为了感谢大家帮忙测试、提建议（哪怕是吐槽 UI、延迟或者某个模型效果不好都行）：</p>
+<ul>
+<li>评论区留言你的<strong>使用反馈或建议</strong>，我会随机抽 <strong>10 位 V 友</strong> 各加赠 <strong>100 积分</strong>（直接在后台按注册邮箱发放，中奖后我会 @ 你）。</li>
+</ul>
+<p>目前刚上线，肯定还有很多粗糙的地方，无论产品体验、生成效果还是架构细节，都非常欢迎评论区直接聊！</p>
+
+	]]></content>
+</entry><entry>
+	<title>[分享创造] [分享创造] MeldImage：免费的在线图片合并、长截图拼接和图片分割工具</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260151#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260151</id>
+	<published>2026-11-26T14:44:37Z</published>
+	<updated>2026-11-26T14:44:37Z</updated>
+	<author>
+		<name>samhou1988</name>
+		<uri>https://www.v2ex.com/member/samhou1988</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>[分享创造] MeldImage：做了一个免费的在线图片合并、长截图拼接和图片分割工具</p>
+<p>最近做了一个小工具，叫 MeldImage：</p>
+<p>👉 <a href="https://meldimage.com/" rel="nofollow">https://meldimage.com/</a></p>
+<p>它是一个在线图片处理工具，主要解决日常工作中经常遇到的几个问题：多张图片合并、截图拼成长图、图片切割，以及批量图片处理。</p>
+<p>不需要安装软件，打开浏览器就能使用。</p>
+<p>目前支持的功能</p>
+<ol>
+<li>图片合并（Image Combiner）</li>
+</ol>
+<p>多张图片横向、纵向合并<br/>
+自定义图片布局<br/>
+调整图片位置、大小和间距<br/>
+支持文字、透明度等编辑操作</p>
+<ol>
+<li>智能截图拼接（Screenshot Stitcher）</li>
+</ol>
+<p>这个是我比较想重点介绍的功能。</p>
+<p>平时保存网页、聊天记录或者长页面时，经常需要截取多张有重叠部分的截图，再手动拼成一张完整图片。</p>
+<p>MeldImage 支持自动识别截图之间的重叠区域，帮助去除重复内容，生成一张连续的长图。</p>
+<ol>
+<li>图片分割（Image Splitter）</li>
+</ol>
+<p>可以把一张图片切成多个小块，例如 3×3 九宫格，适合社交媒体图片发布、海报切片等场景。</p>
+<ol>
+<li>批量图片处理</li>
+</ol>
+<p>支持批量处理图片，并可以将处理结果打包下载，减少重复操作。</p>
+<ol>
+<li>其他编辑功能</li>
+</ol>
+<p>还包括图片裁剪、旋转、调整尺寸、添加文字、透明度调整、滤镜，以及 PDF 导出等。</p>
+<p>为什么做这个工具？</p>
+<p>其实网上已经有很多图片合并工具了，但不少工具只支持简单的横向或纵向拼接。</p>
+<p>我希望做一个功能更完整、操作更方便的在线图片工作台，把图片合并、截图拼接、图片分割和批量处理整合在一起。</p>
+<p>另外，也比较重视隐私和使用门槛：</p>
+<p>不需要安装软件<br/>
+尽量在浏览器本地完成图片处理<br/>
+不需要复杂的操作流程<br/>
+欢迎大家试用和反馈</p>
+<p>网站目前已经上线：</p>
+<p><a href="https://meldimage.com/" rel="nofollow">https://meldimage.com/</a></p>
+<p>如果你平时也有图片合并、长截图拼接或者图片分割的需求，欢迎试试看。</p>
+<p>也特别欢迎大家提出建议：</p>
+<p>哪些功能还不够好用？<br/>
+有没有你经常需要、但目前还没有支持的图片处理功能？<br/>
+在手机浏览器上使用是否方便？<br/>
+和你目前使用的图片工具相比，还有哪些不足？</p>
+<p>一个人做工具，很多使用场景确实考虑不全面，希望能听听大家真实的使用反馈。</p>
+<p>感谢各位 V 友！</p>
+
+	]]></content>
+</entry><entry>
+	<title>[问与答] 求助：无屏手环，选哪个好？</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260150#reply2" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260150</id>
+	<published>2026-11-26T14:43:08Z</published>
+	<updated>2026-11-26T16:09:12Z</updated>
+	<author>
+		<name>jasoned</name>
+		<uri>https://www.v2ex.com/member/jasoned</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>求助：无屏手环，选哪个好？佳明 Garmin CIRQA、Whoop(订阅制)还有华米 Amazfit Helio Strap，Fitbit 选哪个？主要就是监测睡眠，平时健康提醒，运动(骑车、散步)监测需求。</p>
+
+	]]></content>
+</entry><entry>
+	<title>[程序员] 在 2026 年手搓 C 语言链表并击败 Linux 内核链表 list_head</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260149#reply3" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260149</id>
+	<published>2026-11-26T14:33:51Z</published>
+	<updated>2026-11-26T18:57:52Z</updated>
+	<author>
+		<name>ivan_wl</name>
+		<uri>https://www.v2ex.com/member/ivan_wl</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>前情提要<br/>
+cc_task <a href="https://www.v2ex.com/t/1259830" rel="nofollow">https://www.v2ex.com/t/1259830</a> 是让你像用 js C# 一样在 C 语言里写 async/await 的协程库。</p>
+<p>在开发 cc_task 的任务并发支持时，需要一个链表。<br/>
+一般这种情况就无脑抄 Linux 内核的 list_head 就完了，经典的侵入式链表，container_of offsetof 什么的都讲滥了,技巧就是拿到链表节点，container_of 一下，就得到包含节点的实际结构体了。<br/>
+但是毕竟 cc_task 打算做个体面的开源项目，直接抄 GPL 代码也不太方便，于是就自己手搓一个，叫 cc_list 吧。</p>
+<p><a href="https://github.com/ivan7wl/cc_task/blob/main/cc_task/cc_list.h" rel="nofollow">https://github.com/ivan7wl/cc_task/blob/main/cc_task/cc_list.h</a></p>
+<p>cc_list 是范型风格的 C 语言侵入式双向链表，但是它的 next prev 指针不是指向链表节点，而是直接指向包含链表节点的 container。<br/>
+这样一来遍历时 container_of 也不用做了，直接少了一条减法指令，性能比 Linux 内核链表 list_head 更快！使用起来基本与 list_head 一样。</p>
+<p>cc_list 的精髓就是，next 直接指向节点的 container 而不是节点，但是头节点只有节点，没有实际 container 怎么办呢？<br/>
+没关系，我们就假定头节点也有 container，初始化时头节点指针不是指向节点，而是根据节点地址，用 container_of 算出它对应的影子 container。<br/>
+影子 container 只是用虚拟容器的地址值表示是头节点，并不会真正访问 container 的内容，因此不会有问题。</p>
+<p>2026 年了，古老的 C 语言和 Linux 内核的潜力仍然没有被挖掘完，还是有进步（整活）空间的！<br/>
+Make C Great Again!</p>
+<p>以防有些同学没有理解，专门画了个示意图：</p>
+<pre><code>┌─────────────────────────────────────────────┐
+└►........... ┌─►┌─────────┐ ┌─►┌─────────┐   │
+  :  shadow : │  │container│ │  │container│   │
+  :         : │  │         │ │  │         │   │
+  :         : │  │         │ │  │         │   │
+  ├─────────┤ │  ├─────────┤ │  ├─────────┤   │
+  │   head  ├─┘  │   node  │─┘  │   node  │───┘
+  ├─────────┤    ├─────────┤    ├─────────┤
+  ...........    └─────────┘    └─────────┘
+
+</code></pre>
+
+	]]></content>
+</entry><entry>
+	<title>[程序员] Lexe: 兼容 Node 的 JS 运行时，体积仅 15M，基于 Quick.js 和 Rust</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260148#reply1" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260148</id>
+	<published>2026-11-26T14:23:13Z</published>
+	<updated>2026-11-26T15:23:13Z</updated>
+	<author>
+		<name>songray</name>
+		<uri>https://www.v2ex.com/member/songray</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p><a href="https://github.com/Ray-D-Song/lexe" rel="nofollow">https://github.com/Ray-D-Song/lexe</a></p>
+<p>Lexe 以 Node.js 兼容性作为首要目标，旨在成为轻量级的 Node.js 直接替代品。兼容包括 Wasm、N-API、V8-API 的 API。</p>
+<p>Lexe 专为低延迟、低资源占用的后端服务和 Agent Harness 而设计，可以将 JS 脚本打包成 15M 的可执行文件。</p>
+<p>现在已经支持:</p>
+<ul>
+<li>Next.js</li>
+<li>Vite</li>
+<li>PG、mysql</li>
+<li>Pi、OpenCode。</li>
+</ul>
+
+	]]></content>
+</entry><entry>
+	<title>[推广] 免费领会员，RouteX 黑五活动来袭</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260147#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260147</id>
+	<published>2026-11-26T14:14:15Z</published>
+	<updated>2026-11-26T14:14:15Z</updated>
+	<author>
+		<name>sauchye</name>
+		<uri>https://www.v2ex.com/member/sauchye</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>RouteX 一款记录生活足迹的极简轨迹 App。</p>
+<p>只有 7M 小而美的轨迹追光记录，自动记录打点，可追溯轨迹记录，支持 iPhone/iPhone Duo/iPad/Mac</p>
+<p>轨迹地图，自动或手动打点，不耗电量，基本无消耗，每天低到 1%，实测使用 1 年多打点 7000+。</p>
+<p>支持读取相册地点，数据同步 iCloud。</p>
+<p>3D 地图展示轨迹点，轨迹云，最近轨迹点排行。</p>
+<p>官网介绍：<br/>
+<a href="https://sauteam.github.io/app/routex/" rel="nofollow">https://sauteam.github.io/app/routex/</a></p>
+<p>直接点击下载：<br/>
+<a href="https://apps.apple.com/app/id6753095851" rel="nofollow">https://apps.apple.com/app/id6753095851</a></p>
+<p>黑五活动：点击下载安装，在订阅界面点击年会员：免费领取年会员，活动这几天截止。</p>
+<p>需要的同学可以自取，感谢大家的支持。</p>
+
+	]]></content>
+</entry><entry>
+	<title>[分享创造] Token 花不完马上要重置的时候，大家一般是怎么处理的</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260146#reply2" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260146</id>
+	<published>2026-11-26T14:08:36Z</published>
+	<updated>2026-11-26T14:28:02Z</updated>
+	<author>
+		<name>hirra</name>
+		<uri>https://www.v2ex.com/member/hirra</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	
+	]]></content>
+</entry><entry>
+	<title>[VPS] 之前使用的 VPS 服务商 Hostodo 好像要跑路了，我该怎么挑新的 VPS？</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260144#reply11" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260144</id>
+	<published>2026-11-26T14:01:17Z</published>
+	<updated>2026-11-26T23:28:03Z</updated>
+	<author>
+		<name>spatmund</name>
+		<uri>https://www.v2ex.com/member/spatmund</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>6 年前在 V 站看到了这家主机商的服务价格比较低，给的流量也不错，就在上面建了自己的网站，结果今年正用着，付款以后给我把服务完全删了，提交工单说会给我还有的剩下来的数据跟恢复服务，结果从九月拖到了十一月，就是不解决，回答感觉像是 Ai 写的。</p>
+<p>之前提问里，有坛友提到了评测网站 trustpilot 我看上面的评论也是 9 月份服务出问题，心凉透了，问 Ai，感觉也没有什么好的方法，这家公司现在还在卖产品，我感觉也没有什么办法制裁他们，我的钱打了水漂，数据也要不回来。</p>
+<p>我现在可能只有根据自己去年备份的数据，重建自己的网站了，我还是想弄一台云主机，这样可以写一些自己日常需要的程序，比如看新闻总结，小型视频格式转换一类的。</p>
+<p>请大家推荐一些比较靠谱的服务器服务商，或者选择标准。</p>
+
+	]]></content>
+</entry><entry>
+	<title>[Google Gemini] Gemini 白嫖的 Pro 也能用 Carbon 了</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260142#reply1" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260142</id>
+	<published>2026-11-26T13:56:52Z</published>
+	<updated>2026-11-26T13:56:52Z</updated>
+	<author>
+		<name>Grefer</name>
+		<uri>https://www.v2ex.com/member/Grefer</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>之前用 Pixel 活动又白嫖了哈基米一年的 Pro，最近发现 AGY 给免费 Pro 用 Carbon 了，试了一下：文字能力独一档啊，随便写点大纲都是优秀作文，体感上在这方面远远超过 Claude，更不用说经常不说人话的 GPT 了。<br/>
+还是比较惊喜的，目前用 Claude 写代码搭工作流，哈基米做文本内容把控，感觉很不错，强烈建议大家都去试试。</p>
+
+	]]></content>
+</entry><entry>
+	<title>[分享创造] 最近顺手弄了个类 toby 的浏览器书签、标签页管理插件</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260141#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260141</id>
+	<published>2026-11-26T13:56:29Z</published>
+	<updated>2026-11-26T13:56:29Z</updated>
+	<author>
+		<name>JunJian</name>
+		<uri>https://www.v2ex.com/member/JunJian</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>还记得某书签插件 Toby 的吃相么？<br/>
+免费 60 个书签上限，存满就锁死，想正常用每月得交 6 美元（一年近 400 块）订阅费，还得强制登录账号。</p>
+<p>之前弄了免费完整版平替，彻底不设任何数量限制、免登录即用，还支持一键导入 Toby 数据。</p>
+<p>没用过 Toby 的朋友也能秒懂它的用途：<br/>
+它能把浏览器多标签页变成一块可视化工作台。<br/>
+平时开多个 gpt 页面、写论文、做调研或比价时浏览器开了几十个网页思路混乱，点一下就能把所有网页打包收进对应项目看板，内存瞬间释放，下次需要时一键整组恢复，比浏览器自带书签栏直观十倍。<br/>
+也可以作为书签平铺，方便。</p>
+<p>唯一缺点：没有去开发多浏览器实时同步，看未来用户需求再实现。但可以数据自动备份和指定本地文件夹同步（如 icloud/onedrive）。</p>
+<p>很多功能都有，就不详细写了。<br/>
+我尽量把设计做减法，而功能丰富。<br/>
+反正不要钱，<br/>
+请试用两周了解下，好用就留着。</p>
+<p>传送门：<br/>
+<a href="https://chromewebstore.google.com/detail/jnjnfppjealgnebiiaobbolmgfeaojkd" rel="nofollow">https://chromewebstore.google.com/detail/jnjnfppjealgnebiiaobbolmgfeaojkd</a></p>
+<p><a href="https://i.imgur.com/oEJIZXu.png" target="_blank"><img class="embedded_image" rel="noreferrer" src="https://i.imgur.com/oEJIZXu.png"/></a></p>
+<p><a href="https://i.imgur.com/U2hrwP6.png" target="_blank"><img class="embedded_image" rel="noreferrer" src="https://i.imgur.com/U2hrwP6.png"/></a></p>
+<p><a href="https://i.imgur.com/AqbdRzu.png" target="_blank"><img class="embedded_image" rel="noreferrer" src="https://i.imgur.com/AqbdRzu.png"/></a></p>
+<p><a href="https://i.imgur.com/2zNAZAG.png" target="_blank"><img class="embedded_image" rel="noreferrer" src="https://i.imgur.com/2zNAZAG.png"/></a></p>
+
+	]]></content>
+</entry><entry>
+	<title>[OpenAI] GPT 200 刀降 100 刀， 100 扣款的时候先额度清零</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260140#reply9" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260140</id>
+	<published>2026-11-26T13:51:21Z</published>
+	<updated>2026-11-26T14:27:33Z</updated>
+	<author>
+		<name>nekoooooo</name>
+		<uri>https://www.v2ex.com/member/nekoooooo</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>我是大概一周之前就已经退档了，今天 20 点自动续费，正式从 200 dollar 降到了 100 dollar 的套餐。</p>
+<p>20 点之前我看了一眼，大概还剩 50%的额度，我寻思降到 100 刀之后，顶多这个额度算的时候就是按 100 刀的 50% 算呗。</p>
+<p>结果你猜怎么着？我刚刚要用了，看了一眼，直接给我降到零了。。。。原来是这么算的啊？</p>
+
+	]]></content>
+</entry><entry>
+	<title>[独立开发者 👨‍💻] 做了个研究独立开发者产品线的站：每个收入数字都标来源和日期</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260139#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260139</id>
+	<published>2026-11-26T13:51:09Z</published>
+	<updated>2026-11-26T13:51:09Z</updated>
+	<author>
+		<name>savetheworld</name>
+		<uri>https://www.v2ex.com/member/savetheworld</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>起因是看独立开发者的收入数字时经常被误导：同一个人在不同时间、不同口径下给出的数字，被转述时常常被放在一起比较。</p>
+<p>所以做了 BizGut：一个创始人一份档案。</p>
+<p>他做过的所有产品画在一条时间轴上：在运营的、卖掉的、关掉的、状态不明的，分颜色和形状标出来。<br/>
+每个数字标明是哪个产品、哪段时间、什么口径，并标注证据等级：支付平台验证、官网公开、创始人自述、第三方转述。<br/>
+每个产品一份报告：客户是谁、怎么定价、怎么获客、哪些数字能说明什么、哪些不能。<br/>
+两个例子：</p>
+<p>Skillry，2026 年 11 月 19 日 TrustMRR 显示 MRR $6,032，最近 30 天收入 $11,950。后者包含不会续费的一次性购买，不能当成 MRR 的两倍来理解。<br/>
+Testimonial 的「$800K ARR」（2023 年 9 月）和「累计 $2M」（2024 年 10 月）是两种不同的数，不是增长曲线上的两个点。<br/>
+目前 6 位创始人（Pieter Levels、Marc Lou、Damon Chen、Daniel Nguyen、Yihui、赵纯想），83 个产品，495 个来源。档案、所有简报、每人一篇完整报告免费，不用注册；其余完整报告和每人的综合分析是会员内容（$9/月）。中文版、英文版、繁体版都有。</p>
+<p><a href="https://bizgut.usefulmint.com/zh-hans/founders/" rel="nofollow">https://bizgut.usefulmint.com/zh-hans/founders/</a></p>
+<p>技术栈：Astro 静态站 + Cloudflare Workers + D1，支付走 Creem。</p>
+<p>想听听大家的意见：你看独立开发者的收入数字时，最想知道的是哪一项？下一位想看谁？</p>
+
+	]]></content>
+</entry><entry>
+	<title>[分享创造] 做了一个监控 AntiGravity 重置的网站</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260138#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260138</id>
+	<published>2026-11-26T13:51:04Z</published>
+	<updated>2026-11-26T13:51:04Z</updated>
+	<author>
+		<name>guaguaguaxia1</name>
+		<uri>https://www.v2ex.com/member/guaguaguaxia1</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>最近用 Antigravity 崛起，用得比较多，终于有替代 Claude 的产品了。发现 <code>@_mohansolo</code> 经常在发版或节假日突击给全员重置 Gemini / Argon / 全模型额度，但懒得天天去刷 X，就顺手撸了一个追踪小站：</p>
+<p><a href="https://antigravityreset.app" rel="nofollow">https://antigravityreset.app</a></p>
+
+	]]></content>
+</entry><entry>
+	<title>[Google Gemini] 反重力被封了</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260134#reply13" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260134</id>
+	<published>2026-11-26T13:40:53Z</published>
+	<updated>2026-11-26T18:20:01Z</updated>
+	<author>
+		<name>awhane</name>
+		<uri>https://www.v2ex.com/member/awhane</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>反重力处理大的文件时就卡死了，然后通过 magpie 代理给 dsh 和 claude code 后才用 2 天，就被封了。。。。你们不会都在反重力使用 gemini 模型吧，我看谷歌协议调用 agy cli 都违规，还有啥代理的方法吗</p>
+<pre><code class="language-shell">Error This service has been disabled in this account for violation of Terms of Service. Please submit an appeal to c...
+
+Error ID: 098d99a7-f75a-45b0-a4c3-6d67c72ae6b5-3
+
+This service has been disabled in this account for violation of Terms of Service. Please submit an appeal to continue using this product.
+</code></pre>
+
+	]]></content>
+</entry><entry>
+	<title>[游戏] [网页试玩] 长坂坡还剩 30 秒，能让曹军铁骑替赵云清怪吗？</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260133#reply0" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260133</id>
+	<published>2026-11-26T13:36:38Z</published>
+	<updated>2026-11-26T13:36:38Z</updated>
+	<author>
+		<name>jwenlee</name>
+		<uri>https://www.v2ex.com/member/jwenlee</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>身后全是追兵，前面的铁骑已经压下长枪。地上亮起冲锋线，你还有时间做一个决定：现在就跑，还是把追兵再往线上引两步？</p>
+<p>等铁骑锁定方向，往侧面一闪。闪得准，刚才追了你半张地图的曹兵，就会被自家的骑兵撞散。结算时，这招还有自己的战报数字，叫「借骑冲散」。</p>
+<p>这是我做的像素割草小游戏《三国割割》。你扮演赵云，在长坂坡撑过三分钟。赵云会自己出枪，你负责走位、捡经验、三选一学兵法。看见旗手可以冲过去斩旗，接下来的枪招会带出青龙。打通长坂能解锁博望夜战，也可以一上来就进副本挑战曹操。</p>
+<p>手机、电脑打开浏览器就能玩。 去长坂坡试一局</p>
+<p>第一局能撑到铁骑进场吗？要是真借它开了路，欢迎把战报贴出来，看看「借骑冲散」能刷到多少。</p>
+<p>B 站介绍：<a href="https://www.bilibili.com/video/BV1f417z2ES8/?spm_id_from=333.1387.homepage.video_card.click&amp;vd_source=7faae7fa457284bc127598abfc799041" rel="nofollow">https://www.bilibili.com/video/BV1f417z2ES8/?spm_id_from=333.1387.homepage.video_card.click&amp;vd_source=7faae7fa457284bc127598abfc799041</a></p>
+<p>游戏地址：<a href="https://sanguo.thejoven.com/" rel="nofollow">https://sanguo.thejoven.com/</a></p>
+
+	]]></content>
+</entry><entry>
+	<title>[问与答] 如何找到靠谱的公司可以代签合同</title>
+	<link rel="alternate" type="text/html" href="https://www.v2ex.com/t/1260132#reply1" />
+	<id>tag:www.v2ex.com,2026-11-26:/t/1260132</id>
+	<published>2026-11-26T13:31:36Z</published>
+	<updated>2026-11-26T14:38:50Z</updated>
+	<author>
+		<name>wgfire</name>
+		<uri>https://www.v2ex.com/member/wgfire</uri>
+	</author>
+	<content type="html" xml:base="https://www.v2ex.com/" xml:lang="en"><![CDATA[
+	<p>自己接了一个项目 但是甲方需要以公司名义签，在深圳有专门的这种公司可以处理吗？去哪里找呢</p>
+
+	]]></content>
+</entry>
+</feed>

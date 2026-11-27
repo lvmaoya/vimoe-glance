@@ -69,16 +69,24 @@ export function Panel() {
     };
   }, [open, sheetOpen, rootRef]);
 
-  const addSite = useCallback((url) => {
+  const addSource = useCallback((url) => {
     const normalized = /^https?:\/\//i.test(url) ? url : `https://${url}`;
     setData((prev) => ({
       ...prev,
-      sites: [{ id: newId(), url: normalized, title: normalized.replace(/^https?:\/\//, "") }, ...prev.sites],
+      sources: [
+        // 标题先用域名占位；真实的 feed 标题要等抓回来才知道
+        {
+          id: newId(),
+          url: normalized,
+          title: normalized.replace(/^https?:\/\//, "").split("/")[0],
+        },
+        ...prev.sources,
+      ],
     }));
   }, []);
 
-  const removeSite = useCallback((id) => {
-    setData((prev) => ({ ...prev, sites: prev.sites.filter((s) => s.id !== id) }));
+  const removeSource = useCallback((id) => {
+    setData((prev) => ({ ...prev, sources: prev.sources.filter((s) => s.id !== id) }));
   }, []);
 
   return (
@@ -149,9 +157,9 @@ export function Panel() {
         onSection={setSection}
         prefs={prefs}
         onPref={(key, value) => setPrefs((prev) => ({ ...prev, [key]: value }))}
-        sites={data.sites}
-        onAddSite={addSite}
-        onRemoveSite={removeSite}
+        sources={data.sources}
+        onAddSource={addSource}
+        onRemoveSource={removeSource}
       />
     </div>
   );

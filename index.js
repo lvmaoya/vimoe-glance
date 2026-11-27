@@ -27,29 +27,18 @@ const CLIENT_FILE = join(PACKAGE_ROOT, "dist", "client.js");
 
 const ROUTE_PREFIX = "/dsh-glance";
 const CLIENT_PATH = `${ROUTE_PREFIX}/client.js`;
-// 注意：注册用的前缀不能带尾斜杠 —— 宿主按 `pathname === prefix || startsWith(prefix + "/")`
-// 匹配，带斜杠会拼成 `page//xxx`，永远命中不了。
-const PAGE_PREFIX = `${ROUTE_PREFIX}/page`;
-// 但生成地址时要带斜杠。
-const PAGE_BASE = `${PAGE_PREFIX}/`;
+// 抓取路由：/dsh-glance/feed?url=<encodeURIComponent>
+// 前缀不能带尾斜杠 —— 宿主按 `pathname === prefix || startsWith(prefix + "/")` 匹配。
+const FEED_PATH = `${ROUTE_PREFIX}/feed`;
 
-// 代理：抓页面替用户看。只允许常见协议，其余一律拒绝。
-const PROXY_TIMEOUT_MS = 20_000;
-const PROXY_MAX_BYTES = 8 * 1024 * 1024;
-const PROXY_MAX_REDIRECTS = 5;
-const PROXY_UA =
+// 订阅源抓取。只做一件事：把 feed 原文拿回来。
+// 不做 HTML 改写、不注入 <base>、不重写链接 —— 那些是网页代理干的事，
+// 这里只服务 RSS，所以规则简单得多。
+const FEED_TIMEOUT_MS = 15_000;
+const FEED_MAX_BYTES = 4 * 1024 * 1024;
+const FEED_MAX_REDIRECTS = 5;
+const FEED_UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-
-/** 这些响应头必须剥掉：前三个是禁止嵌入，后几个会让内容编码对不上。 */
-const STRIP_HEADERS = new Set([
-  "x-frame-options",
-  "content-security-policy",
-  "content-security-policy-report-only",
-  "content-encoding",
-  "content-length",
-  "transfer-encoding",
-  "connection",
-]);
 
 /** 内联行：自己建 <script src>、自己吞 onerror，路由不在就静默失败。 */
 const INJECT_ROW_TEXT =
@@ -123,23 +112,30 @@ export function apply(ctx) {
       }),
     );
 
-    // —— 网页代理：把目标站抓回来，剥掉禁止嵌入的头，再补 <base> ——
-    // 前缀路由，因为同一页面里的子资源也要走这里。
+    // —— 订阅源抓取 ——
+    // 浏览器直接 fetch 外部 RSS 会被 CORS 拦（V2EX / 阮一峰都没有
+    // Access-Control-Allow-Origin），所以这一跳必须由宿主代劳。
     disposeRoutes.push(
       scroll.webServer.register({
         kind: "prefix",
-        path: PAGE_PREFIX,
+        path: FEED_PATH,
         handler: async (req, res) => {
           if (rejected(req, res)) return;
-          const target = targetFrom(req.url);
+          const target = urlParam(req.url);
           if (!target) {
-            sendFailure(res, "无法解析目标地址", 400);
+            sendFailure(res, "缺少或非法的 url 参数", 400);
             return;
           }
           try {
-            await proxyPage(target, res, ctx);
+            const feed = await fetchFeed(target);
+            res.writeHead(200, {
+              "content-type": "application/xml; charset=utf-8",
+              "content-length": String(feed.byteLength),
+              "cache-control": "no-store",
+            });
+            res.end(feed);
           } catch (err) {
-            ctx.logger?.warn?.(`dsh-glance: 代理失败 ${target}: ${err.message}`);
+            ctx.logger?.warn?.(`dsh-glance: 抓取失败 ${target}: ${err.message}`);
             sendFailure(res, `抓取失败：${err.message}`, 502);
           }
         },
@@ -210,34 +206,18 @@ function guardRequest(req) {
   return null;
 }
 
+
 // ——————————————————————————————————————————————
-// 网页代理
+// 订阅源抓取
 // ——————————————————————————————————————————————
 
-/**
- * 从请求路径里解出目标 URL。
- *
- * 客户端用 base64url 编码整个地址（见 src/lib/proxy-url.js）：
- *   /dsh-glance/page/aHR0cHM6Ly9leGFtcGxlLmNvbS8
- * 用 base64 而不是 encodeURIComponent，是因为编码后只含 [A-Za-z0-9_-]，
- * 不会和路径分隔符、查询串打架。
- */
-function targetFrom(rawUrl) {
-  const path = String(rawUrl ?? "");
-  const index = path.indexOf(PAGE_BASE);
-  if (index < 0) return null;
-
-  // 拿到 PAGE_PREFIX 之后的部分，去掉查询串（查询串已经编进 base64 了）
-  let token = path.slice(index + PAGE_BASE.length);
-  const query = token.indexOf("?");
-  if (query >= 0) token = token.slice(0, query);
-  if (!token) return null;
-
+/** 从 /dsh-glance/feed?url=... 里取目标地址。 */
+function urlParam(rawUrl) {
   try {
-    let b64 = token.replace(/-/g, "+").replace(/_/g, "/");
-    while (b64.length % 4) b64 += "=";
-    const decoded = Buffer.from(b64, "base64").toString("utf8");
-    const url = new URL(decoded);
+    const parsed = new URL(String(rawUrl ?? ""), "http://localhost");
+    const value = parsed.searchParams.get("url");
+    if (!value) return null;
+    const url = new URL(value);
     if (url.protocol !== "http:" && url.protocol !== "https:") return null;
     return url.href;
   } catch {
@@ -245,101 +225,60 @@ function targetFrom(rawUrl) {
   }
 }
 
+/** 抓回 feed 原文。不解析、不改写，前端拿到什么就是什么。 */
+async function fetchFeed(target, depth = 0) {
+  const { status, headers, body } = await requestFeed(target);
+
+  const location = headers.location;
+  if (status >= 300 && status < 400 && location) {
+    if (depth >= FEED_MAX_REDIRECTS) throw new Error("重定向次数过多");
+    return fetchFeed(new URL(location, target).href, depth + 1);
+  }
+  if (status >= 400) throw new Error(`目标站返回 ${status}`);
+  return body;
+}
+
 /**
- * 抓取并返回代理后的页面。
+ * 发一次请求。
  *
- * 三件必须做的事：
- *   ① 剥掉 X-Frame-Options / CSP，否则 iframe 里显示不出来
- *   ② 注入 <base href="原站路径">，让页面里的相对路径指向原站
- *   ③ 把 <a href> 改写成走代理，这样点站内链接不会跳出去
- *
- * ② 是关键：不做的话 CSS/图片/JS 全部 404，页面会白屏。
+ * 两个必须做对的地方：
+ *   ① 连 IP 直连时必须显式写 Host 头，否则服务器不知道要哪个虚拟主机
+ *      （v2ex 走 Cloudflare，不写会被当成未知站点）
+ *   ② 本机 DNS 对部分站点返回错误地址（v2ex 被指到 199.96.63.163），
+ *      解析结果不可信时用 DoH 兜底
  */
-async function proxyPage(target, res, ctx) {
-  const result = await fetchWithRedirects(target, 0);
-  const { status, headers, body, finalUrl } = result;
-
-  const contentType = String(headers["content-type"] ?? "");
-  const isHtml = contentType.includes("text/html") || contentType.includes("application/xhtml");
-
-  const outHeaders = {};
-  for (const [key, value] of Object.entries(headers)) {
-    if (!STRIP_HEADERS.has(key.toLowerCase())) outHeaders[key] = value;
-  }
-  // 代理出来的页面本身也是同源的，允许它用同源策略
-  outHeaders["cache-control"] = "no-store";
-  outHeaders["x-content-type-options"] = "nosniff";
-
-  let payload = body;
-  if (isHtml) {
-    payload = Buffer.from(rewriteHtml(body.toString("utf8"), finalUrl), "utf8");
-  }
-  outHeaders["content-length"] = String(payload.byteLength);
-
-  res.writeHead(status, outHeaders);
-  res.end(payload);
-}
-
-/** 跟随重定向，最多 PROXY_MAX_REDIRECTS 次。 */
-async function fetchWithRedirects(target, depth) {
-  const response = await requestOnce(target);
-
-  const location = response.headers.location;
-  if (response.status >= 300 && response.status < 400 && location) {
-    if (depth >= PROXY_MAX_REDIRECTS) throw new Error("重定向次数过多");
-    const next = new URL(location, target).href;
-    return fetchWithRedirects(next, depth + 1);
-  }
-  return { ...response, finalUrl: target };
-}
-
-/** 发一次请求，带 DNS 回退（这台机器的 DNS 会把部分站点指到黑洞）。 */
-async function requestOnce(target) {
+async function requestFeed(target) {
   const url = new URL(target);
-  const secure = url.protocol === "https:";
-  const send = secure ? httpsRequest : httpRequest;
+  const send = url.protocol === "https:" ? httpsRequest : httpRequest;
 
   const options = {
     method: "GET",
     headers: {
-      // 连着 IP 直连，必须显式写 Host，否则服务器不知道要哪个虚拟主机，
-      // 会把请求判定为未知站点并不断重定向（github 就是这么循环的）。
       host: url.host,
-      "user-agent": PROXY_UA,
-      accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-      "accept-language": "zh-CN,zh;q=0.9,en;q=0.8",
-      // 不接压缩：省得自己解 gzip/br，也简化了 content-length 处理
+      "user-agent": FEED_UA,
+      accept: "application/rss+xml, application/atom+xml, application/xml, text/xml, */*",
+      // 不接压缩：省得自己解 gzip/br
       "accept-encoding": "identity",
     },
   };
 
-  // 系统解析失败时用 DoH 兜底
-  let addresses = null;
-  try {
-    const found = await lookup(url.hostname, { all: true });
-    addresses = found.map((entry) => entry.address);
-  } catch {
-    addresses = await resolveViaDoh(url.hostname);
-  }
-  if (!addresses || addresses.length === 0) throw new Error(`无法解析 ${url.hostname}`);
-
-  const attempt = (index) =>
+  /** 对一个具体 IP 发一次请求。 */
+  const once = (address) =>
     new Promise((resolve, reject) => {
-      const address = addresses[index];
       const request = send(
         {
           ...options,
           host: address,
-          servername: url.hostname, // SNI 用域名，证书校验照常
+          servername: url.hostname, // SNI 用域名，证书照常校验
           path: url.pathname + url.search,
-          timeout: PROXY_TIMEOUT_MS,
+          timeout: FEED_TIMEOUT_MS,
         },
         (response) => {
           const chunks = [];
           let size = 0;
           response.on("data", (chunk) => {
             size += chunk.byteLength;
-            if (size > PROXY_MAX_BYTES) {
+            if (size > FEED_MAX_BYTES) {
               request.destroy();
               reject(new Error("响应过大"));
               return;
@@ -356,20 +295,69 @@ async function requestOnce(target) {
         },
       );
       request.on("timeout", () => request.destroy(new Error("超时")));
-      request.on("error", (err) => {
-        if (index + 1 < addresses.length) {
-          attempt(index + 1).then(resolve, reject);
-        } else {
-          reject(err);
-        }
-      });
+      request.on("error", reject);
       request.end();
     });
 
-  return attempt(0);
+  /**
+   * 所有地址**同时**发起，第一个成功的胜出。
+   *
+   * 不能串行：坏地址要拖满 15 秒超时，排在好地址前面时整个刷新就被拖死
+   * （实测串行 32 秒，竞速后 2 秒）。
+   */
+  const raceAddresses = (list) =>
+    new Promise((resolve, reject) => {
+      if (list.length === 0) {
+        reject(new Error("没有可用地址"));
+        return;
+      }
+      let remaining = list.length;
+      let settled = false;
+      let lastError = null;
+
+      for (const address of list) {
+        once(address).then(
+          (value) => {
+            if (settled) return;
+            settled = true;
+            resolve(value);
+          },
+          (err) => {
+            lastError = err;
+            remaining -= 1;
+            if (remaining === 0 && !settled) {
+              settled = true;
+              reject(lastError ?? new Error("没有可用地址"));
+            }
+          },
+        );
+      }
+    });
+
+  /**
+   * 先问本机 DNS，全连不上再问 DoH。
+   *
+   * 这里的关键是"连不上"而不是"解析不了"：本机 DNS 会返回
+   * 能解析但连不通的地址（实测 www.v2ex.com → 66.220.149.32，TCP 直接超时），
+   * 只在 lookup 抛错时兜底是不够的。
+   */
+  // 两路解析**并行**发起：本机 DNS 的坏地址会拖满 15 秒超时，
+  // 串行的话每次刷新都要等这么久（实测 34 秒），完全没法用。
+  const localP = lookup(url.hostname, { all: true })
+    .then((found) => found.map((entry) => entry.address))
+    .catch(() => []);
+  const dohP = resolveViaDoh(url.hostname).catch(() => []);
+
+  const [local, doh] = await Promise.all([localP, dohP]);
+
+  // 本机地址和 DoH 地址混在一起竞速：好地址立刻返回，
+  // 坏地址在后台超时自生自灭，不拖累用户。
+  const all = [...new Set([...local, ...doh])];
+  if (all.length === 0) throw new Error(`无法解析 ${url.hostname}`);
+  return raceAddresses(all);
 }
 
-/** Cloudflare DoH：拿 A 记录，绕开被污染的本地解析。 */
+/** Cloudflare DoH：本机 DNS 不可信时的兜底。 */
 async function resolveViaDoh(hostname) {
   const query = `https://1.1.1.1/dns-query?name=${encodeURIComponent(hostname)}&type=A`;
   const data = await new Promise((resolve, reject) => {
@@ -383,7 +371,7 @@ async function resolveViaDoh(hostname) {
         response.on("end", () => {
           try {
             resolve(JSON.parse(raw));
-          } catch (err) {
+          } catch {
             reject(new Error("DoH 返回的不是 JSON"));
           }
         });
@@ -395,47 +383,4 @@ async function resolveViaDoh(hostname) {
   });
 
   return (data?.Answer ?? []).filter((row) => row.type === 1).map((row) => row.data);
-}
-
-/**
- * 改写 HTML：
- *   ① head 里插 <base>，相对路径重新指向原站
- *   ② <a href> 改写成走代理，点站内链接不跳出小窗
- *
- * 不做 CSS/JS 里的 URL 重写 —— <base> 已经覆盖了绝大多数情况。
- */
-function rewriteHtml(html, baseUrl) {
-  const base = new URL(baseUrl);
-
-  // ① <base>：必须在所有相对引用之前，所以插在 <head> 开标签后
-  const baseTag = `<base href="${escapeAttr(base.href)}">`;
-  let out = /<head[^>]*>/i.test(html)
-    ? html.replace(/<head[^>]*>/i, (tag) => tag + baseTag)
-    : baseTag + html;
-
-  // ② 链接改写：只动 <a href>，别碰 src（src 靠 base 就够，改写会让浏览器
-  //    以为是跨域脚本而增加复杂度）
-  out = out.replace(/<a\b([^>]*?)\bhref\s*=\s*(["'])([^"']*)\2/gi, (match, before, quote, href) => {
-    if (/^(?:javascript|mailto|tel|data|blob):/i.test(href)) return match;
-    if (href.startsWith("#")) return match;
-    let absolute;
-    try {
-      absolute = new URL(href, base).href;
-    } catch {
-      return match;
-    }
-    if (absolute.startsWith("http://127.0.0.1") || absolute.startsWith("http://localhost")) return match;
-    const token = Buffer.from(absolute, "utf8")
-      .toString("base64")
-      .replace(/\+/g, "-")
-      .replace(/\//g, "_")
-      .replace(/=+$/, "");
-    return `<a${before}href=${quote}${PAGE_BASE}${token}${quote}`;
-  });
-
-  return out;
-}
-
-function escapeAttr(value) {
-  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 }
