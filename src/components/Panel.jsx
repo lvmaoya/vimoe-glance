@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PanelHead } from "./PanelHead";
 import { Sheet } from "./Sheet";
 import { Sites } from "./Sites";
@@ -7,7 +7,7 @@ import { useDragResize } from "../hooks/useDragResize";
 import { useRefreshFade, useScrollFade } from "../hooks/useScrollFade";
 import { loadPrefs, savePrefs } from "../lib/prefs";
 import { loadData, newId, saveData } from "../lib/todos";
-import { addSourceAuto, removeSourceFrom } from "../lib/tree";
+import { addSourceAuto, firstLeafById, removeSourceFrom } from "../lib/tree";
 
 const DEFAULT_GEO = { left: null, top: null, width: 420, height: 520 };
 const RESIZE_DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
@@ -36,6 +36,16 @@ export function Panel() {
 
   useEffect(() => savePrefs(prefs), [prefs]);
   useEffect(() => saveData(data), [data]);
+
+  /*
+    选中的源。存的是 id，但那个源随时可能被删掉，
+    所以这里每次都核对一遍：id 还在就用它，不在就回落到第一个叶子。
+    回落的那个不写回存储 —— 否则删完源会留下一堆自动选的垃圾记录。
+  */
+  const activeSourceId = useMemo(() => {
+    if (!data.activeSourceId) return null;
+    return firstLeafById(data.sources, data.activeSourceId) ? data.activeSourceId : null;
+  }, [data.activeSourceId, data.sources]);
   useRefreshFade(setFade, bodyRef, [fade, data, mode]);
 
   // —— 呼出/收起：⌥V 或 Ctrl+Alt+V ——
@@ -102,8 +112,9 @@ export function Panel() {
   }, []);
 
   /** 拖拽结束后整棵树替换成新顺序。 */
-  const reorderSources = useCallback((next) => {
-    setData((prev) => ({ ...prev, sources: next }));
+  // 点哪个源就显示哪个。存 id 而不是下标 —— 数组会变，id 不会。
+  const selectSource = useCallback((id) => {
+    setData((prev) => ({ ...prev, activeSourceId: id }));
   }, []);
 
   return (
@@ -165,7 +176,7 @@ export function Panel() {
               <Todos data={data} onChange={setData} onScrollState={setFade} />
             ) : (
               <div className="dg-body dg-body-frame" ref={bodyRef} onScroll={onScroll}>
-                <Sites data={data} openItem={openItem} onOpenItem={setOpenItem} />
+                <Sites data={data} activeId={activeSourceId} openItem={openItem} onOpenItem={setOpenItem} />
               </div>
             )}
           </div>
@@ -184,9 +195,10 @@ export function Panel() {
         prefs={prefs}
         onPref={(key, value) => setPrefs((prev) => ({ ...prev, [key]: value }))}
         sources={data.sources}
+        current={activeSourceId}
         onAddSource={addSource}
         onRemoveSource={removeSource}
-        onReorderSources={reorderSources}
+        onSelectSource={selectSource}
       />
     </div>
   );

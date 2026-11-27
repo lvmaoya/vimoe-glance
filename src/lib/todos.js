@@ -104,8 +104,8 @@ export function emptyData() {
     schema: SCHEMA,
     todos: [],
     sources: DEFAULT_SOURCES.map(withIds),
-    // 折叠状态单独存：它属于界面偏好，换了设备不该互相影响
-    collapsed: [],
+    // 小窗里显示哪个源。null 表示还没选过，取第一个叶子
+    activeSourceId: null,
   };
 }
 
@@ -141,10 +141,10 @@ export function loadData() {
         : [];
 
     const sources = normalizeSources(rawSources);
-    const collapsed = (Array.isArray(parsed.collapsed) ? parsed.collapsed : [])
-      .filter((id) => typeof id === "string");
+    // 存的是 id，但如果那个源已经被删了，这里就落空 —— 由调用方回落到第一个叶子
+    const activeSourceId = typeof parsed.activeSourceId === "string" ? parsed.activeSourceId : null;
 
-    return { schema: SCHEMA, todos, sources, collapsed };
+    return { schema: SCHEMA, todos, sources, activeSourceId };
   } catch {
     return emptyData();
   }

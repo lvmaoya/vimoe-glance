@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { relativeTime } from "../lib/feed";
 import { renderRich, richToText } from "../lib/rich";
-import { firstLeaf } from "../lib/tree";
+import { firstLeaf, firstLeafById } from "../lib/tree";
 import { Fish } from "./Fish";
 import { useFeed } from "../hooks/useFeed";
 
@@ -11,13 +11,13 @@ import { useFeed } from "../hooks/useFeed";
  * 详情状态由 Panel 持有：标题栏的 logo 需要知道"现在是不是在看某篇文章"，
  * 是的话点它应该返回列表，而不是关掉整个面板。
  */
-export function Sites({ data, openItem, onOpenItem }) {
-  // 只读第一个叶子源。没有页签、没有刷新按钮 ——
-  // 想看别的源就去设置里调整顺序，小窗里保持单一焦点。
+export function Sites({ data, activeId, openItem, onOpenItem }) {
+  // 显示设置里选中的那个源。没选过（或者选的那个被删了）就回落到第一个叶子。
+  // 没有页签、没有刷新按钮 —— 换源在设置里点，小窗保持单一焦点。
   //
   // 用 firstLeaf 而不是 sources[0]：一级第一项可能是分组（V2EX），
   // 分组本身没有 url，要取它第一个子源。
-  const active = firstLeaf(data.sources);
+  const active = firstLeafById(data.sources, activeId) ?? firstLeaf(data.sources);
   const feed = useFeed(active);
 
   // 换了源就关掉详情，否则会停在上一个源的某篇文章里

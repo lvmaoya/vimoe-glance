@@ -827,13 +827,7 @@
   */
   padding: 8px var(--dg-inset-x);
   border-radius: 10px;
-  /* 拖起来的时候不要跟随容器裁剪 */
   position: relative;
-  /* 整行可拖：给个抓手光标，跟待办列表一致 */
-  cursor: grab;
-  touch-action: none;
-  /* 拖动时别选中文字 */
-  user-select: none;
   /*
     hover 的背景必须自己声明过渡。
     之前没写，浏览器就给初始值 transition: all 0s —— 背景是硬切，
@@ -847,6 +841,48 @@
 }
 .dg-manage-item:hover { background: var(--dg-field); }
 
+/*
+  可点击区域铺满整行。用 button 而不是给 li 加 onClick：
+  键盘可以 Tab 到、可以回车触发，语义也对。
+  button 默认有边框和背景，全部抹掉，只借它的交互能力。
+*/
+.dg-manage-hit {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+}
+/* 分组标题不可点，别给它手型 */
+.dg-manage-item[data-selectable="0"] .dg-manage-hit { cursor: default; }
+.dg-manage-hit:focus-visible {
+  outline: 2px solid var(--dg-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* 正在显示的那个源：左侧一道竖条，和"当前"徽章呼应 */
+.dg-manage-item[data-current="1"] { background: var(--dg-selected); }
+.dg-manage-item[data-current="1"]:hover { background: var(--dg-selected); }
+.dg-manage-item[data-current="1"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 3px;
+  height: 18px;
+  border-radius: 0 2px 2px 0;
+  background: var(--dg-accent);
+}
+
 /* 分组标题：稍微重一点、底色浅一点，跟子项区分开 */
 .dg-manage-item[data-group="1"] { background: var(--dg-field); }
 .dg-manage-item[data-group="1"]:hover { background: var(--dg-hover); }
@@ -855,20 +891,6 @@
 /* 子项在共享内边距的基础上再缩进一层，分组层级一眼可辨 */
 .dg-manage-item[data-depth="1"] {
   padding-left: calc(var(--dg-inset-x) + 14px);
-}
-
-/* 拖动中的那个浮起来 */
-.dg-manage-item[data-dragging="1"] {
-  cursor: grabbing;
-  z-index: 2;
-  background: var(--dg-surface);
-  box-shadow: var(--dg-shadow-menu);
-  opacity: 0.95;
-  /*
-    拖动时 transform 由 dnd-kit 逐帧内联写入，
-    这里必须关掉过渡，否则指针已经走了、行还在追。
-  */
-  transition: none;
 }
 
 

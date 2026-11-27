@@ -1,24 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import { Select } from "./Select";
 import { PREFS } from "../lib/prefs";
-import { flatten, isGroup, moveNode, visibleIds } from "../lib/tree";
-
-const EMPTY = new Set();
+import { flatten, isGroup } from "../lib/tree";
 
 const SECTIONS = [
   { id: "sites", label: "订阅" },
@@ -39,7 +22,9 @@ export function Sheet({
   prefs,
   onPref,
   sources,
+  current,
   onAddSource,
+  onSelectSource,
   onRemoveSource,
   onReorderSources,
 }) {
@@ -89,6 +74,8 @@ export function Sheet({
             {section === "sites" ? (
               <SourceManager
                 sources={sources}
+                current={current}
+                onSelect={onSelectSource}
                 onAdd={onAddSource}
                 onRemove={onRemoveSource}
                 onReorder={onReorderSources}
@@ -108,32 +95,20 @@ export function Sheet({
 }
 
 /**
- * 订阅源管理：两级结构 + 拖拽排序。
+ * 订阅源管理：两级结构 + 点击选择。
  *
- * 拖拽不引入树形库 —— 数据摊平成 id 数组交给 dnd-kit（它只认平铺列表），
- * 拖完用 tree.moveNode 还原成树。这样复用了待办列表那一整套机制，
- * 包括键盘拖拽（KeyboardSensor）。
+ * 原先这里是拖拽排序（dnd-kit 摊平成 id 数组再还原成树）。
+ * 去掉了，改成点击哪个源就显示哪个 —— 拖拽需要精确的落点判断，
+ * 而"我想看这个"用点击表达更直接，也没有拖歪的风险。
  *
- * 折叠的分组不接受拖入：子项不可见时目标位置是模糊的，
- * 与其猜用户想放哪儿，不如要求先展开。
+ * 去掉拖拽的另一个好处：整行不再是 role="button"。
+ * dnd-kit 会给行挂 role/tabindex/aria-roledescription，
+ * 行变成可聚焦的按钮，行内文字没法用鼠标选中。
  */
-function SourceManager({ sources, onAdd, onRemove, onReorder }) {
+function SourceManager({ sources, onAdd, onRemove, current, onSelect }) {
   const [draft, setDraft] = useState("");
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
-
-  // 不再有折叠：分组永远展开，所以传空集合
-  const rows = useMemo(() => flatten(sources, EMPTY), [sources]);
-  const ids = useMemo(() => rows.map((r) => r.id), [rows]);
-
-  // 第一个叶子就是小窗里显示的那个
-  const firstId = useMemo(() => {
-    const leaf = rows.find((r) => typeof r.node.url === "string");
-    return leaf?.id ?? null;
-  }, [rows]);
+  const rows = useMemo(() => flatten(sources), [sources]);
 
   return (
     <div className="dg-manage">
@@ -167,35 +142,17 @@ function SourceManager({ sources, onAdd, onRemove, onReorder }) {
           <li className="dg-empty">还没有订阅源</li>
         </ul>
       ) : (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={({ active, over }) => {
-            if (!over || active.id === over.id) return;
-            const dragging = rows.find((r) => r.id === active.id);
-            const target = rows.find((r) => r.id === over.id);
-            if (!dragging || !target) return;
-
-            // 分组不能拖进分组（会把两层变三层）
-            if (isGroup(dragging.node) && target.parentId) return;
-
-            const next = moveNode(sources, String(active.id), String(over.id));
-            if (next !== sources) onReorder(next);
-          }}
-        >
-          <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-            <ul className="dg-manage-list">
-              {rows.map((row) => (
-                <SourceRow
-                  key={row.id}
-                  row={row}
-                  current={row.id === firstId}
-                  onRemove={() => onRemove(row.id)}
-                />
-              ))}
-            </ul>
-          </SortableContext>
-        </DndContext>
+        <ul className="dg-manage-list">
+          {rows.map((row) => (
+            <SourceRow
+              key={row.id}
+              row={row}
+              current={row.id === current}
+              onSelect={() => onSelect(row.id)}
+              onRemove={() => onRemove(row.id)}
+            />
+          ))}
+        </ul>
       )}
     </div>
   );
@@ -204,42 +161,42 @@ function SourceManager({ sources, onAdd, onRemove, onReorder }) {
 /**
  * 一行：可能是分组标题，也可能是单个源。
  *
- * 整行可拖（跟待办列表一致）—— 之前只有一个小小的拖动柄，
- * 平时还 opacity:0，得先让鼠标浮上去才找得到，实际很难用。
+ * 点击选中 —— 选中的那个源就是小窗里显示的内容。
+ * 分组本身没有 url，点它只是选中组内第一个源（等价于点它的第一个子项）。
  *
- * 但行内有按钮（折叠箭头、删除），按住它们时不能被当成拖动起点，
- * 所以拦掉指针事件冒泡。这也是待办列表里勾选框的做法。
+ * 之前整行用 dnd-kit 做拖拽，代价是行被挂上 role="button" 和 tabindex，
+ * 变成可聚焦按钮，行内文字选不中，而且拖动和 hover 反馈容易互相干扰。
+ * 改成点击后这些副作用都没了。
  */
-function SourceRow({ row, current, onRemove }) {
+function SourceRow({ row, current, onSelect, onRemove }) {
   const group = isGroup(row.node);
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: row.id,
-  });
+  // 分组点自己等于点它的第一个子源，所以分组没有"选中"态
+  const selectable = !group;
+  const Tag = selectable ? "button" : "div";
 
   return (
     <li
-      ref={setNodeRef}
       className="dg-manage-item"
       data-group={group ? "1" : "0"}
       data-depth={row.depth}
-      data-dragging={isDragging ? "1" : "0"}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      {...attributes}
-      {...listeners}
+      data-current={current ? "1" : "0"}
+      data-selectable={selectable ? "1" : "0"}
     >
-      {/*
-        文字在最前 —— 行首不再有折叠箭头的占位，
-        标题左边缘才能和上面的"订阅源"、输入框对齐。
-        箭头和删除都移到右侧，鼠标移上来才现身。
-      */}
-      <div className="dg-manage-text">
-        <div className="dg-manage-title dg-truncate">
-          {row.node.title}
-          {group && <span className="dg-manage-count">{row.node.children.length}</span>}
-          {current && <span className="dg-manage-badge">当前</span>}
+      <Tag
+        type={selectable ? "button" : undefined}
+        className="dg-manage-hit"
+        onClick={selectable ? onSelect : undefined}
+        aria-current={current ? "true" : undefined}
+      >
+        <div className="dg-manage-text">
+          <div className="dg-manage-title dg-truncate">
+            {row.node.title}
+            {group && <span className="dg-manage-count">{row.node.children.length}</span>}
+            {current && <span className="dg-manage-badge">当前</span>}
+          </div>
+          <div className="dg-manage-url dg-truncate">{group ? "分组" : row.node.url}</div>
         </div>
-        <div className="dg-manage-url dg-truncate">{group ? "分组" : row.node.url}</div>
-      </div>
+      </Tag>
 
       <div className="dg-manage-ops">
         <button
@@ -247,7 +204,6 @@ function SourceRow({ row, current, onRemove }) {
           className="dg-manage-del"
           aria-label={`删除 ${row.node.title}`}
           title="删除"
-          onPointerDown={(event) => event.stopPropagation()}
           onClick={onRemove}
         >
           删除
