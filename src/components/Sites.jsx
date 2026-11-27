@@ -41,13 +41,11 @@ export function Sites({ data, openItem, onOpenItem }) {
     <div className="dg-sites">
       {openItem ? (
         <article className="dg-read">
+          {/*
+            这里不再放「返回」按钮 —— 标题栏的 logo 已经变成返回箭头了，
+            两个返回入口只会让人犹豫点哪个。
+          */}
           <div className="dg-read-head">
-            <button type="button" className="dg-back" onClick={() => onOpenItem(null)}>
-              <svg viewBox="0 0 14 14" aria-hidden="true">
-                <path d="M8.6 2.4 4 7l4.6 4.6" />
-              </svg>
-              返回
-            </button>
             <span className="dg-read-date">{relativeTime(openItem.date)}</span>
           </div>
           <h1 className="dg-read-title">{openItem.title}</h1>

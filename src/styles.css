@@ -142,8 +142,6 @@
   padding: 0 2px;
   letter-spacing: 0.02em;
 }
-.dg-v svg.dg-back { width: 14px; height: 12px; display: block; }
-.dg-v svg.dg-back path { fill: currentColor; }
 .dg-burger svg { width: 15px; height: 15px; display: block; }
 .dg-burger svg path { fill: currentColor; }
 .dg-v:hover, .dg-burger:hover { background: var(--dg-hover); }
@@ -919,36 +917,9 @@
 }
 .dg-read::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
+/* 返回入口在标题栏 logo 上，这里只剩日期 */
 .dg-read-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   margin: 0 0 10px;
-}
-
-.dg-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--dg-dim);
-  font: inherit;
-  font-size: 12px;
-  padding: 5px 8px 5px 5px;
-  cursor: pointer;
-}
-.dg-back:hover { background: var(--dg-field); color: var(--dg-fg); }
-.dg-back svg {
-  width: 13px;
-  height: 13px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .dg-read-date { font-size: 11px; color: var(--dg-faint); }
@@ -1199,7 +1170,7 @@
 
 /*
   不动按钮尺寸，只换里面的内容，所以标题栏不会因为进出详情而跳动。
-  箭头沿用 .dg-back 的规格，两处手感一致。
+  尺寸和面板里其他图标对齐。
 */
 .dg-v .dg-back-icon {
   width: 15px;
