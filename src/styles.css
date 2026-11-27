@@ -65,6 +65,16 @@
   --dg-inset-x: 12px;
 
   /*
+    设置里"块"的圆角：统计卡片、折叠条目、输入框、列表行共用。
+
+    之前散着写 10px。10px 在大块上是"轻微圆角"，视觉上仍是个方块，
+    在圆角 20px 的面板里就显得生硬。抬到 14px 之后它才读作"一块"，
+    且和面板的 20px 是同一族的比例（块比容器略小）。
+    要改一起改 —— 各写一个数必然走形。
+  */
+  --dg-block-radius: 14px;
+
+  /*
     面板头高度。头部不在内容区里，所以内容区居中 ≠ 面板居中 ——
     两者差正好是头高的一半。加载态的鱼要补这个差，
     否则人眼拿整个面板当参照，会觉得鱼偏下。
@@ -792,8 +802,8 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  padding: 10px 12px;
-  border-radius: 10px;
+  padding: 11px 13px;
+  border-radius: var(--dg-block-radius);
   background: var(--dg-field);
   min-width: 0;
 }
@@ -833,7 +843,7 @@
   去掉默认三角标记，自己画一个朝右的小箭头，展开时转 45 度朝下。
 */
 .dg-fold {
-  border-radius: 10px;
+  border-radius: var(--dg-block-radius);
   background: var(--dg-field);
   overflow: hidden;
 }
@@ -1028,7 +1038,7 @@
   flex: 1 1 auto;
   min-width: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--dg-block-radius);
   background: var(--dg-field);
   color: var(--dg-fg);
   font: inherit;
@@ -1040,7 +1050,7 @@
 .dg-manage-btn {
   flex: 0 0 auto;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--dg-block-radius);
   background: var(--dg-selected);
   color: var(--dg-fg);
   font: inherit;
@@ -1079,7 +1089,7 @@
     子分组靠 data-depth 在此基础上再叠加。
   */
   padding: 8px var(--dg-inset-x);
-  border-radius: 10px;
+  border-radius: var(--dg-block-radius);
   position: relative;
   /*
     不做过渡，hover 即时换色。
