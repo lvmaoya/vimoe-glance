@@ -308,6 +308,33 @@ Esc 的行为一致：详情里先退列表，再按才关窗口。
 于是外层画出一条滚动条。修法：`.dg-manage` 加 `box-sizing: border-box`，
 并让 `.dg-pane[data-scroll="inner"]` 只负责布局、滚动交给内部列表。
 
+### 待办与 agent 联动
+
+todo 的**真相在宿主侧**：`$DSH_HOME/glance/todos.json`。
+之前只存 localStorage，agent 跑在宿主进程，两边数据不通。
+
+- 浏览器：`GET/POST /dsh-glance/state`
+- agent：`glance_todo` 工具（list / add / complete / uncomplete / update / delete / clear_done）
+
+一个工具带 `action` 参数，而不是拆成 `list_todos` / `add_todo` / … 四个 ——
+模型不用先读一遍工具表就知道有哪些能力。
+
+**几个踩过的坑**：
+
+1. **`guardRequest` 原本只放行 GET/HEAD**，POST 直接 405。写入口单独开
+   （`allowWrite` 只给状态路由），订阅抓取和脚本分发仍然只读。
+2. **store 不能有内存缓存**。前端走路由、agent 走工具，两边都可能改文件；
+   缓存让其中一方拿过期快照去合并，把对方的写入冲掉。文件就几百字节，
+   读一次的成本远低于丢数据。
+3. **合并规则**：前端传的条目以它为准，前端列表里没有但宿主有的**保留**
+   （那是 agent 刚加的）。写操作全排一条 Promise 链上串行执行。
+4. **`package.json` 的 `files` 要带 `src/host`**，否则装到 profile 里
+   import 就失败。
+
+`defineTool` 没用：它只是把 schemastery 规格编译成 JSON Schema，
+而 `@deepseek-ai/dsh-tools` 从插件侧根本解析不到。
+宿主 `register()` 只要求 `output { schema, render }`，手写 JSON Schema 即可。
+
 ### 统计：上面指标块，下面按日期折叠
 
 设置第三个分区「统计」。上方四块固定指标（全部 / 已完成 / 待办 / 完成率，

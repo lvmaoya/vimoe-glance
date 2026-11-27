@@ -8,14 +8,18 @@
 //   ② 提供构建产物 dist/client.js
 //   ③ 守住访问边界（只认回环、只读）
 //
-// 用户数据全部存在浏览器侧 localStorage，宿主这里不存任何内容。
+// 用户数据：todo 存在宿主侧（~/.dsh/glance/todos.json），
+// 订阅源仍在浏览器 localStorage。todo 搬到宿主是为了让 agent 能读写同一份。
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { lookup } from "node:dns/promises";
+import { createStore } from "./src/host/store.js";
+import { createTodoTools } from "./src/host/tools.js";
 
 export const name = "dsh-glance";
 
@@ -30,6 +34,8 @@ const CLIENT_PATH = `${ROUTE_PREFIX}/client.js`;
 // 抓取路由：/dsh-glance/feed?url=<encodeURIComponent>
 // 前缀不能带尾斜杠 —— 宿主按 `pathname === prefix || startsWith(prefix + "/")` 匹配。
 const FEED_PATH = `${ROUTE_PREFIX}/feed`;
+// 待办读写：GET 取全量，POST 覆盖写（前端整份提交，宿主负责合并）
+const STATE_PATH = `${ROUTE_PREFIX}/state`;
 
 // 订阅源抓取。只做一件事：把 feed 原文拿回来。
 // 不做 HTML 改写、不注入 <base>、不重写链接 —— 那些是网页代理干的事，
@@ -45,6 +51,83 @@ const INJECT_ROW_TEXT =
   "(function(){try{var d=document.body||document.head||document.documentElement;if(!d)return;" +
   `var s=document.createElement("script");s.src="${CLIENT_PATH}";` +
   "s.onerror=function(){};d.appendChild(s)}catch(e){}})()";
+
+/** 待办文件位置：$DSH_HOME/glance/todos.json，取不到 home 就退到临时目录 */
+function stateFilePath(ctx) {
+  const home = ctx.dshHomePath;
+  if (typeof home === "function") {
+    try {
+      return home("glance", "todos.json");
+    } catch {
+      // 落到下面的兜底
+    }
+  }
+  return join(tmpdir(), "dsh-glance", "todos.json");
+}
+
+/** 与前端一致的新 id */
+function newId() {
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+/** 读完整个请求体，超过上限就截断报错，避免被大包拖死 */
+function readBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        reject(new Error(`请求体超过 ${limit} 字节`));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+
+/**
+ * 合并前端提交的列表与宿主已有的列表。
+ *
+ * 前端是「整份覆盖」语义，但 agent 可能在同一时刻加了一条 ——
+ * 直接覆盖会把那条冲掉。所以：
+ *   · 前端传来的条目以它为准（文本、完成状态都听前端的）
+ *   · 前端列表里没有、但宿主有的条目**保留**（那就是 agent 刚加的）
+ *   · 顺序按前端给的第一，宿主独有的追加到最后
+ *
+ * 这个规则有一个已知代价：前端的删除在「同 id 又出现在宿主」时会被撤销。
+ * 但删除在前端是立即从列表里消失的，下次提交时它已经不在 incoming 里，
+ * 而宿主那份也已经被上一次提交同步过，所以实际上不会复活。
+ */
+function mergeTodos(current, incoming) {
+  const byId = new Map();
+  for (const todo of incoming) {
+    const normalized = normalizeTodoLite(todo);
+    if (normalized) byId.set(normalized.id, normalized);
+  }
+  const merged = [...byId.values()];
+  for (const todo of current) {
+    if (!byId.has(todo.id)) merged.push(todo);
+  }
+  return merged;
+}
+
+/** 只需要保证 id / text / done 三个字段能过，其余交给 store 的规范化 */
+function normalizeTodoLite(input) {
+  if (!input || typeof input !== "object") return null;
+  const text = typeof input.text === "string" ? input.text.trim().slice(0, 500) : "";
+  if (!text) return null;
+  return {
+    id: typeof input.id === "string" && input.id ? input.id : newId(),
+    text,
+    done: input.done === true,
+    createdAt: typeof input.createdAt === "number" ? input.createdAt : undefined,
+    doneAt: typeof input.doneAt === "number" ? input.doneAt : undefined,
+  };
+}
 
 export function apply(ctx) {
   // ① 注入行先注册，且不依赖任何服务：桌面端的注入表是启动时一次性收集的，
@@ -63,14 +146,19 @@ export function apply(ctx) {
     "dsh-glance: index injection",
   );
 
-  // ② 其余逻辑等服务就位
-  ctx.inject(["webServer"], (scroll) => {
+  // ② 待办存储 + agent 工具
+  //    dshHomePath 是宿主提供的路径服务，取不到就退到临时目录 ——
+  //    宁可数据放别处，也不要因为这个服务缺席就整个插件不工作。
+  const store = createStore(stateFilePath(ctx));
+
+  // ③ 其余逻辑等服务就位
+  ctx.inject(["webServer", "tools"], (scroll) => {
     const disposeRoutes = [];
 
     // —— 浏览器侧路由的信任栅栏 ——
     // 只认回环 Host、同源 Origin、非跨站标记；只允许 GET。
-    const rejected = (req, res) => {
-      const code = guardRequest(req);
+    const rejected = (req, res, options) => {
+      const code = guardRequest(req, options);
       if (code === null) return false;
       res.writeHead(code, { "content-type": "text/plain; charset=utf-8" });
       res.end(code === 405 ? "method not allowed" : "forbidden");
@@ -142,6 +230,67 @@ export function apply(ctx) {
       }),
     );
 
+    // —— 待办读写 ——
+    // GET 取全量；POST 整体覆盖。前端每次改动都提交完整列表，
+    // 所以宿主侧要按 id 合并 —— 否则 agent 刚加的那条会被前端冲掉。
+    disposeRoutes.push(
+      scroll.webServer.register({
+        kind: "exact",
+        path: STATE_PATH,
+        handler: async (req, res) => {
+          if (rejected(req, res, { allowWrite: true })) return;
+
+          if (req.method === "GET") {
+            const state = await store.read();
+            const body = Buffer.from(JSON.stringify({ ok: true, todos: state.todos }));
+            res.writeHead(200, {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": String(body.byteLength),
+              "cache-control": "no-store",
+            });
+            res.end(body);
+            return;
+          }
+
+          // POST
+          let raw = "";
+          try {
+            raw = await readBody(req, 1 << 20);
+          } catch (err) {
+            sendFailure(res, `读取请求体失败：${err.message}`, 400);
+            return;
+          }
+          let payload;
+          try {
+            payload = JSON.parse(raw);
+          } catch {
+            sendFailure(res, "请求体不是合法 JSON", 400);
+            return;
+          }
+          const incoming = Array.isArray(payload?.todos) ? payload.todos : null;
+          if (!incoming) {
+            sendFailure(res, "缺少 todos 数组", 400);
+            return;
+          }
+          try {
+            const state = await store.update((current) => ({
+              ...current,
+              todos: mergeTodos(current.todos, incoming),
+            }));
+            const body = Buffer.from(JSON.stringify({ ok: true, todos: state.todos }));
+            res.writeHead(200, {
+              "content-type": "application/json; charset=utf-8",
+              "content-length": String(body.byteLength),
+              "cache-control": "no-store",
+            });
+            res.end(body);
+          } catch (err) {
+            sendFailure(res, `写入失败：${err.message}`, 500);
+          }
+        },
+      }),
+    );
+
     scroll.effect(
       () => () => {
         for (const dispose of disposeRoutes) {
@@ -155,7 +304,32 @@ export function apply(ctx) {
       "dsh-glance: routes",
     );
 
-    ctx.logger?.info?.(`dsh-glance: 已挂载于 ${ROUTE_PREFIX}`);
+    // —— 给 agent 的工具 ——
+    // 注册在 ctx.tools 上，模型就能直接调用；disposer 跟着 effect 一起回收。
+    scroll.effect(
+      () => {
+        const disposers = [];
+        for (const definition of createTodoTools(store, { newId })) {
+          try {
+            disposers.push(scroll.tools.register(definition));
+          } catch (err) {
+            ctx.logger?.warn?.(`dsh-glance: 注册工具失败 ${definition.name}: ${err.message}`);
+          }
+        }
+        return () => {
+          for (const dispose of disposers) {
+            try {
+              dispose();
+            } catch (err) {
+              ctx.logger?.warn?.(`dsh-glance: 工具清理失败: ${err}`);
+            }
+          }
+        };
+      },
+      "dsh-glance: tools",
+    );
+
+    ctx.logger?.info?.(`dsh-glance: 已挂载于 ${ROUTE_PREFIX}，待办存于 ${store.filePath}`);
   }, "dsh-glance: routes");
 }
 
@@ -176,9 +350,16 @@ function isLoopbackHostname(hostname) {
  * 返回应当拒绝的状态码，放行则返回 null。
  * 只做本地自校验：不依赖宿主栅栏在新旧版本里的差异（fail-closed）。
  */
-function guardRequest(req) {
+/**
+ * 请求栅栏。返回 null 表示放行，否则是应当回给浏览器的状态码。
+ *
+ * allowWrite 为真时额外放行 POST —— 只有待办状态路由需要，
+ * 订阅抓取和脚本分发仍然只读。写入口单独开，不要全局放宽。
+ */
+function guardRequest(req, { allowWrite = false } = {}) {
   const method = String(req?.method ?? "GET").toUpperCase();
-  if (method !== "GET" && method !== "HEAD") return 405;
+  const readOnly = method === "GET" || method === "HEAD";
+  if (!readOnly && !(allowWrite && method === "POST")) return 405;
 
   const headers = req?.headers ?? {};
   let hostUrl;

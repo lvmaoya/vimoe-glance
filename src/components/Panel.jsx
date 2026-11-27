@@ -7,6 +7,7 @@ import { useDragResize } from "../hooks/useDragResize";
 import { useRefreshFade, useScrollFade } from "../hooks/useScrollFade";
 import { loadPrefs, savePrefs } from "../lib/prefs";
 import { loadData, newId, saveData } from "../lib/todos";
+import { fetchTodos, pushTodos } from "../lib/sync";
 import { addSourceAuto, firstLeaf, firstLeafById, mergeImported, removeSourceFrom } from "../lib/tree";
 import { buildOpml, parseOpml } from "../lib/opml";
 
@@ -37,6 +38,50 @@ export function Panel() {
 
   useEffect(() => savePrefs(prefs), [prefs]);
   useEffect(() => saveData(data), [data]);
+
+  /*
+    待办的真相在宿主侧（agent 要读写同一份），所以打开面板时拉一次。
+    拉不到就继续用 localStorage 那份 —— 宿主没挂上时界面照常能用。
+    拉到了才覆盖，并且不写回 localStorage（那里只是离线副本）。
+  */
+  const syncedRef = useRef(false);
+  useEffect(() => {
+    if (!open || syncedRef.current) return;
+    syncedRef.current = true;
+    let alive = true;
+    fetchTodos().then((todos) => {
+      if (!alive || !todos) return;
+      setData((prev) => ({ ...prev, todos }));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [open]);
+
+  /*
+    任何改动都推给宿主。放在 effect 里跟着 data 走，
+    而不是在每个 setData 前面手动调 —— 后者一定会漏。
+    推送失败什么也不做：本地状态已经是新的，界面不会回退。
+  */
+  const pushTimer = useRef(null);
+  useEffect(() => {
+    if (!syncedRef.current) return;
+    // 合并 120ms 内的连续改动（比如连点几下勾选），减少写盘次数
+    clearTimeout(pushTimer.current);
+    pushTimer.current = setTimeout(() => {
+      pushTodos(data.todos).then((todos) => {
+        // 宿主可能合并进了 agent 新加的条目，采用它的结果
+        if (!todos) return;
+        setData((prev) => {
+          if (prev.todos.length === todos.length && prev.todos.every((t, i) => t.id === todos[i]?.id && t.text === todos[i]?.text && t.done === todos[i]?.done)) {
+            return prev;
+          }
+          return { ...prev, todos };
+        });
+      });
+    }, 120);
+    return () => clearTimeout(pushTimer.current);
+  }, [data.todos]);
 
   /*
     当前该显示哪个源。

@@ -653,5 +653,112 @@ console.log("\n【按日期分组】");
   ok("空组统计不炸", ST.groupStat([]).total === 0 && ST.groupStat(null).done === 0);
 }
 
+
+/* —— 宿主侧存储 + agent 工具 —— */
+console.log("\n【宿主存储与 agent 工具】");
+{
+  const { createStore } = await import("./src/host/store.js");
+  const { createTodoTools } = await import("./src/host/tools.js");
+  const { mkdir, rm, writeFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+
+  const dir = join(tmpdir(), "dg-store-test-" + Date.now());
+  await mkdir(dir, { recursive: true });
+  const file = join(dir, "todos.json");
+
+  const store = createStore(file);
+  const tools = createTodoTools(store, { newId: () => "id-" + Math.random().toString(36).slice(2, 8) });
+  const tool = tools[0];
+  const call = (args) => tool.execute(args, {});
+
+  // 空读
+  const s0 = await store.read();
+  ok("首次读为空", s0.todos.length === 0);
+
+  // add
+  const r1 = await call({ action: "add", texts: ["写周报", "买牛奶"] });
+  ok("add 成功", r1.ok === true, JSON.stringify(r1));
+  ok("add 两条", r1.todos.length === 2, String(r1.todos.length));
+  ok("add 有 createdAt", r1.todos.every(t => typeof t.createdAt === "number"));
+
+  // list
+  const r2 = await call({ action: "list" });
+  ok("list 全量", r2.todos.length === 2, String(r2.todos.length));
+  ok("list 新在前", r2.todos[0].text === "写周报", r2.todos[0].text);
+
+  // complete
+  const id = r1.todos[0].id;
+  const r3 = await call({ action: "complete", ids: [id] });
+  ok("complete 成功", r3.ok === true);
+  const afterComplete = await call({ action: "list", filter: "done" });
+  ok("已完成的能筛出来", afterComplete.todos.length === 1 && afterComplete.todos[0].id === id,
+     JSON.stringify(afterComplete.todos));
+  ok("完成了 1 条未完成 1 条", (await call({action:"list",filter:"open"})).todos.length === 1);
+
+  // uncomplete
+  await call({ action: "uncomplete", ids: [id] });
+  ok("取消完成", (await call({action:"list",filter:"done"})).todos.length === 0);
+
+  // match 兜底
+  const r4 = await call({ action: "complete", match: "牛奶" });
+  ok("用文本匹配完成", r4.ok === true && r4.todos.some(t => t.text === "买牛奶"));
+  const milk = (await call({action:"list"})).todos.find(t => t.text === "买牛奶");
+  ok("牛奶已完成", milk.done === true, JSON.stringify(milk));
+
+  // update
+  const r5 = await call({ action: "update", id, text: "写周报（周五前）" });
+  ok("update 成功", r5.ok === true);
+  ok("文本已改", (await call({action:"list"})).todos.some(t => t.text === "写周报（周五前）"));
+
+  // delete
+  const r6 = await call({ action: "delete", ids: [id] });
+  ok("delete 成功", r6.ok === true);
+  ok("删除后少一条", (await call({action:"list"})).todos.length === 1);
+
+  // clear_done
+  await call({ action: "complete", match: "牛奶" });
+  const r7 = await call({ action: "clear_done" });
+  ok("clear_done 清空完成项", r7.todos.length === 0, String(r7.todos.length));
+
+  // 错误处理
+  ok("add 空文本被拒", (await call({ action: "add", texts: ["  ", ""] })).ok === false);
+  ok("完成不存在的 id 返回失败", (await call({ action: "complete", ids: ["nope"] })).ok === false);
+  ok("delete 无匹配返回失败", (await call({ action: "delete" })).ok === false);
+  ok("update 空文本不放行", (await call({ action: "update", id: "x", text: "  " })).ok === false);
+
+  // 持久化：新 store 读同一个文件
+  const store2 = createStore(file);
+  await call({ action: "add", texts: ["持久化的"] });
+  const reread = await store2.read();
+  ok("写入落盘（新实例能读到）", reread.todos.some(t => t.text === "持久化的"),
+     JSON.stringify(reread.todos.map(t=>t.text)));
+
+  // 并发写不丢
+  await Promise.all([
+    call({ action: "add", texts: ["并发1"] }),
+    call({ action: "add", texts: ["并发2"] }),
+    call({ action: "add", texts: ["并发3"] }),
+  ]);
+  const afterConcurrent = await store.read();
+  const has = ["并发1","并发2","并发3"].filter(x => afterConcurrent.todos.some(t => t.text === x));
+  ok("并发写一条不丢", has.length === 3, JSON.stringify(has));
+
+  // 坏文件不炸
+  const badFile = join(dir, "bad.json");
+  await (await import("node:fs/promises")).writeFile(badFile, "{ 不是 json", "utf8");
+  const badStore = createStore(badFile);
+  ok("坏文件读出空", (await badStore.read()).todos.length === 0);
+
+  // revision 递增
+  const revStore = createStore(join(dir, "rev.json"));
+  await revStore.update(s => ({ ...s, todos: [] }));
+  const r8 = await revStore.update(s => ({ ...s, todos: [{id:"a",text:"x",done:false}] }));
+  ok("revision 递增", r8.revision >= 2, String(r8.revision));
+
+
+  await rm(dir, { recursive: true, force: true });
+}
+
 console.log("\n结果:", pass, "通过 /", fail, "失败");
 process.exit(fail ? 1 : 0);
