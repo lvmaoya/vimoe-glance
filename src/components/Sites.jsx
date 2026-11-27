@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { relativeTime } from "../lib/feed";
 import { renderRich, richToText } from "../lib/rich";
 import { useFeed } from "../hooks/useFeed";
@@ -6,19 +6,20 @@ import { useFeed } from "../hooks/useFeed";
 /**
  * 订阅（RSS 阅读器）。
  *
- * 小窗里看一屏内容：顶部是来源页签，下面是条目列表，点开某条换成全文。
- * 增删源都在设置里，这里只负责读。
+ * 详情状态由 Panel 持有：标题栏的 logo 需要知道"现在是不是在看某篇文章"，
+ * 是的话点它应该返回列表，而不是关掉整个面板。
  */
-export function Sites({ data }) {
-  const [openItem, setOpenItem] = useState(null);
-
+export function Sites({ data, openItem, onOpenItem }) {
   // 只读设置里的第一个源。没有页签、没有刷新按钮 ——
   // 想看别的源就去设置里调顺序，小窗里保持单一焦点。
   const active = data.sources[0] ?? null;
   const feed = useFeed(active);
 
   // 换了源就关掉详情，否则会停在上一个源的某篇文章里
-  useEffect(() => setOpenItem(null), [active?.id]);
+  useEffect(() => {
+    if (openItem) onOpenItem(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active?.id]);
 
   if (data.sources.length === 0) {
     return (
@@ -37,7 +38,7 @@ export function Sites({ data }) {
       {openItem ? (
         <article className="dg-read">
           <div className="dg-read-head">
-            <button type="button" className="dg-back" onClick={() => setOpenItem(null)}>
+            <button type="button" className="dg-back" onClick={() => onOpenItem(null)}>
               <svg viewBox="0 0 14 14" aria-hidden="true">
                 <path d="M8.6 2.4 4 7l4.6 4.6" />
               </svg>
@@ -61,7 +62,7 @@ export function Sites({ data }) {
         </article>
       ) : (
         <ul className="dg-list">
-          <FeedBody feed={feed} onOpen={setOpenItem} />
+          <FeedBody feed={feed} onOpen={onOpenItem} />
         </ul>
       )}
     </div>

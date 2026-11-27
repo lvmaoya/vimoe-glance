@@ -23,6 +23,9 @@ export function Panel() {
   const [section, setSection] = useState("sites");
   // 默认待办：这是每天打开小窗的主要理由
   const [mode, setMode] = useState("todo");
+  // 正在阅读的条目。放在这里是因为标题栏的 logo 要据此决定
+  // 点击是"返回列表"还是"关闭面板"。
+  const [openItem, setOpenItem] = useState(null);
   const [data, setData] = useState(() => loadData());
   const [prefs, setPrefs] = useState(() => loadPrefs());
 
@@ -55,6 +58,11 @@ export function Panel() {
       const tag = event.target?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       event.preventDefault();
+      // 详情里 Esc 先退回列表，跟 logo 的行为一致
+      if (openItem) {
+        setOpenItem(null);
+        return;
+      }
       setOpen(false);
     };
     const onDown = (event) => {
@@ -67,7 +75,7 @@ export function Panel() {
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown, true);
     };
-  }, [open, sheetOpen, rootRef]);
+  }, [open, sheetOpen, openItem, rootRef]);
 
   const addSource = useCallback((url) => {
     const normalized = /^https?:\/\//i.test(url) ? url : `https://${url}`;
@@ -134,7 +142,16 @@ export function Panel() {
           <PanelHead
             mode={mode}
             onPointerDown={startDrag}
-            onClose={() => setOpen(false)}
+            reading={Boolean(openItem)}
+            onClose={() => {
+              // 在详情里点 logo 是"返回列表"，不是关掉整个面板 ——
+              // 读到一半误触就退出窗口太粗暴了。
+              if (openItem) {
+                setOpenItem(null);
+                return;
+              }
+              setOpen(false);
+            }}
             onToggleMode={() => setMode((m) => (m === "todo" ? "sites" : "todo"))}
             onOpenSettings={() => setSheetOpen(true)}
           />
@@ -152,7 +169,7 @@ export function Panel() {
               <Todos data={data} onChange={setData} onScrollState={setFade} />
             ) : (
               <div className="dg-body dg-body-frame" ref={bodyRef} onScroll={onScroll}>
-                <Sites data={data} />
+                <Sites data={data} openItem={openItem} onOpenItem={setOpenItem} />
               </div>
             )}
           </div>

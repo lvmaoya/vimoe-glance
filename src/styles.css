@@ -1112,3 +1112,25 @@
 }
 .dg-manage-move:hover:not(:disabled) { background: var(--dg-field); color: var(--dg-fg); }
 .dg-manage-move:disabled { opacity: 0.3; cursor: default; }
+
+/* —— 标题栏 logo 的第二种身份：在详情里变成返回箭头 —— */
+
+/*
+  不动按钮尺寸，只换里面的内容，所以标题栏不会因为进出详情而跳动。
+  箭头沿用 .dg-back 的规格，两处手感一致。
+*/
+.dg-v .dg-back-icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 阅读中把底色点亮一点，暗示这里可以点 */
+.dg-v[data-reading="1"]:hover {
+  background: var(--dg-field);
+  color: var(--dg-fg);
+}
