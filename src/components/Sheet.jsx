@@ -189,8 +189,8 @@ function SourceRow({ row, current, onSelect, onRemove }) {
         aria-current={current ? "true" : undefined}
       >
         <div className="dg-manage-text">
-          <div className="dg-manage-title dg-truncate">
-            {row.node.title}
+          <div className="dg-manage-title">
+            <span className="dg-truncate">{row.node.title}</span>
             {group && <span className="dg-manage-count">{row.node.children.length}</span>}
             {current && <span className="dg-manage-badge">当前</span>}
           </div>

@@ -17,6 +17,7 @@ export function Sites({ data, activeId, openItem, onOpenItem }) {
   //
   // 用 firstLeaf 而不是 sources[0]：一级第一项可能是分组（V2EX），
   // 分组本身没有 url，要取它第一个子源。
+  // Panel 已经算好了回落（没选过 / 选的那个被删了 → 第一个叶子）
   const active = firstLeafById(data.sources, activeId) ?? firstLeaf(data.sources);
   const feed = useFeed(active);
 

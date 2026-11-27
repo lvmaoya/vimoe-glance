@@ -829,15 +829,12 @@
   border-radius: 10px;
   position: relative;
   /*
-    hover 的背景必须自己声明过渡。
-    之前没写，浏览器就给初始值 transition: all 0s —— 背景是硬切，
-    鼠标扫过一串行像在闪，看着"不跟手"。
-    只过渡 background-color，不用 all（all 会连 transform 一起接管，
-    和 dnd-kit 拖动时逐帧写入的 transform 打架，拖起来会拖尾）。
+    不做过渡，hover 即时换色。
+    试过 120ms ease 和 90ms 陡出曲线：前者尾巴太长（最后 60ms 只挪 20%），
+    后者仍然要等一帧才到位。列表里鼠标是连续扫过的，
+    任何"正在动画中"的中间态都会和指针位置对不上，看着就是卡。
+    即时切换反而最跟手 —— 指针在哪，高亮就在哪。
   */
-  transition: background-color 0.12s ease;
-  /* 换底色时只重画这一行，不用回溯整条列表 */
-  contain: paint;
 }
 .dg-manage-item:hover { background: var(--dg-field); }
 
@@ -868,24 +865,17 @@
   border-radius: 6px;
 }
 
-/* 正在显示的那个源：左侧一道竖条，和"当前"徽章呼应 */
+/* 正在显示的那个源：整行淡染，靠"当前"标签来指明 */
 .dg-manage-item[data-current="1"] { background: var(--dg-selected); }
+/* hover 时不要再压掉选中态，否则鼠标一过就看不出哪个是当前源了 */
 .dg-manage-item[data-current="1"]:hover { background: var(--dg-selected); }
-.dg-manage-item[data-current="1"]::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  translate: 0 -50%;
-  width: 3px;
-  height: 18px;
-  border-radius: 0 2px 2px 0;
-  background: var(--dg-accent);
-}
 
-/* 分组标题：稍微重一点、底色浅一点，跟子项区分开 */
-.dg-manage-item[data-group="1"] { background: var(--dg-field); }
-.dg-manage-item[data-group="1"]:hover { background: var(--dg-hover); }
+/*
+  分组标题不再有默认底色 —— 一整块灰底压在列表里显得很重，
+  而且和 hover 态、选中态混在一起就分不清了。
+  层级靠缩进 + 计数徽章表达就够了。
+*/
+.dg-manage-item[data-group="1"] .dg-manage-title { color: var(--dg-dim); }
 
 /* 子项缩进。用 padding 而不是 margin，让整行的高亮范围保持满宽 */
 /* 子项在共享内边距的基础上再缩进一层，分组层级一眼可辨 */
@@ -943,7 +933,18 @@
   font-variant-numeric: tabular-nums;
 }
 .dg-manage-text { flex: 1 1 auto; min-width: 0; }
-.dg-manage-title { font-size: 13px; color: var(--dg-fg); }
+/*
+  标题行用 flex 而不是纯文本流：徽章和计数是"贴纸"，
+  不该被标题的省略号一起吞掉。标题文本自己再套一层截断。
+*/
+.dg-manage-title {
+  font-size: 13px;
+  color: var(--dg-fg);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+}
 .dg-manage-url { font-size: 11px; color: var(--dg-faint); margin-top: 2px; }
 .dg-manage-del {
   flex: 0 0 auto;
@@ -1237,14 +1238,29 @@
 
 /* —— 设置：订阅源排序 —— */
 
+/*
+  "当前"标签。原来 background 用的是 --dg-field，而选中行本身也是淡染的，
+  两者几乎同色，等于看不见。改成用强调色实心 + 白字，一眼能认出是哪个。
+*/
 .dg-manage-badge {
+  display: inline-flex;
+  align-items: center;
   margin-left: 6px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--dg-field);
-  color: var(--dg-dim);
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--dg-accent);
+  /*
+    用面板底色而不是写死白 —— 强调色在深色主题下会变浅，
+    写死 #fff 那时就糊成一片了。反色永远有对比。
+  */
+  color: var(--dg-bg);
   font-size: 10px;
-  font-weight: 400;
+  font-weight: 500;
+  line-height: 15px;
+  letter-spacing: 0.2px;
+  /* 让标签不跟着标题被截断省略号吞掉 */
+  flex: 0 0 auto;
+  vertical-align: middle;
 }
 
 /*

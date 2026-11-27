@@ -293,10 +293,14 @@ Esc 的行为一致：详情里先退列表，再按才关窗口。
 之前列表用 `-10px` 负边距让高亮块"贴边"，结果行的框比输入框靠左 10px，
 整块不齐。齐平比贴边重要。
 
-**hover 为什么不跟手**：行没写 `transition`，浏览器给初始值 `transition: all 0s`，
-背景色是硬切 —— 鼠标扫过一串行像在闪。补上 `background-color 0.12s` 后是渐变
-（实测中间帧 `rgba(245,246,247,0.85)`）。只过渡 `background-color` 不用 `all`：
-`all` 会连 `transform` 一起接管，和 dnd-kit 拖动时逐帧写入的 `transform` 打架，拖起来会有拖尾。
+**hover 不加过渡**：试过三档——`ease 0.12s`（前 60ms 走完 80%，最后 60ms 只挪 20%，
+尾巴太长）、`90ms` 陡出曲线（仍要等一帧）、以及最终的**不做过渡**。
+列表里鼠标是连续扫过的，任何"正在动画中"的中间态都会和指针位置对不上。
+即时换色最跟手：指针在哪，高亮就在哪。
+
+顺带否掉的怀疑：一度以为是 `backdrop-filter: blur(2px)` 或 `contain: paint` 拖慢。
+真实 GPU 实测——hover 182 帧 p99 18ms、滚动每帧 16.7ms（60fps），
+加不加 `contain`、有没有 `blur` 的数字完全一致，长任务 0 个。所以卡顿感是视觉的，不是性能的。
 
 **为什么会出现两条滚动条**：`.dg-pane` 自己 `overflow: auto`，
 `.dg-manage` 又用 `height: 100%`。默认 `content-box` 下 `height:100%` 不含 padding，

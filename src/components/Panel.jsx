@@ -7,7 +7,7 @@ import { useDragResize } from "../hooks/useDragResize";
 import { useRefreshFade, useScrollFade } from "../hooks/useScrollFade";
 import { loadPrefs, savePrefs } from "../lib/prefs";
 import { loadData, newId, saveData } from "../lib/todos";
-import { addSourceAuto, firstLeafById, removeSourceFrom } from "../lib/tree";
+import { addSourceAuto, firstLeaf, firstLeafById, removeSourceFrom } from "../lib/tree";
 
 const DEFAULT_GEO = { left: null, top: null, width: 420, height: 520 };
 const RESIZE_DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
@@ -38,13 +38,17 @@ export function Panel() {
   useEffect(() => saveData(data), [data]);
 
   /*
-    选中的源。存的是 id，但那个源随时可能被删掉，
-    所以这里每次都核对一遍：id 还在就用它，不在就回落到第一个叶子。
-    回落的那个不写回存储 —— 否则删完源会留下一堆自动选的垃圾记录。
+    当前该显示哪个源。
+    存的是 id，但那个源随时可能被删掉，所以每次都核对：
+    id 还在就用它，不在（或者从没选过）就回落到第一个叶子。
+
+    回落结果不写回存储 —— 否则"没选过"会立刻变成"选过第一个"，
+    以后调整顺序时也不会跟着走。
   */
   const activeSourceId = useMemo(() => {
-    if (!data.activeSourceId) return null;
-    return firstLeafById(data.sources, data.activeSourceId) ? data.activeSourceId : null;
+    const picked = firstLeafById(data.sources, data.activeSourceId);
+    if (picked) return picked.id;
+    return firstLeaf(data.sources)?.id ?? null;
   }, [data.activeSourceId, data.sources]);
   useRefreshFade(setFade, bodyRef, [fade, data, mode]);
 
