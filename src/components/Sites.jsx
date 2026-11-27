@@ -9,24 +9,15 @@ import { useFeed } from "../hooks/useFeed";
  * 增删源都在设置里，这里只负责读。
  */
 export function Sites({ data }) {
-  const [activeId, setActiveId] = useState(() => data.sources[0]?.id ?? null);
   const [openItem, setOpenItem] = useState(null);
-  const [reloadKey, setReloadKey] = useState(0);
 
-  // 源被删光、或当前源被删掉时，落到第一个
-  useEffect(() => {
-    if (data.sources.length === 0) {
-      setActiveId(null);
-      return;
-    }
-    if (!data.sources.some((s) => s.id === activeId)) setActiveId(data.sources[0].id);
-  }, [data.sources, activeId]);
-
-  const active = data.sources.find((s) => s.id === activeId) ?? null;
+  // 只读设置里的第一个源。没有页签、没有刷新按钮 ——
+  // 想看别的源就去设置里调顺序，小窗里保持单一焦点。
+  const active = data.sources[0] ?? null;
   const feed = useFeed(active);
 
-  // 换源就关掉详情，否则会停在上一个源的某篇文章里
-  useEffect(() => setOpenItem(null), [activeId]);
+  // 换了源就关掉详情，否则会停在上一个源的某篇文章里
+  useEffect(() => setOpenItem(null), [active?.id]);
 
   if (data.sources.length === 0) {
     return (
@@ -42,33 +33,6 @@ export function Sites({ data }) {
 
   return (
     <div className="dg-sites">
-      <div className="dg-tabs">
-        {data.sources.map((source) => (
-          <button
-            key={source.id}
-            type="button"
-            className="dg-tab"
-            data-on={source.id === activeId ? "1" : "0"}
-            title={source.url}
-            onClick={() => setActiveId(source.id)}
-          >
-            <span className="dg-truncate">{source.title}</span>
-          </button>
-        ))}
-        <button
-          type="button"
-          className="dg-tab dg-tab-reload"
-          title="刷新"
-          aria-label="刷新"
-          onClick={() => setReloadKey((k) => k + 1)}
-        >
-          <svg viewBox="0 0 14 14" aria-hidden="true">
-            <path d="M11.6 5.2A5 5 0 1 0 12 8" />
-            <path d="M11.6 1.8v3.6H8" />
-          </svg>
-        </button>
-      </div>
-
       {openItem ? (
         <article className="dg-read">
           <div className="dg-read-head">

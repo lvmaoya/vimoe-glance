@@ -13,7 +13,18 @@ const SECTIONS = [
  *   左栏 188 / 条目 40 高、12 圆角、14px
  *   标题栏横贯顶部，右侧 28×28 圆形关闭
  */
-export function Sheet({ open, onClose, section, onSection, prefs, onPref, sources, onAddSource, onRemoveSource }) {
+export function Sheet({
+  open,
+  onClose,
+  section,
+  onSection,
+  prefs,
+  onPref,
+  sources,
+  onAddSource,
+  onRemoveSource,
+  onMoveSource,
+}) {
   useEffect(() => {
     if (!open) return;
     const onKey = (event) => {
@@ -57,7 +68,12 @@ export function Sheet({ open, onClose, section, onSection, prefs, onPref, source
 
           <div className="dg-pane">
             {section === "sites" ? (
-              <SourceManager sources={sources} onAdd={onAddSource} onRemove={onRemoveSource} />
+              <SourceManager
+                sources={sources}
+                onAdd={onAddSource}
+                onRemove={onRemoveSource}
+                onMove={onMoveSource}
+              />
             ) : (
               PREFS.map((pref) => (
                 <Row key={pref.key} label={pref.label} desc={pref.desc}>
@@ -75,14 +91,14 @@ export function Sheet({ open, onClose, section, onSection, prefs, onPref, source
 /**
  * 订阅源管理。小窗里只负责读，增删都在这里。
  */
-function SourceManager({ sources, onAdd, onRemove }) {
+function SourceManager({ sources, onAdd, onRemove, onMove }) {
   const [draft, setDraft] = useState("");
 
   return (
     <div className="dg-manage">
       <div className="dg-manage-head">
         <div className="dg-set-title">订阅源</div>
-        <div className="dg-set-desc">填 RSS / Atom 地址，会出现在小窗的「订阅」页</div>
+        <div className="dg-set-desc">小窗只显示第一个源，用上下箭头调整</div>
       </div>
 
       <form
@@ -108,20 +124,49 @@ function SourceManager({ sources, onAdd, onRemove }) {
 
       <ul className="dg-manage-list">
         {sources.length === 0 && <li className="dg-empty">还没有订阅源</li>}
-        {sources.map((source) => (
+        {sources.map((source, index) => (
           <li key={source.id} className="dg-manage-item">
             <div className="dg-manage-text">
-              <div className="dg-manage-title dg-truncate">{source.title}</div>
+              <div className="dg-manage-title dg-truncate">
+                {source.title}
+                {index === 0 && <span className="dg-manage-badge">当前</span>}
+              </div>
               <div className="dg-manage-url dg-truncate">{source.url}</div>
             </div>
-            <button
-              type="button"
-              className="dg-manage-del"
-              aria-label={`删除 ${source.title}`}
-              onClick={() => onRemove(source.id)}
-            >
-              删除
-            </button>
+            <div className="dg-manage-ops">
+              <button
+                type="button"
+                className="dg-manage-move"
+                aria-label={`上移 ${source.title}`}
+                title="上移"
+                disabled={index === 0}
+                onClick={() => onMove(index, index - 1)}
+              >
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path d="M6 9.5V2.8M2.8 6 6 2.8 9.2 6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="dg-manage-move"
+                aria-label={`下移 ${source.title}`}
+                title="下移"
+                disabled={index === sources.length - 1}
+                onClick={() => onMove(index, index + 1)}
+              >
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path d="M6 2.5v6.7M2.8 6 6 9.2 9.2 6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="dg-manage-del"
+                aria-label={`删除 ${source.title}`}
+                onClick={() => onRemove(source.id)}
+              >
+                删除
+              </button>
+            </div>
           </li>
         ))}
       </ul>

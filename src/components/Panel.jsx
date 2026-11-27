@@ -74,19 +74,32 @@ export function Panel() {
     setData((prev) => ({
       ...prev,
       sources: [
-        // 标题先用域名占位；真实的 feed 标题要等抓回来才知道
+        ...prev.sources,
+        // 追加到末尾而不是插到最前：小窗只显示第一个源，
+        // 新加的源如果抢占第一位，用户刚点"添加"阅读内容就变了。
+        // 想让它上头条，去设置里按上移。
         {
           id: newId(),
           url: normalized,
           title: normalized.replace(/^https?:\/\//, "").split("/")[0],
         },
-        ...prev.sources,
       ],
     }));
   }, []);
 
   const removeSource = useCallback((id) => {
     setData((prev) => ({ ...prev, sources: prev.sources.filter((s) => s.id !== id) }));
+  }, []);
+
+  /** 小窗只显示第一个源，所以"调整顺序"就是选择看哪个。 */
+  const moveSource = useCallback((from, to) => {
+    setData((prev) => {
+      if (to < 0 || to >= prev.sources.length) return prev;
+      const next = [...prev.sources];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return { ...prev, sources: next };
+    });
   }, []);
 
   return (
@@ -160,6 +173,7 @@ export function Panel() {
         sources={data.sources}
         onAddSource={addSource}
         onRemoveSource={removeSource}
+        onMoveSource={moveSource}
       />
     </div>
   );

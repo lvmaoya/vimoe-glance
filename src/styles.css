@@ -672,7 +672,7 @@
 .dg-add-hint { flex: 0 0 auto; font-size: 11px; color: var(--dg-faint); }
 
 
-/* —— 订阅：页签 + iframe —— */
+/* —— 订阅 —— */
 
 .dg-sites {
   display: flex;
@@ -686,51 +686,8 @@
   justify-content: center;
 }
 
-/* 页签条：横向滚动，不换行 */
-.dg-tabs {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 10px 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.dg-tabs::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
-.dg-tab {
-  flex: 0 1 auto;
-  max-width: 140px;
-  display: inline-flex;
-  align-items: center;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--dg-dim);
-  font: inherit;
-  font-size: 12px;
-  line-height: 1;
-  padding: 7px 10px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.dg-tab:hover { background: var(--dg-hover); }
-.dg-tab[data-on="1"] { background: var(--dg-field); color: var(--dg-fg); }
 
-.dg-tab-reload {
-  flex: 0 0 auto;
-  padding: 7px;
-  margin-left: auto;
-}
-.dg-tab-reload svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 
 
 /* —— 设置里的网址管理 —— */
@@ -939,3 +896,46 @@
   text-decoration: none;
 }
 .dg-read-link:hover { text-decoration: underline; }
+
+/* —— 设置：订阅源排序 —— */
+
+.dg-manage-badge {
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--dg-field);
+  color: var(--dg-dim);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.dg-manage-ops {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.dg-manage-move {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dg-dim);
+  cursor: pointer;
+}
+.dg-manage-move svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dg-manage-move:hover:not(:disabled) { background: var(--dg-field); color: var(--dg-fg); }
+.dg-manage-move:disabled { opacity: 0.3; cursor: default; }
