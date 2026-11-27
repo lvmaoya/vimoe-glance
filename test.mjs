@@ -12,6 +12,7 @@ const { renderRich, richToText } = await import("./src/lib/rich.js");
 const TR = await import("./src/lib/tree.js");
 import * as T from "./src/lib/todos.js";
 import * as OP from "./src/lib/opml.js";
+import * as ST from "./src/lib/stats.js";
 
 let pass = 0;
 let fail = 0;
@@ -536,6 +537,66 @@ console.log("\n【OPML 导入导出】");
   const m6 = TR.mergeImported([{ id: "s", title: "站", url: "https://same.com/a" }],
     [{ title: "站2", url: "https://same.com/b" }], mkId);
   ok("导入的单源也按域名归组", m6.length === 1 && TR.isGroup(m6[0]), JSON.stringify(m6.length));
+}
+
+/* —— 待办统计 —— */
+console.log("\n【待办统计】");
+{
+  const mk = (spec) => Object.entries(spec).map(([text, done]) => ({ id: "i" + text, text, done }));
+
+  const s1 = ST.summarize(mk({ a: false, b: true, c: false, d: true }));
+  ok("总数", s1.total === 4, String(s1.total));
+  ok("已完成", s1.done === 2, String(s1.done));
+  ok("待办数", s1.open === 2, String(s1.open));
+  ok("完成率", s1.rate === 50, String(s1.rate));
+
+  // 全空
+  const s0 = ST.summarize([]);
+  ok("空列表总数为 0", s0.total === 0);
+  ok("空列表完成率 0（不除零）", s0.rate === 0, String(s0.rate));
+  ok("空列表无最长", s0.longest === null);
+  ok("空列表无最短", s0.shortest === null);
+
+  // 全完成 / 全未完成
+  ok("全完成 100%", ST.summarize(mk({ a: true, b: true })).rate === 100);
+  ok("全未完成 0%", ST.summarize(mk({ a: false, b: false })).rate === 0);
+
+  // 完成率取整
+  ok("三分之一取整为 33", ST.summarize(mk({ a: true, b: false, c: false })).rate === 33,
+     String(ST.summarize(mk({ a: true, b: false, c: false })).rate));
+  ok("三分之二取整为 67", ST.summarize(mk({ a: true, b: true, c: false })).rate === 67);
+
+  // 最长 / 最短
+  const s2 = ST.summarize(mk({ ab: false, abcdef: false, abcd: false }));
+  ok("最长的挑对", s2.longest.text === "abcdef", s2.longest.text);
+  ok("最短的挑对", s2.shortest.text === "ab", s2.shortest.text);
+  ok("单条时最长最短同一条", (() => {
+    const r = ST.summarize(mk({ only: false }));
+    return r.longest.text === "only" && r.shortest.text === "only";
+  })());
+
+  // 空文本不参与最长最短
+  const s3 = ST.summarize([{ id: "e", text: "", done: false }, { id: "x", text: "real", done: false }]);
+  ok("空文本不算最短", s3.shortest.text === "real", s3.shortest.text);
+
+  // 异常输入不炸
+  ok("null 返回全零", ST.summarize(null).total === 0);
+  ok("非数组返回全零", ST.summarize("nope").total === 0);
+  ok("done 非 true 视为未完成", ST.summarize([{ id: "a", text: "x", done: 1 }]).done === 0);
+  ok("缺少 text 不炸", ST.summarize([{ id: "a", done: false }]).total === 1);
+
+  // 最近添加
+  const r1 = ST.recent([{ id: "a", text: "1" }, { id: "b", text: "2" }, { id: "c", text: "3" }, { id: "d", text: "4" }], 2);
+  ok("recent 取前 N 条", r1.length === 2 && r1[0].id === "a", JSON.stringify(r1.map((x) => x.id)));
+  ok("recent 默认 3 条", ST.recent([{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }]).length === 3);
+  ok("recent 不足 N 条时全给", ST.recent([{ id: "a" }], 3).length === 1);
+  ok("recent 空数组返回空", ST.recent([]).length === 0);
+  ok("recent 容忍 null", ST.recent(null).length === 0);
+  ok("recent 不改动原数组", (() => {
+    const orig = [{ id: "a" }, { id: "b" }];
+    ST.recent(orig, 1);
+    return orig.length === 2;
+  })());
 }
 
 console.log("\n结果:", pass, "通过 /", fail, "失败");

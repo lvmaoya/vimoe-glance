@@ -237,6 +237,7 @@ export function Panel() {
         prefs={prefs}
         onPref={(key, value) => setPrefs((prev) => ({ ...prev, [key]: value }))}
         sources={data.sources}
+        todos={data.todos}
         current={activeSourceId}
         onAddSource={addSource}
         onRemoveSource={removeSource}

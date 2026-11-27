@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Select } from "./Select";
 import { PREFS } from "../lib/prefs";
 import { flatten, isGroup } from "../lib/tree";
+import { recent, summarize } from "../lib/stats";
 
 const SECTIONS = [
   { id: "sites", label: "订阅" },
+  { id: "stats", label: "统计" },
   { id: "look", label: "外观" },
 ];
 
@@ -22,6 +24,7 @@ export function Sheet({
   prefs,
   onPref,
   sources,
+  todos,
   current,
   onAddSource,
   onSelectSource,
@@ -73,7 +76,9 @@ export function Sheet({
 
           {/* 订阅页内部自己有滚动区，外层别再滚一层 */}
           <div className="dg-pane" data-scroll={section === "sites" ? "inner" : "outer"}>
-            {section === "sites" ? (
+            {section === "stats" ? (
+              <StatsPanel todos={todos} />
+            ) : section === "sites" ? (
               <SourceManager
                 sources={sources}
                 current={current}
@@ -259,6 +264,85 @@ function SourceRow({ row, current, onSelect, onRemove }) {
         </button>
       </div>
     </li>
+  );
+}
+
+/**
+ * 统计：折叠条目。
+ *
+ * 用 <details> 而不是自己维护 open 状态 —— 折叠展开是浏览器原生行为，
+ * 键盘、读屏、找内文定位全都免费，没必要重写一遍。
+ * 默认只展开第一项，其余收起，免得一进来就被一屏数字糊住。
+ */
+function StatsPanel({ todos }) {
+  const s = useMemo(() => summarize(todos), [todos]);
+  const latest = useMemo(() => recent(todos, 3), [todos]);
+
+  return (
+    <div className="dg-stats">
+      <details className="dg-fold" open>
+        <summary className="dg-fold-sum">
+          <span className="dg-fold-title">总览</span>
+          <span className="dg-fold-hint">
+            {s.done}/{s.total}
+          </span>
+        </summary>
+        <div className="dg-fold-body">
+          <div className="dg-stat-grid">
+            <Stat label="全部" value={s.total} />
+            <Stat label="已完成" value={s.done} />
+            <Stat label="待办" value={s.open} />
+            <Stat label="完成率" value={`${s.rate}%`} />
+          </div>
+          {/* 进度条比数字更快读懂比例 */}
+          <div className="dg-bar" role="img" aria-label={`完成率 ${s.rate}%`}>
+            <div className="dg-bar-fill" style={{ width: `${s.rate}%` }} />
+          </div>
+        </div>
+      </details>
+
+      <details className="dg-fold">
+        <summary className="dg-fold-sum">
+          <span className="dg-fold-title">最近添加</span>
+          <span className="dg-fold-hint">{latest.length}</span>
+        </summary>
+        <div className="dg-fold-body">
+          {latest.length === 0 ? (
+            <div className="dg-fold-empty">还没有待办</div>
+          ) : (
+            <ul className="dg-stat-list">
+              {latest.map((todo) => (
+                <li key={todo.id} data-done={todo.done ? "1" : "0"} className="dg-truncate">
+                  {todo.text}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </details>
+
+      <details className="dg-fold">
+        <summary className="dg-fold-sum">
+          <span className="dg-fold-title">最长的待办</span>
+        </summary>
+        <div className="dg-fold-body">
+          {s.longest ? (
+            <div className="dg-stat-quote">{s.longest.text}</div>
+          ) : (
+            <div className="dg-fold-empty">还没有待办</div>
+          )}
+        </div>
+      </details>
+    </div>
+  );
+}
+
+function Stat({ label, value }) {
+  return (
+    <div className="dg-stat">
+      <div className="dg-stat-num">{value}</div>
+      <div className="dg-stat-label">{label}</div>
+    </div>
   );
 }
 

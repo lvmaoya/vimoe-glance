@@ -586,8 +586,12 @@
   overflow-x: hidden;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  /* 列表不留 padding：行自己用 14px，和 .dg-item 的项目基准一致 */
-  padding: 0;
+  /*
+    左右留内边距，行的高亮才不会从容器最左顶到最右。
+    行自己的 14px 保留，所以文字的起始位置一点没变 ——
+    只是高亮块两边各退 8px，看着是"块"而不是"横条"。
+  */
+  padding: 0 8px;
   overscroll-behavior: contain;
 }
 .dg-todo-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
@@ -694,6 +698,105 @@
 }
 .dg-row:hover .dg-row-x, .dg-site:hover .dg-row-x { opacity: 1; }
 .dg-row-x:hover { color: var(--dg-error); }
+
+/* —— 设置：统计 —— */
+
+.dg-stats { display: flex; flex-direction: column; gap: 6px; }
+
+/*
+  折叠条目。用 <details>，summary 就是标题行。
+  去掉默认的三角标记，自己画一个朝右的，展开时转 90 度。
+*/
+.dg-fold {
+  border-radius: 10px;
+  background: var(--dg-field);
+  overflow: hidden;
+}
+.dg-fold-sum {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px var(--dg-inset-x);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+/* Safari 也要单独关一次 */
+.dg-fold-sum::-webkit-details-marker { display: none; }
+.dg-fold-sum:focus-visible {
+  outline: 2px solid var(--dg-accent);
+  outline-offset: -2px;
+}
+.dg-fold-sum::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--dg-dim);
+  border-bottom: 1.5px solid var(--dg-dim);
+  rotate: -45deg;
+  transition: rotate 0.15s ease;
+}
+.dg-fold[open] > .dg-fold-sum::before { rotate: 45deg; }
+
+.dg-fold-title { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--dg-fg); }
+.dg-fold-hint {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--dg-faint);
+  font-variant-numeric: tabular-nums;
+}
+.dg-fold-body { padding: 0 var(--dg-inset-x) 12px; }
+.dg-fold-empty { font-size: 12px; color: var(--dg-faint); }
+
+/* 四个数字并排。等宽数字，位数变化时不会左右跳 */
+.dg-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.dg-stat { display: flex; flex-direction: column; gap: 2px; }
+.dg-stat-num {
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--dg-fg);
+  font-variant-numeric: tabular-nums;
+}
+.dg-stat-label { font-size: 11px; color: var(--dg-faint); }
+
+/* 进度条：比读数字更快看出比例 */
+.dg-bar {
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: var(--dg-hover);
+  overflow: hidden;
+}
+.dg-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--dg-accent);
+  transition: width 0.2s ease;
+}
+
+.dg-stat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--dg-fg);
+}
+.dg-stat-list li[data-done="1"] { color: var(--dg-faint); text-decoration: line-through; }
+.dg-stat-quote {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--dg-fg);
+  /* 长文本折行显示，别撑破面板 */
+  overflow-wrap: anywhere;
+}
 
 /* —— 输入 —— */
 .dg-add {
