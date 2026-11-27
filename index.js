@@ -36,6 +36,8 @@ const CLIENT_PATH = `${ROUTE_PREFIX}/client.js`;
 const FEED_PATH = `${ROUTE_PREFIX}/feed`;
 // 待办读写：GET 取全量，POST 覆盖写（前端整份提交，宿主负责合并）
 const STATE_PATH = `${ROUTE_PREFIX}/state`;
+// 变更推送：SSE 长连接，agent 改了 todos 立刻告诉已打开的面板
+const STREAM_PATH = `${ROUTE_PREFIX}/stream`;
 
 // 订阅源抓取。只做一件事：把 feed 原文拿回来。
 // 不做 HTML 改写、不注入 <base>、不重写链接 —— 那些是网页代理干的事，
@@ -291,6 +293,53 @@ export function apply(ctx) {
       }),
     );
 
+    // —— 变更推送（SSE） ——
+    // 用 SSE 而不是 WebSocket：只有服务端→客户端这一个方向，
+    // EventSource 自带重连，比手写 WebSocket 少一堆状态机。
+    disposeRoutes.push(
+      scroll.webServer.register({
+        kind: "exact",
+        path: STREAM_PATH,
+        handler: async (req, res) => {
+          if (rejected(req, res)) return;
+
+          res.writeHead(200, {
+            "content-type": "text/event-stream; charset=utf-8",
+            "cache-control": "no-store",
+            // 关掉缓冲，否则事件会被代理/内核攒着，实时性就没了
+            "x-accel-buffering": "no",
+            connection: "keep-alive",
+          });
+          res.write(": connected\n\n");
+
+          // 心跳：中间设备会把长时间没数据的连接掐掉
+          const beat = setInterval(() => {
+            try {
+              res.write(": ping\n\n");
+            } catch {
+              /* 下面的 close 会清理 */
+            }
+          }, 25_000);
+
+          const unsubscribe = store.subscribe((state) => {
+            try {
+              res.write(`data: ${JSON.stringify({ todos: state.todos })}\n\n`);
+            } catch {
+              /* 对端已断开 */
+            }
+          });
+
+          const cleanup = () => {
+            clearInterval(beat);
+            unsubscribe();
+          };
+          req.on("close", cleanup);
+          req.on("error", cleanup);
+          res.on("error", cleanup);
+        },
+      }),
+    );
+
     scroll.effect(
       () => () => {
         for (const dispose of disposeRoutes) {
@@ -328,6 +377,9 @@ export function apply(ctx) {
       },
       "dsh-glance: tools",
     );
+
+    // store 里有目录监听句柄，插件卸载时要收掉
+    scroll.effect(() => () => store.close(), "dsh-glance: store");
 
     ctx.logger?.info?.(`dsh-glance: 已挂载于 ${ROUTE_PREFIX}，待办存于 ${store.filePath}`);
   }, "dsh-glance: routes");

@@ -7,7 +7,7 @@ import { useDragResize } from "../hooks/useDragResize";
 import { useRefreshFade, useScrollFade } from "../hooks/useScrollFade";
 import { loadPrefs, savePrefs } from "../lib/prefs";
 import { loadData, newId, saveData } from "../lib/todos";
-import { fetchTodos, pushTodos } from "../lib/sync";
+import { fetchTodos, pushTodos, subscribeTodos } from "../lib/sync";
 import { addSourceAuto, firstLeaf, firstLeafById, mergeImported, removeSourceFrom } from "../lib/tree";
 import { buildOpml, parseOpml } from "../lib/opml";
 
@@ -20,6 +20,15 @@ const RESIZE_DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
  * 这里只做组装和全局交互（快捷键、点外部关闭），
  * 拖动/缩放、滚动渐隐、标题栏都拆到各自的模块里。
  */
+/** 两份待办在界面上是否等价。只比会渲染的三个字段，不看时间戳。 */
+function sameTodos(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i].id !== b[i]?.id || a[i].text !== b[i]?.text || a[i].done !== b[i]?.done) return false;
+  }
+  return true;
+}
+
 export function Panel() {
   const [open, setOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -31,6 +40,8 @@ export function Panel() {
   // 点击是"返回列表"还是"关闭面板"。
   const [openItem, setOpenItem] = useState(null);
   const [data, setData] = useState(() => loadData());
+  // 标记"这次 data 变化来自服务端推送"，用来打断 推送→广播→推送 的回环
+  const remoteRef = useRef(false);
   const [prefs, setPrefs] = useState(() => loadPrefs());
 
   const { geo, rootRef, startDrag, startResize } = useDragResize(DEFAULT_GEO);
@@ -60,6 +71,27 @@ export function Panel() {
   }, [open]);
 
   /*
+    订阅宿主推送。agent 改了 todos（比如它自己建了一条），
+    这里立刻收到，不用重开面板。
+
+    只在面板开着时订阅：收起来就没必要占着一条长连接。
+    收到之后直接采用 —— 这是宿主已经落盘的事实，比本地状态可信。
+  */
+  useEffect(() => {
+    if (!open) return;
+    const stop = subscribeTodos((todos) => {
+      // 这是服务端的事实，不是本地编辑，所以随后不该再推回去 ——
+      // 否则「收到 → setData → 推送 → 广播 → 收到」会转圈。
+      remoteRef.current = true;
+      setData((prev) => {
+        if (sameTodos(prev.todos, todos)) return prev;
+        return { ...prev, todos };
+      });
+    });
+    return stop;
+  }, [open]);
+
+  /*
     任何改动都推给宿主。放在 effect 里跟着 data 走，
     而不是在每个 setData 前面手动调 —— 后者一定会漏。
     推送失败什么也不做：本地状态已经是新的，界面不会回退。
@@ -67,16 +99,20 @@ export function Panel() {
   const pushTimer = useRef(null);
   useEffect(() => {
     if (!syncedRef.current) return;
+    // 内容来自推送就不要再推回去，打断回环
+    if (remoteRef.current) {
+      remoteRef.current = false;
+      return;
+    }
     // 合并 120ms 内的连续改动（比如连点几下勾选），减少写盘次数
     clearTimeout(pushTimer.current);
     pushTimer.current = setTimeout(() => {
       pushTodos(data.todos).then((todos) => {
         // 宿主可能合并进了 agent 新加的条目，采用它的结果
         if (!todos) return;
+        remoteRef.current = true;
         setData((prev) => {
-          if (prev.todos.length === todos.length && prev.todos.every((t, i) => t.id === todos[i]?.id && t.text === todos[i]?.text && t.done === todos[i]?.done)) {
-            return prev;
-          }
+          if (sameTodos(prev.todos, todos)) return prev;
           return { ...prev, todos };
         });
       });

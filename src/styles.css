@@ -611,12 +611,25 @@
    沿用上面的 token，不引入新颜色。
    ———————————————————————————————— */
 
+/*
+  标题（今天的日期 / "订阅"）。
+
+  原来 12px 细体灰字，夹在左边衬线斜体的 Do 和右边 16px 图标之间，
+  两边都有"分量"，中间最轻 —— 看着像没写完的一行。
+
+  改法和两侧对齐而不是压过它们：字号抬到 13px 跟正文一致，
+  颜色用主文本色（不是灰），字重 500。这样三者是同一层级的三样东西，
+  而不是"标志 + 图标 + 一行备注"。
+
+  字距归零：中文加字距会散，之前那 0.02em 是照抄西文的习惯。
+*/
 .dg-mode {
   flex: 1 1 auto;
   text-align: center;
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  color: var(--dg-dim);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--dg-fg);
   pointer-events: none;
 }
 

@@ -16,7 +16,8 @@
  */
 
 import { readFile, writeFile, rename, mkdir, unlink } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { watch } from "node:fs";
+import { basename, dirname, join } from "node:path";
 
 const SCHEMA = 3;
 
@@ -52,6 +53,79 @@ function isTime(value) {
 export function createStore(filePath) {
   // 所有写操作排在这一条链上，保证不会两个写同时读到同一个旧值
   let queue = Promise.resolve();
+
+  /*
+    变更广播。
+
+    agent 改了 todos 之后，已经打开的面板不会自己刷新 ——
+    之前只能靠重新打开。这里让写操作完成后通知订阅者，
+    路由再通过 SSE 把新状态推给浏览器。
+
+    订阅者出错不影响写盘，所以每个回调都单独 try。
+  */
+  const listeners = new Set();
+  // 已广播到哪个 revision，用来去重 —— 自己写的和外部写的可能重复通知
+  let notifiedRevision = -1;
+  let watcher = null;
+
+  function broadcast(state) {
+    if (state.revision === notifiedRevision) return;
+    notifiedRevision = state.revision;
+    for (const fn of listeners) {
+      try {
+        fn(state);
+      } catch {
+        /* 推送失败不能影响已经落盘的数据 */
+      }
+    }
+  }
+
+  /*
+    监听目录而不是文件：写入走的是「临时文件 + rename」，
+    文件被换掉之后对文件本身的 watch 就失效了，但目录不受影响。
+
+    为什么需要监听：DSH 桌面端和 web 端可能各跑一个进程，
+    共用同一个文件，各自持有独立的 store 实例。
+    只靠本进程的 update() 广播，跨进程的改动推不到这边。
+  */
+  function ensureWatcher() {
+    if (watcher) return;
+    try {
+      watcher = watch(dirname(filePath), { persistent: false }, (_event, filename) => {
+        if (filename && basename(filename) !== basename(filePath)) return;
+        // rename 之后立刻读可能还读到旧的，稍等一下
+        setTimeout(() => {
+          readRaw().then((state) => {
+            if (listeners.size > 0) broadcast(state);
+          }, () => {});
+        }, 30);
+      });
+      watcher.on("error", () => {});
+    } catch {
+      // 目录还不存在，或平台不支持 —— 退化成只有本进程的广播
+      watcher = null;
+    }
+  }
+
+  function subscribe(fn) {
+    listeners.add(fn);
+    ensureWatcher();
+    return () => {
+      listeners.delete(fn);
+      if (listeners.size === 0 && watcher) {
+        try {
+          watcher.close();
+        } catch {
+          /* 已经关了 */
+        }
+        watcher = null;
+      }
+    };
+  }
+
+  function notify(state) {
+    broadcast(state);
+  }
 
   async function readRaw() {
     try {
@@ -107,6 +181,8 @@ export function createStore(filePath) {
       if (!next) return current;
       const committed = { ...next, schema: SCHEMA, revision: current.revision + 1 };
       await writeAtomic(committed);
+      // 写盘成功之后才广播 —— 订阅者看到的必须已经是持久化的事实
+      notify(committed);
       return committed;
     });
     // 一次失败不能卡死后面所有写，所以链上挂的是「吞掉错误」的版本
@@ -117,5 +193,18 @@ export function createStore(filePath) {
     return run;
   }
 
-  return { read, update, filePath };
+  /** 关掉监听。插件卸载时调，避免残留的句柄。 */
+  function close() {
+    if (watcher) {
+      try {
+        watcher.close();
+      } catch {
+        /* 已经关了 */
+      }
+      watcher = null;
+    }
+    listeners.clear();
+  }
+
+  return { read, update, subscribe, close, filePath };
 }

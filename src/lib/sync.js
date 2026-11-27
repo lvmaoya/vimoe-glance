@@ -48,6 +48,43 @@ export async function pushTodos(todos) {
   }
 }
 
+/**
+ * 订阅宿主的变更推送。
+ *
+ * 用 EventSource（SSE）而不是 WebSocket：只有服务端→客户端一个方向，
+ * 而且浏览器自带断线重连，不用自己写重试逻辑。
+ *
+ * 返回取消订阅的函数。连不上就静默降级 —— 界面仍有本地状态可用。
+ */
+export function subscribeTodos(onTodos) {
+  if (typeof EventSource === "undefined") return () => {};
+
+  let source;
+  try {
+    source = new EventSource("/dsh-glance/stream");
+  } catch {
+    return () => {};
+  }
+
+  source.onmessage = (event) => {
+    try {
+      const payload = JSON.parse(event.data);
+      if (Array.isArray(payload?.todos)) onTodos(payload.todos.map(normalize));
+    } catch {
+      /* 半条消息或坏数据，忽略即可 —— 下一条会覆盖 */
+    }
+  };
+  // onerror 不清空数据：EventSource 会自己重连，界面保持现状
+
+  return () => {
+    try {
+      source.close();
+    } catch {
+      /* 已经关了 */
+    }
+  };
+}
+
 /** 宿主回来的条目可能缺字段，统一补齐，避免统计那边踩到 undefined */
 function normalize(raw) {
   const text = typeof raw?.text === "string" ? raw.text.trim().slice(0, 500) : "";
