@@ -272,6 +272,22 @@
 .dg-text-btn:hover { opacity: 1; }
 
 /* —— 加载态：鱼 —— */
+
+/*
+  鱼的定位容器。列表是 <ul>，加载时里面只有一个 <li>。
+  最初想用 flex:1 撑满，但 <li> 是列表项，撑不开 ul 的高度，
+  鱼就贴在顶部（实测偏了 174px）。
+  改成让 .dg-list 自己当定位容器（它已经是 flex 子项、有确定高度），
+  slot 用 absolute 铺满它，鱼在 slot 里再居中 —— 两层都居中就是真居中。
+*/
+.dg-list:has(> .dg-fish-slot) {
+  position: relative;
+}
+.dg-fish-slot {
+  position: absolute;
+  inset: 0;
+}
+
 /* 占满内容区，用 flex 真居中（不是靠 padding 假装居中） */
 .dg-fish-layer {
   position: absolute;

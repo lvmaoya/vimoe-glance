@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { relativeTime } from "../lib/feed";
 import { renderRich, richToText } from "../lib/rich";
 import { firstLeaf } from "../lib/tree";
+import { Fish } from "./Fish";
 import { useFeed } from "../hooks/useFeed";
 
 /**
@@ -74,7 +75,9 @@ export function Sites({ data, openItem, onOpenItem }) {
 /** 列表区：加载中 / 出错 / 空 / 正常，四种状态各自给一句话。 */
 function FeedBody({ feed, onOpen }) {
   if (feed.status === "loading" || feed.status === "idle") {
-    return <li className="dg-empty">读取中…</li>;
+    // 鱼靠 absolute inset-0 居中，所以这里不能用 <li>（会被列表裁剪），
+    // 整块铺满列表容器；去掉 li 的列表语义不影响读屏，因为这只是加载态。
+    return <li className="dg-fish-slot"><Fish /></li>;
   }
 
   if (feed.status === "error") {
