@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { todayLabel } from "../lib/todos";
+import { dateLabel, todayLabel, todayStart } from "../lib/todos";
 
 /**
  * 面板标题栏。
@@ -16,11 +16,13 @@ import { todayLabel } from "../lib/todos";
  * 才重渲染，平时这个 effect 不产生任何渲染。
  */
 function useToday() {
-  const [today, setToday] = useState(() => todayLabel());
+  // 同时给出文案和零点：箭头按钮要判断"是不是今天"，
+  // 和标题用同一个 tick，跨天时两者一起更新，不会一个变一个没变
+  const [today, setToday] = useState(() => ({ label: todayLabel(), start: todayStart() }));
   useEffect(() => {
     const tick = () => {
-      const next = todayLabel();
-      setToday((prev) => (prev === next ? prev : next));
+      const next = { label: todayLabel(), start: todayStart() };
+      setToday((prev) => (prev.start === next.start && prev.label === next.label ? prev : next));
     };
     // 30 秒足够精确到分钟级，对渲染的压力可忽略
     const timer = setInterval(tick, 30_000);
@@ -34,7 +36,17 @@ function useToday() {
   return today;
 }
 
-export function PanelHead({ mode, reading, onClose, onToggleMode, onOpenSettings, onPointerDown }) {
+export function PanelHead({
+  mode,
+  reading,
+  day,
+  onShiftDay,
+  onToday,
+  onClose,
+  onToggleMode,
+  onOpenSettings,
+  onPointerDown,
+}) {
   const today = useToday();
   return (
     <div
@@ -71,9 +83,54 @@ export function PanelHead({ mode, reading, onClose, onToggleMode, onOpenSettings
         )}
       </button>
 
-      <span className="dg-mode" aria-live="polite">
-        {mode === "todo" ? today : "订阅"}
-      </span>
+      {/*
+        左右翻动只在待办模式下有意义（订阅没有"天"的概念），
+        所以整组在订阅模式里不渲染 —— 免得出现点了没反应的按钮。
+      */}
+      {mode === "todo" ? (
+        <div className="dg-daynav">
+          <button
+            type="button"
+            className="dg-daynav-btn"
+            onClick={() => onShiftDay(-1)}
+            aria-label="前一天"
+            title="前一天"
+          >
+            <svg viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M8.6 2.4 4 7l4.6 4.6" />
+            </svg>
+          </button>
+
+          {/*
+            点标题回到今天。翻到历史某天之后，回今天是最常用的动作，
+            比一路点右箭头快。今天本身不可点，避免无意义的点击。
+          */}
+          <button
+            type="button"
+            className="dg-mode"
+            data-today={(day ?? today.start) === today.start ? "1" : "0"}
+            onClick={onToday}
+            aria-live="polite"
+            title={(day ?? today.start) === today.start ? "今天" : "回到今天"}
+          >
+            {dateLabel(day ?? today.start)}
+          </button>
+
+          <button
+            type="button"
+            className="dg-daynav-btn"
+            onClick={() => onShiftDay(1)}
+            aria-label="后一天"
+            title="后一天"
+          >
+            <svg viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M5.4 2.4 10 7l-4.6 4.6" />
+            </svg>
+          </button>
+        </div>
+      ) : (
+        <span className="dg-mode">订阅</span>
+      )}
 
       <button type="button" className="dg-burger" aria-label="设置" title="设置" onClick={onOpenSettings}>
         <svg viewBox="0 0 16 16" aria-hidden="true">

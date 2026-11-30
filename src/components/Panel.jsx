@@ -6,7 +6,7 @@ import { Todos } from "./Todos";
 import { useDragResize } from "../hooks/useDragResize";
 import { useRefreshFade, useScrollFade } from "../hooks/useScrollFade";
 import { loadPrefs, savePrefs } from "../lib/prefs";
-import { loadData, newId, saveData } from "../lib/todos";
+import { dayStart, loadData, newId, saveData, shiftDay, todayStart, todosOnDay } from "../lib/todos";
 import { fetchTodos, pushTodos, subscribeTodos } from "../lib/sync";
 import { addSourceAuto, firstLeaf, firstLeafById, mergeImported, removeSourceFrom } from "../lib/tree";
 import { buildOpml, parseOpml } from "../lib/opml";
@@ -63,6 +63,16 @@ export function Panel() {
   */
   const lastSyncedRef = useRef(null);
   const [prefs, setPrefs] = useState(() => loadPrefs());
+
+  /*
+    当前正在看哪一天（当天零点的时间戳）。默认今天。
+
+    不持久化：这是"临时看一眼"，不是偏好设置。重开面板回到今天
+    才是对的 —— 记住上次翻到三天前，下次打开会以为待办丢了。
+
+    也不写回 data：列表按它筛选，但数据本身还留着全部日期。
+  */
+  const [day, setDay] = useState(() => todayStart());
 
   const { geo, rootRef, startDrag, startResize } = useDragResize(DEFAULT_GEO);
   const { fade, onScroll, setFade } = useScrollFade();
@@ -170,6 +180,54 @@ export function Panel() {
     回落结果不写回存储 —— 否则"没选过"会立刻变成"选过第一个"，
     以后调整顺序时也不会跟着走。
   */
+  /*
+    当天视图。包一层 data 形状，让 Todos 不用知道"按天筛选"这件事 ——
+    它的 onChange 仍然回传整份数据，改动照常落到全量上。
+  */
+  const dayView = useMemo(
+    () => ({ ...data, todos: todosOnDay(data.todos, day) }),
+    [data, day],
+  );
+
+  /*
+    把「当天视图」上的改动合并回全量。
+
+    Todos 的 onChange 回传的是它拿到的那份 data（即 dayView），
+    里面只有当天那几条。直接 setData 会抹掉别的日期，所以三条规则：
+
+      1. 不属于这天的待办 —— 原样留着，一条不动。
+      2. 属于这天的待办 —— 全丢，改用视图回传的那一组
+         （删除、改名、排序、勾选都体现在这一组里）。
+      3. 视图里新出现的（原有集合里没有）—— 把 createdAt 落到这天，
+         否则正在看历史某天时点 +，新条目会因为"创建于今天"
+         跑到今天那一页去，当前页反而看不到。
+  */
+  const onDayChange = useCallback(
+    (nextView) => {
+      const nextDay = Array.isArray(nextView?.todos) ? nextView.todos : [];
+      setData((prev) => {
+        const inDay = (t) => typeof t.createdAt === "number" && t.createdAt > 0 && dayStart(t.createdAt) === day;
+        // 不属于这天的，原样保留
+        const keep = prev.todos.filter((t) => !inDay(t));
+
+        /*
+          新条目的判定要看 id，不能看 createdAt ——
+          Todos 新建时用 Date.now()，在当前天是今天、翻到 27 日时就是 30 日，
+          按 createdAt 判断会认为"它属于别的天"，于是不归类到当前视图。
+          原本就在这天的（id 对得上）才保留原时间戳。
+        */
+        // 原本属于这天（含刚建的、createdAt 恰好就是这天的）保留原时间戳
+        const stayIds = new Set(prev.todos.filter(inDay).map((x) => x.id));
+        const stamped = nextDay.map((t) => (inDay(t) || stayIds.has(t.id) ? t : { ...t, createdAt: day }));
+
+        // 同 id 不该同时出现在两边（keep 已排除这天的），过滤只是兜底
+        const keptIds = new Set(keep.map((k) => k.id));
+        return { ...prev, todos: [...keep, ...stamped.filter((t) => !keptIds.has(t.id))] };
+      });
+    },
+    [day],
+  );
+
   const activeSourceId = useMemo(() => {
     const picked = firstLeafById(data.sources, data.activeSourceId);
     if (picked) return picked.id;
@@ -315,6 +373,9 @@ export function Panel() {
         >
           <PanelHead
             mode={mode}
+            day={day}
+            onShiftDay={(delta) => setDay((d) => shiftDay(d, delta))}
+            onToday={() => setDay(todayStart())}
             onPointerDown={startDrag}
             reading={Boolean(openItem)}
             onClose={() => {
@@ -340,7 +401,13 @@ export function Panel() {
             data-bottom={fade.bottom ? "1" : "0"}
           >
             {mode === "todo" ? (
-              <Todos data={data} onChange={setData} onScrollState={setFade} />
+              <Todos
+                // 只把当天的给列表；data 本身不动，统计和同步仍用全量
+                data={dayView}
+                onChange={onDayChange}
+                onScrollState={setFade}
+                day={day}
+              />
             ) : (
               <div className="dg-body dg-body-frame" ref={bodyRef} onScroll={onScroll}>
                 <Sites data={data} activeId={activeSourceId} openItem={openItem} onOpenItem={setOpenItem} />

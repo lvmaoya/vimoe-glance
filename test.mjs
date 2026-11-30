@@ -654,6 +654,92 @@ console.log("\n【按日期分组】");
 }
 
 
+/* —— 按天浏览 —— */
+console.log("\n【按天浏览】");
+{
+  const { dayStart, daysWithTodos, dateLabel, shiftDay, todayStart, todosOnDay } = await import("./src/lib/todos.js");
+  const NOW = new Date(2026, 10, 30, 9, 0).getTime();      // 11/30 09:00
+  const D27 = new Date(2026, 10, 27, 17, 11).getTime();
+  const D29 = new Date(2026, 10, 29, 23, 59).getTime();    // 当天最晚
+  const D30 = new Date(2026, 10, 30, 0, 1).getTime();      // 当天最早
+
+  const todos = [
+    { id: "a", createdAt: D27, done: true },
+    { id: "b", createdAt: D27 + 3600e3, done: false },
+    { id: "c", createdAt: D29, done: false },
+    { id: "d", createdAt: D30, done: false },
+    { id: "e", createdAt: NOW, done: true },
+    { id: "old", done: false },                             // 无 createdAt
+  ];
+
+  ok("dayStart 归零点", dayStart(NOW) === new Date(2026, 10, 30).getTime());
+  ok("todayStart 是今天零点", todayStart(NOW) === new Date(2026, 10, 30).getTime());
+  ok("同一天不同时刻归到一起", dayStart(D29) === dayStart(new Date(2026, 10, 29, 0, 30).getTime()));
+
+  ok("27 日 2 条", todosOnDay(todos, dayStart(D27)).length === 2);
+  ok("29 日 1 条（含 23:59）", todosOnDay(todos, dayStart(D29)).length === 1);
+  ok("30 日 2 条（含 00:01）", todosOnDay(todos, dayStart(D30)).length === 2);
+  ok("空日期 0 条", todosOnDay(todos, dayStart(new Date(2026, 10, 28).getTime())).length === 0);
+  ok("无 createdAt 的老数据不归任何一天", !todosOnDay(todos, dayStart(D27)).some((t) => t.id === "old"));
+  ok("null 表示不过滤", todosOnDay(todos, null).length === 6);
+
+  ok("shiftDay 前一天", dayStart(shiftDay(todayStart(NOW), -1)) === new Date(2026, 10, 29).getTime());
+  ok("shiftDay 后一天", dayStart(shiftDay(todayStart(NOW), 1)) === new Date(2026, 11, 1).getTime());
+  ok("shiftDay 跨月", dayStart(shiftDay(new Date(2026, 10, 30).getTime(), 2)) === new Date(2026, 11, 2).getTime());
+  ok("shiftDay 跨年", dayStart(shiftDay(new Date(2026, 11, 31).getTime(), 1)) === new Date(2027, 0, 1).getTime());
+  ok("shiftDay 跨闰日", dayStart(shiftDay(new Date(2028, 1, 28).getTime(), 1)) === new Date(2028, 1, 29).getTime());
+
+  ok("今天叫今天", dateLabel(todayStart(NOW), NOW) === "今天");
+  ok("昨天叫昨天", dateLabel(shiftDay(todayStart(NOW), -1), NOW) === "昨天");
+  ok("更早给日期", dateLabel(dayStart(D27), NOW).includes("11月27日"), dateLabel(dayStart(D27), NOW));
+  ok("日期带星期", dateLabel(dayStart(D27), NOW).includes("周"), dateLabel(dayStart(D27), NOW));
+
+  const days = daysWithTodos(todos);
+  // 27 / 29 / 30 三个不同日期（D30 和 NOW 同属 30 号）
+  ok("有记录的日期数", days.length === 3, JSON.stringify(days.map((d) => new Date(d).getDate())));
+  ok("日期新在前", days[0] > days[days.length - 1]);
+
+  // 合并逻辑：把视图改动合并回全量，别的日期不能被抹掉
+  const mergeDay = (prev, nextDay, day) => {
+    const inDay = (t) => typeof t.createdAt === "number" && t.createdAt > 0 && dayStart(t.createdAt) === day;
+    const keep = prev.todos.filter((t) => !inDay(t));
+    // 新条目看 id，不看 createdAt
+    // 原本属于这天（含刚建的、createdAt 恰好就是这天的）保留原时间戳
+    const stayIds = new Set(prev.todos.filter(inDay).map((x) => x.id));
+    const stamped = nextDay.map((t) => (inDay(t) || stayIds.has(t.id) ? t : { ...t, createdAt: day }));
+    const keptIds = new Set(keep.map((k) => k.id));
+    return { ...prev, todos: [...keep, ...stamped.filter((t) => !keptIds.has(t.id))] };
+  };
+
+  const base = { todos: [...todos] };
+  const day27 = dayStart(D27);
+
+  // 删掉 27 日的一条
+  const afterDelete = mergeDay(base, todosOnDay(base.todos, day27).filter((t) => t.id !== "a"), day27);
+  ok("删除当天一条", afterDelete.todos.filter((t) => t.id !== "a").length === base.todos.length - 1);
+  ok("删除不影响别的日期", afterDelete.todos.filter((t) => t.id === "c").length === 1);
+  ok("别的日期条数不变", afterDelete.todos.length === base.todos.length - 1);
+
+  // 在 27 日新增一条。它 createdAt 是"现在"（30 号），会被改成 27 号；
+  // 如果视图里给的本来就是 27 号，则原样保留
+  const added = { id: "new", text: "在历史页新增", done: false, createdAt: NOW };
+  const afterAdd = mergeDay(base, [...todosOnDay(base.todos, day27), added], day27);
+  const newOne = afterAdd.todos.find((t) => t.id === "new");
+  ok("历史页新增的归到当前天", dayStart(newOne.createdAt) === day27, new Date(newOne.createdAt).toString().slice(0, 24));
+  ok("新增落在当前天视图里", todosOnDay(afterAdd.todos, day27).some((t) => t.id === "new"));
+  // 已经是当天的原样保留（不改时间戳）
+  const sameDay = { id: "same", text: "本来就是今天", done: false, createdAt: D30 };
+  const afterSame = mergeDay(base, [...todosOnDay(base.todos, dayStart(D30)), sameDay], dayStart(D30));
+  ok("本来就在当天的保持原时间", afterSame.todos.find((t) => t.id === "same").createdAt === D30);
+  ok("新增后全量 +1", afterAdd.todos.length === base.todos.length + 1);
+  ok("新增不影响别的日期", afterAdd.todos.filter((t) => t.id === "c").length === 1);
+
+  // 改名不该改变日期归属
+  const renamed = mergeDay(base, todosOnDay(base.todos, day27).map((t) => (t.id === "a" ? { ...t, text: "改名" } : t)), day27);
+  ok("改名保持原日期", renamed.todos.find((t) => t.id === "a").createdAt === D27);
+  ok("改名不增加条数", renamed.todos.length === base.todos.length);
+}
+
 /* —— 宿主侧存储 + agent 工具 —— */
 console.log("\n【宿主存储与 agent 工具】");
 {

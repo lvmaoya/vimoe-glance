@@ -265,3 +265,55 @@ export function todayLabel(date = new Date()) {
   const weekday = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][date.getDay()];
   return `${date.getMonth() + 1}月${date.getDate()}日 ${weekday}`;
 }
+
+/* —— 按天浏览 —— */
+
+const DAY_MS = 864e5;
+
+/** 时间戳归到当天零点。用本地时区，跨时区不该改变"这是哪一天"。 */
+export function dayStart(time) {
+  const d = new Date(time);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+/** 今天零点 */
+export function todayStart(now = Date.now()) {
+  return dayStart(now);
+}
+
+/** 加减天数。用 Date 构造器而不是加减毫秒 —— 夏令时那天不是 24 小时。 */
+export function shiftDay(start, delta) {
+  const d = new Date(start);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + delta).getTime();
+}
+
+/**
+ * 标题文案。今天/昨天说人话，其余给具体日期。
+ * 未来日期不加"明天" —— 待办一般不会提前建到明天，
+ * 真到了那天它自己就是"今天"，没必要多一个词。
+ */
+export function dateLabel(start, now = Date.now()) {
+  const today = todayStart(now);
+  if (start === today) return "今天";
+  if (start === shiftDay(today, -1)) return "昨天";
+  return todayLabel(new Date(start));
+}
+
+/** 只留某一天创建的待办。start 为 null 表示不过滤。 */
+export function todosOnDay(todos, start) {
+  if (start === null || start === undefined) return Array.isArray(todos) ? todos : [];
+  return (Array.isArray(todos) ? todos : []).filter((t) => {
+    // 没有 createdAt 的老数据显示不了日期，任何具体的一天都不包含它
+    if (typeof t.createdAt !== "number" || t.createdAt <= 0) return false;
+    return dayStart(t.createdAt) === start;
+  });
+}
+
+/** 有记录的日期（新在前），用来知道能往前翻到哪 */
+export function daysWithTodos(todos) {
+  const set = new Set();
+  for (const t of Array.isArray(todos) ? todos : []) {
+    if (typeof t.createdAt === "number" && t.createdAt > 0) set.add(dayStart(t.createdAt));
+  }
+  return [...set].sort((a, b) => b - a);
+}
