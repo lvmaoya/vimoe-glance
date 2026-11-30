@@ -4,17 +4,24 @@
   "description": "在 DSH 里呼出的自包含小窗：按天浏览的待办 + RSS 阅读器，支持 agent 双向联动",
   "type": "module",
   "main": "index.js",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
   "files": [
     "index.js",
+    "cordis.patch.yml",
     "dist/client.js",
     "src/host",
-    "src/lib"
+    "src/lib",
+    "locale"
   ],
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch",
     "sync-theme": "node scripts/sync-theme.mjs",
-    "prepare": "vite build"
+    "preflight": "node scripts/preflight.mjs"
   },
   "keywords": [
     "dsh",

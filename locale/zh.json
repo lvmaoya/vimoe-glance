@@ -1,0 +1,4 @@
+{
+  "name": "速记",
+  "description": "在 DSH 里按 ⌥V 呼出的浮窗：按天浏览的待办和 RSS 阅读器，支持 agent 双向读写。"
+}

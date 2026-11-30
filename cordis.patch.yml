@@ -1,0 +1,10 @@
+# dsh-glance 的 profile patch。
+#
+# 这个包被装进 profile 后，DSH 通过 package.json 的 dsh.bundle.patch
+# 找到本文件，把下面这行插进插件层栈 —— 用户不需要手写 cordis.patch.yml。
+#
+# name 用 `dsh-glance` 让 Node 按包名解析到包根（ESM 的 main 字段），
+# 比 file:// 绝对路径稳：路径换了、换个机器装，都不用改。
+- insert:
+    - id: dsh-glance
+      name: dsh-glance

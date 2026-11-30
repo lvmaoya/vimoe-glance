@@ -4,33 +4,36 @@
 
 ## 安装
 
-**不需要 npm install。** 仓库里已经带了构建好的 `dist/client.js`，插件运行时零依赖。
-
 ```bash
-git clone https://github.com/<you>/vimoe-glance
+dsh1024 plugin --profile web add dsh-glance
 ```
 
-然后在 DSH profile 的 `cordis.patch.yml` 里加一条（把路径换成你克隆到的位置）：
+**只需要这一条。** 装完重启 DSH，刷新页面，按 `⌥V`。
+
+不需要配置 patch —— 包内声明了 `dsh.bundle.patch`，装进 profile 后
+DSH 会自己把它加入插件层栈。
+
+<details>
+<summary>从源码安装 / 想改代码</summary>
+
+```bash
+git clone https://github.com/lvmaoya/vimoe-glance
+cd vimoe-glance
+npm install          # 装构建依赖
+npm run dev          # 改 src/ 自动重建 dist/client.js
+```
+
+然后在 profile 的 `cordis.patch.yml` 里指向本地：
 
 ```yaml
 - insert:
     - id: dsh-glance
-      name: file:///Users/you/vimoe-glance/index.js
+      name: file:///你的路径/vimoe-glance/index.js
 ```
 
-重启 DSH，刷新页面，按 `⌥V`。
+改完前端要刷新浏览器 —— 没有 HMR，注入通道只认单文件产物。
 
-> 用 `file://` 绝对路径最省事：改代码后只要保存，profile 是 `patchReload: live`
-> 就会热加载宿主部分。
-
-### 想改前端
-
-```bash
-npm install     # 会自动构建一次（prepare 脚本）
-npm run dev     # 之后改 src/ 自动重建 dist/client.js
-```
-
-改完刷新浏览器。没有 HMR——注入通道只认单文件产物。
+</details>
 
 ## 待办
 
