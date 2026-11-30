@@ -11,14 +11,23 @@
 
 const ENDPOINT = "/dsh-glance/state";
 
-/** 拉一次全量。失败返回 null，由调用方决定怎么兜底。 */
+/**
+ * 拉一次全量。失败返回 null，由调用方决定怎么兜底。
+ *
+ * 返回 { todos, sources, activeSourceId } —— 三个字段一起给，
+ * 因为 agent 可能同时改了待办和订阅源。
+ */
 export async function fetchTodos() {
   try {
     const response = await fetch(ENDPOINT, { headers: { accept: "application/json" } });
     if (!response.ok) return null;
     const payload = await response.json();
     if (!payload?.ok || !Array.isArray(payload.todos)) return null;
-    return payload.todos.map(normalize);
+    return {
+      todos: payload.todos.map(normalize),
+      sources: Array.isArray(payload.sources) ? payload.sources : null,
+      activeSourceId: typeof payload.activeSourceId === "string" ? payload.activeSourceId : null,
+    };
   } catch {
     // 宿主没起来 / 断网 / 被拦，都不是致命错误
     return null;
@@ -32,17 +41,22 @@ export async function fetchTodos() {
  * 所以这里可以放心整份发送。返回服务端合并后的列表 ——
  * 调用方应当采用它，否则界面会和宿主不一致。
  */
-export async function pushTodos(todos) {
+export async function pushTodos(todos, extra = {}) {
   try {
     const response = await fetch(ENDPOINT, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ todos }),
+      // sources 只在订阅页改动时带，避免每次勾选都重传整棵树
+      body: JSON.stringify({ todos, ...extra }),
     });
     if (!response.ok) return null;
     const payload = await response.json();
     if (!payload?.ok || !Array.isArray(payload.todos)) return null;
-    return payload.todos.map(normalize);
+    return {
+      todos: payload.todos.map(normalize),
+      sources: Array.isArray(payload.sources) ? payload.sources : null,
+      activeSourceId: typeof payload.activeSourceId === "string" ? payload.activeSourceId : null,
+    };
   } catch {
     return null;
   }
@@ -69,7 +83,13 @@ export function subscribeTodos(onTodos) {
   source.onmessage = (event) => {
     try {
       const payload = JSON.parse(event.data);
-      if (Array.isArray(payload?.todos)) onTodos(payload.todos.map(normalize));
+      if (Array.isArray(payload?.todos)) {
+        onTodos({
+          todos: payload.todos.map(normalize),
+          sources: Array.isArray(payload.sources) ? payload.sources : null,
+          activeSourceId: typeof payload.activeSourceId === "string" ? payload.activeSourceId : null,
+        });
+      }
     } catch {
       /* 半条消息或坏数据，忽略即可 —— 下一条会覆盖 */
     }

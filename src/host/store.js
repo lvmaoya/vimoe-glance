@@ -21,9 +21,44 @@ import { basename, dirname, join } from "node:path";
 
 const SCHEMA = 3;
 
-/** 空数据。sources 保持为空数组 —— 订阅源仍由前端管，这里只关心 todos。 */
+/** 空数据。pinned 由插件注入（默认订阅源在 todos.js 里），这里不硬编码。 */
 function emptyState() {
-  return { schema: SCHEMA, revision: 0, todos: [] };
+  return { schema: SCHEMA, revision: 0, todos: [], sources: [], activeSourceId: null };
+}
+
+/**
+ * 订阅源的规范化：递归校验树。
+ * 单源必须有 url，分组的 children 递归处理，空分组丢掉。
+ * 和前端 normalizeSources 保持同一套规则，否则两边读同一份会打架。
+ */
+function normalizeSources(list) {
+  const out = [];
+  for (const item of Array.isArray(list) ? list : []) {
+    if (!item || typeof item !== "object") continue;
+    const title = typeof item.title === "string" && item.title ? item.title.slice(0, 200) : "";
+    if (Array.isArray(item.children)) {
+      const children = normalizeSources(item.children);
+      if (!children.length) continue;
+      out.push({
+        id: typeof item.id === "string" && item.id ? item.id : makeId(),
+        title: title || "分组",
+        children,
+      });
+      continue;
+    }
+    if (typeof item.url !== "string" || !item.url) continue;
+    out.push({
+      id: typeof item.id === "string" && item.id ? item.id : makeId(),
+      url: item.url.slice(0, 2000),
+      title: title || item.url,
+    });
+  }
+  return out;
+}
+
+/** store 自己生成 id —— 它不该依赖调用方传进来的随机源 */
+function makeId() {
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
 /** 单条 todo 的规范化，和前端 todos.js 的规则保持一致 */
@@ -137,6 +172,8 @@ export function createStore(filePath) {
         schema: SCHEMA,
         revision: Number.isInteger(parsed.revision) ? parsed.revision : 0,
         todos,
+        sources: normalizeSources(parsed.sources),
+        activeSourceId: typeof parsed.activeSourceId === "string" ? parsed.activeSourceId : null,
       };
     } catch (err) {
       // 文件不存在是正常的首次启动；解析失败则宁可返回空，也不要把坏数据往上抛
@@ -206,5 +243,5 @@ export function createStore(filePath) {
     listeners.clear();
   }
 
-  return { read, update, subscribe, close, filePath };
+  return { read, update, subscribe, close, filePath, emptyState };
 }

@@ -114,8 +114,8 @@ export function emptyData() {
   };
 }
 
-/** 递归补 id，并把 children 也补全。 */
-function withIds(item) {
+/** 递归补 id，并把 children 也补全。导出是给宿主侧铺默认源用的。 */
+export function withIds(item) {
   const node = { id: newId(), title: item.title };
   if (typeof item.url === "string") node.url = item.url;
   if (Array.isArray(item.children)) node.children = item.children.map(withIds);

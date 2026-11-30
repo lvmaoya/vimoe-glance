@@ -781,5 +781,96 @@ console.log("\n【宿主存储与 agent 工具】");
   await rm(dir, { recursive: true, force: true });
 }
 
+/* —— 订阅源的 agent 工具 —— */
+console.log("\n【订阅源与 agent 联动】");
+{
+  const { createStore } = await import("./src/host/store.js");
+  const { createFeedTools } = await import("./src/host/feedTools.js");
+  const { DEFAULT_SOURCES, withIds } = await import("./src/lib/todos.js");
+  const { mkdir, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+
+  const dir = join(tmpdir(), "dg-feed-test-" + Date.now());
+  await mkdir(dir, { recursive: true });
+  const file = join(dir, "todos.json");
+  const store = createStore(file);
+  const [tool] = createFeedTools(store, { getDefaults: () => DEFAULT_SOURCES.map(withIds) });
+  const call = (args) => tool.execute(args, {});
+
+  // 首次 list 应该看到默认源，而不是空列表
+  const l1 = await call({ action: "list" });
+  ok("首次 list 看到默认源", l1.feeds.length > 8, String(l1.feeds.length));
+  ok("默认源里有分组", l1.feeds.some((f) => f.group));
+  ok("分组的子项有 depth", l1.feeds.some((f) => f.depth > 0));
+
+  // add：标题缺省时从路径取
+  const a1 = await call({ action: "add", feeds: [{ url: "https://example.com/feed.xml" }] });
+  ok("add 成功", a1.ok === true, a1.message);
+  ok("add 后条目变多", a1.feeds.length > l1.feeds.length);
+  ok("标题从路径取", a1.feeds.some((f) => f.title === "feed.xml"));
+
+  // 重复 url 不加第二次
+  const a2 = await call({ action: "add", feeds: [{ url: "https://example.com/feed.xml" }] });
+  ok("重复添加被跳过", a2.ok === false && /已存在/.test(a2.message), a2.message);
+
+  // 同域名自动归组 —— 和界面上添加走的是同一个纯函数
+  const a3 = await call({ action: "add", feeds: [
+    { url: "https://blog.test.com/a.xml", title: "博客" },
+    { url: "https://blog.test.com/b.xml", title: "博客2" },
+  ] });
+  const group = a3.feeds.find((f) => f.group && f.title === "博客");
+  ok("同域名合成一组", !!group);
+  ok("组里有两个子项", a3.feeds.filter((f) => f.parentId === group?.id).length === 2);
+
+  // rename / remove
+  const target = (await call({ action: "add", feeds: [{ url: "https://custom.com/rss", title: "原名" }] }))
+    .feeds.find((f) => f.title === "原名");
+  const r1 = await call({ action: "rename", id: target.id, title: "改过的名字" });
+  ok("rename 生效", r1.ok === true && r1.feeds.some((f) => f.title === "改过的名字"));
+  const r2 = await call({ action: "remove", ids: [target.id] });
+  ok("remove 生效", r2.ok === true && !r2.feeds.some((f) => f.id === target.id));
+  ok("删不存在的返回 false", (await call({ action: "remove", ids: ["nope"] })).ok === false);
+
+  // export → import 往返
+  const e1 = await call({ action: "export" });
+  ok("export 返回 opml", typeof e1.opml === "string" && /^<\?xml/.test(e1.opml));
+  ok("opml 里有 xmlUrl", /xmlUrl=/.test(e1.opml));
+  const rendered = tool.output.render({ action: "export" }, e1);
+  ok("render 把 opml 带给模型", rendered[0].text.includes("<?xml"));
+
+  const i1 = await call({ action: "import", opml:
+    '<?xml version="1.0"?><opml version="2.0"><body>' +
+    '<outline text="导入组"><outline text="子A" xmlUrl="https://imp.com/a"/>' +
+    '<outline text="子B" xmlUrl="https://imp.com/b"/></outline>' +
+    '<outline text="单个" xmlUrl="https://solo.com/feed"/></body></opml>' });
+  ok("import 成功", i1.ok === true, i1.message);
+  ok("导入的分组保留", i1.feeds.some((f) => f.title === "导入组" && f.group));
+  ok("导入的子项都在", i1.feeds.some((f) => f.title === "子A") && i1.feeds.some((f) => f.title === "子B"));
+  ok("空 opml 被拒", (await call({ action: "import", opml: "  " })).ok === false);
+  ok("垃圾 opml 被拒", (await call({ action: "import", opml: "不是 xml" })).ok === false);
+
+  // 宿主契约：render 必须是数组
+  const out = tool.output.render({ action: "list" }, await call({ action: "list" }));
+  ok("feeds render 返回数组", Array.isArray(out) && out[0]?.type === "text");
+  ok("feeds content.some 可用", (() => {
+    try { out.some((b) => b.type === "image"); return true; } catch { return false; }
+  })());
+
+  // 真的落盘了
+  const store2 = createStore(file);
+  ok("sources 已落盘", (await store2.read()).sources.length > 0);
+  store2.close();
+
+  // 没有默认源时 list 也不能炸
+  const bare = createStore(join(dir, "bare.json"));
+  const [bareTool] = createFeedTools(bare, {});
+  ok("无默认源也能 list", (await bareTool.execute({ action: "list" }, {})).ok === true);
+  bare.close();
+
+  store.close();
+  await rm(dir, { recursive: true, force: true });
+}
+
 console.log("\n结果:", pass, "通过 /", fail, "失败");
 process.exit(fail ? 1 : 0);

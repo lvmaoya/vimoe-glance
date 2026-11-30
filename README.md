@@ -416,6 +416,38 @@ agent 改了 todos，已经打开的面板**不需要刷新**就会变 —— �
 并发 6 个一批而不是排队：源多时排队会让最后一个等十几秒，看起来像卡死。
 超时 8 秒（比正常抓取的 15 秒短，测试场景下用户不想等那么久）。
 
+### 订阅源也能让 agent 管
+
+除了 `glance_todo`，还有一个 `glance_feeds` 工具。没合成一个工具，是因为
+两个领域混在同一个 description 里会让模型难判断，参数也会互相干扰。
+
+| action | 作用 |
+|---|---|
+| `list` | 整棵树，分组和子项都列出来 |
+| `add` | 加源，同域名自动归组 |
+| `remove` | 按 id 删，分组删空了一并移除 |
+| `rename` | 改分组或源的标题 |
+| `import` | 合并 OPML，按 url 去重 |
+| `export` | 返回 OPML 原文 |
+
+**三个实现上的选择**：
+
+1. **复用 `src/lib/tree.js` 的纯函数**。它们是环境无关的（不碰 DOM、
+   不碰 localStorage），宿主直接 import。这样「同域名自动归组」只有一份
+   实现，agent 添加和界面添加走的完全是同一套规则。为此 `package.json`
+   的 `files` 加上了 `src/lib` —— 漏了会在装进 profile 时报
+   `ERR_MODULE_NOT_FOUND`。
+
+2. **默认源由前端定义、注入给宿主**。`DEFAULT_SOURCES` 在前端
+   `todos.js` 里，宿主通过 `getDefaults` 注入。否则 agent 首次 `list`
+   会看到空列表，而用户实际有 8 个源。
+
+3. **`add` 不抓取验证**。加源只是写进列表，不确认它是不是有效 feed ——
+   连通性测试是面板里的按钮，agent 要做的话应该另外调。
+
+订阅源的真相也搬到了宿主（`todos.json` 的 `sources` 字段），
+所以和待办一样有 SSE 实时推送：agent 加/删/改名，界面 106ms 内跟上。
+
 ### 待办与 agent 联动
 
 todo 的**真相在宿主侧**：`$DSH_HOME/glance/todos.json`。

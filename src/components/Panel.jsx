@@ -29,6 +29,22 @@ function sameTodos(a, b) {
   return true;
 }
 
+/** 两份订阅源树是否等价。比 id / title / url / children，够用。 */
+function sameSources(a, b) {
+  if (a === b) return true;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    const x = a[i];
+    const y = b[i];
+    if (x.id !== y?.id || x.title !== y.title || x.url !== y.url) return false;
+    const cx = Array.isArray(x.children) ? x.children : null;
+    const cy = Array.isArray(y.children) ? y.children : null;
+    if ((cx === null) !== (cy === null)) return false;
+    if (cx && !sameSources(cx, cy)) return false;
+  }
+  return true;
+}
+
 export function Panel() {
   const [open, setOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -40,8 +56,12 @@ export function Panel() {
   // 点击是"返回列表"还是"关闭面板"。
   const [openItem, setOpenItem] = useState(null);
   const [data, setData] = useState(() => loadData());
-  // 标记"这次 data 变化来自服务端推送"，用来打断 推送→广播→推送 的回环
-  const remoteRef = useRef(false);
+  /*
+    上次与宿主对齐时的快照。用来判断「这次 data 变化是不是服务端回声」——
+    比一个布尔标记可靠：布尔标记在「推送到达」和「用户本地又改了一下」
+    挨得很近时会把用户那次改动当成回声吞掉。
+  */
+  const lastSyncedRef = useRef(null);
   const [prefs, setPrefs] = useState(() => loadPrefs());
 
   const { geo, rootRef, startDrag, startResize } = useDragResize(DEFAULT_GEO);
@@ -61,9 +81,21 @@ export function Panel() {
     if (!open || syncedRef.current) return;
     syncedRef.current = true;
     let alive = true;
-    fetchTodos().then((todos) => {
-      if (!alive || !todos) return;
-      setData((prev) => ({ ...prev, todos }));
+    fetchTodos().then((payload) => {
+      if (!alive || !payload) return;
+      setData((prev) => {
+        const next = {
+          ...prev,
+          todos: payload.todos,
+          // sources 为空说明宿主还没被前端写过（首次打开），保留本地那份 ——
+          // 本地的默认源更完整，直接盖上去会把 8 个默认源清空
+          sources: payload.sources && payload.sources.length > 0 ? payload.sources : prev.sources,
+          activeSourceId: payload.activeSourceId ?? prev.activeSourceId,
+        };
+        // 记下基线：刚拉完的状态不该立刻再推回去
+        lastSyncedRef.current = next;
+        return next;
+      });
     });
     return () => {
       alive = false;
@@ -79,13 +111,16 @@ export function Panel() {
   */
   useEffect(() => {
     if (!open) return;
-    const stop = subscribeTodos((todos) => {
-      // 这是服务端的事实，不是本地编辑，所以随后不该再推回去 ——
-      // 否则「收到 → setData → 推送 → 广播 → 收到」会转圈。
-      remoteRef.current = true;
+    const stop = subscribeTodos((payload) => {
       setData((prev) => {
-        if (sameTodos(prev.todos, todos)) return prev;
-        return { ...prev, todos };
+        const todos = payload.todos;
+        const sources = payload.sources && payload.sources.length > 0 ? payload.sources : prev.sources;
+        if (sameTodos(prev.todos, todos) && sameSources(prev.sources, sources)) return prev;
+        const next = { ...prev, todos, sources, activeSourceId: payload.activeSourceId ?? prev.activeSourceId };
+        // 记下这是服务端给的状态：推送 effect 看到 data 与它一致就知道
+        // 不必再推回去，回环到此为止
+        lastSyncedRef.current = next;
+        return next;
       });
     });
     return stop;
@@ -99,26 +134,33 @@ export function Panel() {
   const pushTimer = useRef(null);
   useEffect(() => {
     if (!syncedRef.current) return;
-    // 内容来自推送就不要再推回去，打断回环
-    if (remoteRef.current) {
-      remoteRef.current = false;
-      return;
-    }
+
+    // 当前状态和上次对齐时的一样 —— 这是服务端回声，不用推回去。
+    // 用「内容比对」而不是「布尔标记」：标记在推送与本地编辑挨得很近时
+    // 会把用户那次改动当成回声吞掉，那样界面明明改了却没存下来。
+    const last = lastSyncedRef.current;
+    if (last && sameTodos(last.todos, data.todos) && sameSources(last.sources, data.sources)) return;
+
     // 合并 120ms 内的连续改动（比如连点几下勾选），减少写盘次数
     clearTimeout(pushTimer.current);
     pushTimer.current = setTimeout(() => {
-      pushTodos(data.todos).then((todos) => {
+      pushTodos(data.todos, { sources: data.sources, activeSourceId: data.activeSourceId }).then((payload) => {
         // 宿主可能合并进了 agent 新加的条目，采用它的结果
-        if (!todos) return;
-        remoteRef.current = true;
+        if (!payload) return;
         setData((prev) => {
-          if (sameTodos(prev.todos, todos)) return prev;
-          return { ...prev, todos };
+          const sources = payload.sources && payload.sources.length > 0 ? payload.sources : prev.sources;
+          if (sameTodos(prev.todos, payload.todos) && sameSources(prev.sources, sources)) {
+            lastSyncedRef.current = prev;
+            return prev;
+          }
+          const next = { ...prev, todos: payload.todos, sources, activeSourceId: payload.activeSourceId ?? prev.activeSourceId };
+          lastSyncedRef.current = next;
+          return next;
         });
       });
     }, 120);
     return () => clearTimeout(pushTimer.current);
-  }, [data.todos]);
+  }, [data.todos, data.sources, data.activeSourceId]);
 
   /*
     当前该显示哪个源。

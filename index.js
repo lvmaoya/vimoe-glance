@@ -20,6 +20,8 @@ import { request as httpsRequest } from "node:https";
 import { lookup } from "node:dns/promises";
 import { createStore } from "./src/host/store.js";
 import { createTodoTools } from "./src/host/tools.js";
+import { createFeedTools } from "./src/host/feedTools.js";
+import { DEFAULT_SOURCES, withIds } from "./src/lib/todos.js";
 
 export const name = "dsh-glance";
 
@@ -244,7 +246,12 @@ export function apply(ctx) {
 
           if (req.method === "GET") {
             const state = await store.read();
-            const body = Buffer.from(JSON.stringify({ ok: true, todos: state.todos }));
+            const body = Buffer.from(JSON.stringify({
+              ok: true,
+              todos: state.todos,
+              sources: state.sources,
+              activeSourceId: state.activeSourceId,
+            }));
             res.writeHead(200, {
               "content-type": "application/json; charset=utf-8",
               "content-length": String(body.byteLength),
@@ -274,12 +281,21 @@ export function apply(ctx) {
             sendFailure(res, "缺少 todos 数组", 400);
             return;
           }
+          // sources 可选：只有订阅页的改动才带，省得每次勾选都重传整棵树
+          const incomingSources = Array.isArray(payload?.sources) ? payload.sources : null;
           try {
             const state = await store.update((current) => ({
               ...current,
               todos: mergeTodos(current.todos, incoming),
+              ...(incomingSources ? { sources: incomingSources } : {}),
+              ...(typeof payload?.activeSourceId === "string" ? { activeSourceId: payload.activeSourceId } : {}),
             }));
-            const body = Buffer.from(JSON.stringify({ ok: true, todos: state.todos }));
+            const body = Buffer.from(JSON.stringify({
+              ok: true,
+              todos: state.todos,
+              sources: state.sources,
+              activeSourceId: state.activeSourceId,
+            }));
             res.writeHead(200, {
               "content-type": "application/json; charset=utf-8",
               "content-length": String(body.byteLength),
@@ -323,7 +339,11 @@ export function apply(ctx) {
 
           const unsubscribe = store.subscribe((state) => {
             try {
-              res.write(`data: ${JSON.stringify({ todos: state.todos })}\n\n`);
+              res.write(`data: ${JSON.stringify({
+                todos: state.todos,
+                sources: state.sources,
+                activeSourceId: state.activeSourceId,
+              })}\n\n`);
             } catch {
               /* 对端已断开 */
             }
@@ -358,7 +378,11 @@ export function apply(ctx) {
     scroll.effect(
       () => {
         const disposers = [];
-        for (const definition of createTodoTools(store, { newId })) {
+        // 默认订阅源由前端定义在同一份常量里，这里注入给工具 ——
+        // 否则 agent 首次 list 会看到空列表，用户实际却有 8 个源
+        const defaults = () => DEFAULT_SOURCES.map(withIds);
+
+        for (const definition of [...createTodoTools(store, { newId }), ...createFeedTools(store, { getDefaults: defaults })]) {
           try {
             disposers.push(scroll.tools.register(definition));
           } catch (err) {

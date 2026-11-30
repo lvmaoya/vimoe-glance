@@ -8,7 +8,8 @@
   "files": [
     "index.js",
     "dist/client.js",
-    "src/host"
+    "src/host",
+    "src/lib"
   ],
   "scripts": {
     "build": "vite build",
