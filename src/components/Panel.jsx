@@ -172,7 +172,19 @@ export function Panel() {
     // 合并 120ms 内的连续改动（比如连点几下勾选），减少写盘次数
     clearTimeout(pushTimer.current);
     pushTimer.current = setTimeout(() => {
-      pushTodos(data.todos, { sources: data.sources, activeSourceId: data.activeSourceId }).then((payload) => {
+      /*
+        把"删掉了哪些"明确告诉宿主。
+
+        原来只发剩下的 todos，让宿主用"宿主里有、你没发"来判断删除 ——
+        但同样的形状也可能是 agent 刚建的条目，宿主分不清，只能一律
+        当成"新增"补回来，结果就是用户删掉的待办又活过来。
+
+        基线就是上次对齐时那份：它里面有、现在没有的 id，就是这次删的。
+      */
+      const baseIds = new Set((last?.todos ?? []).map((t) => t.id));
+      const nowIds = new Set(data.todos.map((t) => t.id));
+      const removed = [...baseIds].filter((id) => !nowIds.has(id));
+      pushTodos(data.todos, { sources: data.sources, activeSourceId: data.activeSourceId, removed }).then((payload) => {
         // 宿主可能合并进了 agent 新加的条目，采用它的结果
         if (!payload) return;
         setData((prev) => {

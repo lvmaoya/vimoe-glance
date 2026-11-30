@@ -47,6 +47,8 @@ export async function pushTodos(todos, extra = {}) {
       method: "POST",
       headers: { "content-type": "application/json" },
       // sources 只在订阅页改动时带，避免每次勾选都重传整棵树
+      // extra.removed 是这次删掉的 id —— 不传的话宿主分不清
+      // "用户删了" 和 "agent 刚加"，会把删掉的条目又补回来
       body: JSON.stringify({ todos, ...extra }),
     });
     if (!response.ok) return null;

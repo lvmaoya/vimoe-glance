@@ -744,6 +744,77 @@ console.log("\n【按天浏览】");
   ok("改名不增加条数", renamed.todos.length === base.todos.length);
 }
 
+/* —— 删除不该被宿主合并回来 —— */
+console.log("\n【删除与宿主合并】");
+{
+  const { createStore } = await import("./src/host/store.js");
+  const { mkdir, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+
+  /*
+    复刻 index.js 里的 mergeTodos。不能直接 import —— 那个函数没导出，
+    而 index.js 的 apply 需要宿主 ctx 才能跑。这里按同样的规则实现，
+    两边改动必须同步。
+  */
+  const mergeTodos = (current, incoming, removed) => {
+    const gone = removed instanceof Set ? removed : new Set();
+    const byId = new Map();
+    for (const t of incoming) byId.set(t.id, t);
+    const merged = [...byId.values()];
+    for (const t of current) {
+      if (byId.has(t.id)) continue;
+      if (gone.has(t.id)) continue;
+      merged.push(t);
+    }
+    return merged;
+  };
+
+  const host = [{ id: "a", text: "A" }, { id: "b", text: "B" }, { id: "c", text: "C" }];
+
+  // 这是用户报的 bug：点 × 删除不生效
+  const del = mergeTodos(host, [{ id: "a", text: "A" }, { id: "c", text: "C" }], new Set(["b"]));
+  ok("删除的不会被补回来", !del.some((t) => t.id === "b"), del.map((t) => t.id).join(","));
+  ok("删除后剩两条", del.length === 2, String(del.length));
+
+  // agent 新建的仍要保留 —— 这是 removed 机制必须兼容的行为
+  const host2 = [...host, { id: "d", text: "D" }];
+  const keepAgent = mergeTodos(host2, [{ id: "a", text: "A" }, { id: "b", text: "B" }, { id: "c", text: "C" }], new Set());
+  ok("agent 新建的仍保留", keepAgent.some((t) => t.id === "d"), keepAgent.map((t) => t.id).join(","));
+
+  // 两者同时发生
+  const both = mergeTodos(host2, [{ id: "a", text: "A" }, { id: "c", text: "C" }], new Set(["b"]));
+  ok("删 b 同时保留 agent 的 d", !both.some((t) => t.id === "b") && both.some((t) => t.id === "d"),
+     both.map((t) => t.id).join(","));
+
+  // 老版本前端不发 removed，行为不变（不能删）
+  const legacy = mergeTodos(host, [{ id: "a", text: "A" }], undefined);
+  ok("无 removed 时向后兼容", legacy.length === 3, String(legacy.length));
+
+  // 全部删光
+  const all = mergeTodos(host, [], new Set(["a", "b", "c"]));
+  ok("能全部删光", all.length === 0, String(all.length));
+
+  // 编辑文本不会被删除机制误伤
+  const edited = mergeTodos(host, [{ id: "a", text: "改了" }], new Set(["b", "c"]));
+  ok("编辑与删除并存", edited.length === 1 && edited[0].text === "改了", JSON.stringify(edited));
+
+  // 落盘验证
+  const dir = join(tmpdir(), "dg-del-" + Date.now());
+  await mkdir(dir, { recursive: true });
+  const store = createStore(join(dir, "t.json"));
+  await store.update(() => ({ schema: 3, revision: 0, todos: host, sources: [], activeSourceId: null }));
+  const after = await store.update((cur) => ({
+    ...cur,
+    todos: mergeTodos(cur.todos, [{ id: "a", text: "A" }, { id: "c", text: "C" }], new Set(["b"])),
+  }));
+  ok("删除已落盘", !after.todos.some((t) => t.id === "b"), after.todos.map((t) => t.id).join(","));
+  const reread = await store.read();
+  ok("重新读盘也没有", !reread.todos.some((t) => t.id === "b"));
+  store.close();
+  await rm(dir, { recursive: true, force: true });
+}
+
 /* —— 日期解析 —— */
 console.log("\n【日期解析】");
 {

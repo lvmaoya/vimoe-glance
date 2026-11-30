@@ -105,7 +105,14 @@ function readBody(req, limit) {
  * 但删除在前端是立即从列表里消失的，下次提交时它已经不在 incoming 里，
  * 而宿主那份也已经被上一次提交同步过，所以实际上不会复活。
  */
-function mergeTodos(current, incoming) {
+function mergeTodos(current, incoming, removed) {
+  /*
+    前端显式告诉我们删了哪些 id 时，按它来 —— 这是唯一能区分
+    "用户删掉的" 和 "agent 刚加的" 的信息。宿主的旧条目如果
+    既不在 incoming 里、也不在 removed 里，那就是 agent 新建的，
+    保留；如果在 removed 里，就是真的删除，必须丢掉。
+  */
+  const gone = removed instanceof Set ? removed : new Set();
   const byId = new Map();
   for (const todo of incoming) {
     const normalized = normalizeTodoLite(todo);
@@ -113,7 +120,9 @@ function mergeTodos(current, incoming) {
   }
   const merged = [...byId.values()];
   for (const todo of current) {
-    if (!byId.has(todo.id)) merged.push(todo);
+    if (byId.has(todo.id)) continue;
+    if (gone.has(todo.id)) continue;   // 用户删掉的，不要复活
+    merged.push(todo);
   }
   return merged;
 }
@@ -282,10 +291,15 @@ export function apply(ctx) {
           }
           // sources 可选：只有订阅页的改动才带，省得每次勾选都重传整棵树
           const incomingSources = Array.isArray(payload?.sources) ? payload.sources : null;
+          // 这次删掉的 id。老版本前端不发这个字段，视为空集：
+          // 那种情况下无法区分删除和新增，保持原来的行为（不删）。
+          const removed = Array.isArray(payload?.removed)
+            ? new Set(payload.removed.filter((id) => typeof id === "string"))
+            : new Set();
           try {
             const state = await store.update((current) => ({
               ...current,
-              todos: mergeTodos(current.todos, incoming),
+              todos: mergeTodos(current.todos, incoming, removed),
               ...(incomingSources ? { sources: incomingSources } : {}),
               ...(typeof payload?.activeSourceId === "string" ? { activeSourceId: payload.activeSourceId } : {}),
             }));
