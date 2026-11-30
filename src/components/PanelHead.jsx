@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { todayLabel } from "../lib/todos";
 
 /**
@@ -7,7 +8,34 @@ import { todayLabel } from "../lib/todos";
  * 左按钮关闭，右按钮开设置；
  * 本身是拖动手柄（onPointerDown 由外面传进来）。
  */
+/**
+ * 每分钟对一次表。
+ *
+ * 面板可以挂着不关好几个小时 —— 原来 todayLabel() 只在渲染时算一次，
+ * 跨过零点之后标题还停在昨天。用一个低频定时器兜住：只有日期真的变了
+ * 才重渲染，平时这个 effect 不产生任何渲染。
+ */
+function useToday() {
+  const [today, setToday] = useState(() => todayLabel());
+  useEffect(() => {
+    const tick = () => {
+      const next = todayLabel();
+      setToday((prev) => (prev === next ? prev : next));
+    };
+    // 30 秒足够精确到分钟级，对渲染的压力可忽略
+    const timer = setInterval(tick, 30_000);
+    // 切回标签页时立刻对一次，避免后台被节流导致延迟
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, []);
+  return today;
+}
+
 export function PanelHead({ mode, reading, onClose, onToggleMode, onOpenSettings, onPointerDown }) {
+  const today = useToday();
   return (
     <div
       className="dg-head"
@@ -44,7 +72,7 @@ export function PanelHead({ mode, reading, onClose, onToggleMode, onOpenSettings
       </button>
 
       <span className="dg-mode" aria-live="polite">
-        {mode === "todo" ? todayLabel() : "订阅"}
+        {mode === "todo" ? today : "订阅"}
       </span>
 
       <button type="button" className="dg-burger" aria-label="设置" title="设置" onClick={onOpenSettings}>

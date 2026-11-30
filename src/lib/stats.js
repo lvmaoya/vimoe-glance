@@ -99,3 +99,87 @@ export function groupStat(todos) {
   const done = (todos ?? []).filter((t) => t.done === true).length;
   return { total, done, open: total - done };
 }
+
+/* —— 月历 —— */
+
+/** 某个月的第一天零点 */
+function monthStart(year, month) {
+  return new Date(year, month, 1).getTime();
+}
+
+/**
+ * 生成一个月的日历网格。
+ *
+ * 返回 6 行 × 7 列的固定网格（42 格），周一起始。
+ * 固定 42 格而不是按需给 28~31 格：月份切换时高度不变，
+ * 下面的折叠区不会跟着跳。
+ *
+ * 每格：
+ *   { key, day, inMonth, isToday, total, done }
+ * inMonth=false 的是补齐用的上/下月日期，渲染时淡化。
+ */
+export function monthGrid(todos, year, month, now = Date.now()) {
+  const list = Array.isArray(todos) ? todos : [];
+
+  // 先按天聚合，避免每格都遍历一遍全部待办
+  const stats = new Map();
+  for (const todo of list) {
+    if (typeof todo?.createdAt !== "number" || todo.createdAt <= 0) continue;
+    const d = new Date(todo.createdAt);
+    const key = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const bucket = stats.get(key) ?? { total: 0, done: 0 };
+    bucket.total += 1;
+    if (todo.done === true) bucket.done += 1;
+    stats.set(key, bucket);
+  }
+
+  const first = new Date(year, month, 1);
+  // getDay() 周日=0，要转成「周一=0」的偏移
+  const offset = (first.getDay() + 6) % 7;
+  const todayKey = dayKey(now);
+
+  const cells = [];
+  for (let i = 0; i < 42; i += 1) {
+    const date = new Date(year, month, 1 - offset + i);
+    const key = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+    const bucket = stats.get(key);
+    cells.push({
+      key,
+      day: date.getDate(),
+      inMonth: date.getMonth() === month && date.getFullYear() === year,
+      isToday: key === todayKey,
+      total: bucket?.total ?? 0,
+      done: bucket?.done ?? 0,
+    });
+  }
+  return cells;
+}
+
+/** 该月有几天有待办，以及这些天的完成情况 */
+export function monthStat(todos, year, month) {
+  const list = Array.isArray(todos) ? todos : [];
+  const start = monthStart(year, month);
+  const end = monthStart(year + (month === 11 ? 1 : 0), month === 11 ? 0 : month + 1);
+  let total = 0;
+  let done = 0;
+  const days = new Set();
+  for (const todo of list) {
+    if (typeof todo?.createdAt !== "number" || todo.createdAt < start || todo.createdAt >= end) continue;
+    total += 1;
+    if (todo.done === true) done += 1;
+    const d = new Date(todo.createdAt);
+    days.add(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime());
+  }
+  return { total, done, open: total - done, days: days.size };
+}
+
+/** 月份加减，跨年自动处理 */
+export function shiftMonth(year, month, delta) {
+  const d = new Date(year, month + delta, 1);
+  return { year: d.getFullYear(), month: d.getMonth() };
+}
+
+/** 月份标题 */
+export function monthLabel(year, month) {
+  return `${year}年${month + 1}月`;
+}

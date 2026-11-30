@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Select } from "./Select";
 import { PREFS } from "../lib/prefs";
 import { flatten, isGroup } from "../lib/tree";
-import { groupByDay, groupStat, summarize } from "../lib/stats";
+import { groupByDay, groupStat, monthGrid, monthLabel, monthStat, shiftMonth, summarize } from "../lib/stats";
 import { feedUrl } from "../hooks/useFeed";
 import { parseFeed } from "../lib/feed";
 
@@ -370,6 +370,14 @@ function StatsPanel({ todos }) {
   const s = useMemo(() => summarize(todos), [todos]);
   const groups = useMemo(() => groupByDay(todos), [todos]);
 
+  // 月份看板：默认停在当前月，可以往回翻
+  const [view, setView] = useState(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() };
+  });
+  const cells = useMemo(() => monthGrid(todos, view.year, view.month), [todos, view.year, view.month]);
+  const ms = useMemo(() => monthStat(todos, view.year, view.month), [todos, view.year, view.month]);
+
   return (
     <div className="dg-stats">
       {/* 上方：固定指标块 */}
@@ -378,6 +386,58 @@ function StatsPanel({ todos }) {
         <Card label="已完成" value={s.done} />
         <Card label="待办" value={s.open} />
         <Card label="完成率" value={`${s.rate}%`} bar={s.rate} />
+      </div>
+
+      {/* 月份看板 */}
+      <div className="dg-cal">
+        <div className="dg-cal-head">
+          <button
+            type="button"
+            className="dg-cal-nav"
+            onClick={() => setView((v) => shiftMonth(v.year, v.month, -1))}
+            aria-label="上个月"
+            title="上个月"
+          >
+            <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M8.6 2.4 4 7l4.6 4.6" /></svg>
+          </button>
+          <span className="dg-cal-title">{monthLabel(view.year, view.month)}</span>
+          <span className="dg-cal-sub">{ms.days} 天有记录</span>
+          <button
+            type="button"
+            className="dg-cal-nav"
+            onClick={() => setView((v) => shiftMonth(v.year, v.month, 1))}
+            aria-label="下个月"
+            title="下个月"
+          >
+            <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5.4 2.4 10 7l-4.6 4.6" /></svg>
+          </button>
+        </div>
+
+        <div className="dg-cal-week" aria-hidden="true">
+          {["一", "二", "三", "四", "五", "六", "日"].map((d) => (
+            <span key={d}>{d}</span>
+          ))}
+        </div>
+
+        <div className="dg-cal-grid">
+          {cells.map((cell) => (
+            <div
+              key={cell.key}
+              className="dg-cal-cell"
+              data-out={cell.inMonth ? "0" : "1"}
+              data-today={cell.isToday ? "1" : "0"}
+              data-has={cell.total > 0 ? "1" : "0"}
+              data-full={cell.total > 0 && cell.done === cell.total ? "1" : "0"}
+              title={cell.total > 0 ? `${cell.done}/${cell.total} 已完成` : ""}
+            >
+              <span className="dg-cal-day">{cell.day}</span>
+              {cell.total > 0 && (
+                // 有记录的天点一个小圆：完成度高就实心，否则空心
+                <span className="dg-cal-dot" aria-hidden="true" />
+              )}
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* 下方：按日期折叠。默认展开最近一天，其余收起 */}
