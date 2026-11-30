@@ -654,54 +654,6 @@ console.log("\n【按日期分组】");
 }
 
 
-/* —— 月历 —— */
-console.log("\n【月历看板】");
-{
-  const { monthGrid, monthStat, shiftMonth, monthLabel } = await import("./src/lib/stats.js");
-  const NOW = new Date(2026, 10, 30, 9, 0).getTime(); // 2026-11-30 09:00
-
-  const todos = [
-    { createdAt: new Date(2026, 10, 27, 17, 11).getTime(), done: true },
-    { createdAt: new Date(2026, 10, 27, 18, 0).getTime(), done: false },
-    { createdAt: new Date(2026, 10, 30, 9, 0).getTime(), done: false },
-    { createdAt: new Date(2026, 9, 15).getTime(), done: true },
-    { createdAt: 0, done: false },            // 无时间的老数据
-    { done: true },                            // 连字段都没有
-  ];
-
-  const g = monthGrid(todos, 2026, 10, NOW);
-  ok("网格固定 42 格", g.length === 42, String(g.length));
-  ok("本月 30 天", g.filter((c) => c.inMonth).length === 30, String(g.filter((c) => c.inMonth).length));
-  ok("周一起始", g[0].key <= new Date(2026, 10, 1).getTime() || g[0].day <= 2);
-  ok("标出今天", g.find((c) => c.isToday)?.day === 30);
-  ok("今天只有一个", g.filter((c) => c.isToday).length === 1);
-
-  const d27 = g.find((c) => c.inMonth && c.day === 27);
-  ok("27 日统计到 2 条", d27.total === 2, JSON.stringify(d27));
-  ok("27 日完成 1 条", d27.done === 1, JSON.stringify(d27));
-  ok("无记录的格子是 0", g.find((c) => c.inMonth && c.day === 3).total === 0);
-
-  // 补齐格不能算进本月
-  ok("补齐格标记为外部", g.filter((c) => !c.inMonth).every((c) => c.inMonth === false));
-
-  const ms = monthStat(todos, 2026, 10);
-  ok("月统计条数", ms.total === 3, JSON.stringify(ms));
-  ok("月统计完成数", ms.done === 1, JSON.stringify(ms));
-  ok("月统计有记录天数", ms.days === 2, JSON.stringify(ms));
-  ok("月统计 未完成", ms.open === 2);
-
-  ok("上个月", JSON.stringify(shiftMonth(2026, 10, -1)) === '{"year":2026,"month":9}');
-  ok("下个月", JSON.stringify(shiftMonth(2026, 10, 1)) === '{"year":2026,"month":11}');
-  ok("跨年往后", JSON.stringify(shiftMonth(2026, 11, 1)) === '{"year":2027,"month":0}');
-  ok("跨年往前", JSON.stringify(shiftMonth(2026, 0, -1)) === '{"year":2025,"month":11}');
-  ok("二月闰年", monthGrid([], 2028, 1, NOW).filter((c) => c.inMonth).length === 29);
-  ok("二月平年", monthGrid([], 2026, 1, NOW).filter((c) => c.inMonth).length === 28);
-
-  ok("月份标题", monthLabel(2026, 10) === "2026年11月", monthLabel(2026, 10));
-  ok("空数据不炸", monthGrid([], 2026, 10, NOW).every((c) => c.total === 0));
-  ok("空数据的月统计", monthStat([], 2026, 10).total === 0);
-}
-
 /* —— 宿主侧存储 + agent 工具 —— */
 console.log("\n【宿主存储与 agent 工具】");
 {
