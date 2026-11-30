@@ -953,8 +953,46 @@
   font: inherit;
   outline: none;
 }
-.dg-add-input::placeholder { color: var(--dg-faint); }
-.dg-add-hint { flex: 0 0 auto; font-size: 11px; color: var(--dg-faint); }
+
+/*
+  提交按钮。和 .dg-icon-btn 同尺寸但更轻 —— 它在输入条内部，
+  实心背景会把整条的留白切断，所以常态只给图标，hover 才浮出底色。
+*/
+.dg-add-btn {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dg-dim);
+  cursor: pointer;
+  /* 输入框空着时不可点，但保持可见 —— 消失会让右侧突然空一块 */
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.dg-add-btn svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.dg-add-btn:hover:not(:disabled) {
+  background: var(--dg-hover);
+  color: var(--dg-fg);
+}
+
+.dg-add-btn:disabled {
+  color: var(--dg-faint);
+  opacity: 0.5;
+  cursor: default;
+}
 
 
 /* —— 订阅 —— */

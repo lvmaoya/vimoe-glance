@@ -183,10 +183,27 @@ export function Todos({ data, onChange, onScrollState }) {
           ref={inputRef}
           className="dg-add-input"
           value={draft}
-          placeholder="添加任务，回车确认"
+          // 不给 placeholder：这一条本身就是"写点什么然后点 +"，
+          // 空态时留白比一句提示更干净，也不跟下面的待办文字抢注意力
+          aria-label="添加任务"
           onChange={(e) => setDraft(e.target.value)}
         />
-        <span className="dg-add-hint">{data.todos.length}</span>
+        {/*
+          原来这里是待办总数。换成一个 + 按钮：
+          数量在统计面板里已经有了，这里重复显示没有意义；
+          而"加一条"本来就该有个能点的东西，不只是回车。
+        */}
+        <button
+          type="submit"
+          className="dg-add-btn"
+          disabled={draft.trim().length === 0}
+          aria-label="添加"
+          title="添加（回车）"
+        >
+          <svg viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M7 2.2v9.6M2.2 7h9.6" />
+          </svg>
+        </button>
       </form>
     </div>
   );
