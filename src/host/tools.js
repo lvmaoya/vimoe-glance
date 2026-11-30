@@ -16,6 +16,8 @@
  * 编译成 JSON Schema，而我们要注册的工具参数很简单，
  * 手写 JSON Schema 更直接，也省掉一个从插件侧解析不到的依赖。
  */
+import { isoDay, parseDay } from "./dates.js";
+
 export function createTodoTools(store, { newId }) {
   const TODO_ITEM = {
     type: "object",
@@ -68,6 +70,9 @@ export function createTodoTools(store, { newId }) {
         "Read and change the user's glance todo list (the floating panel in the DSH window). " +
         "Actions: list (all/open/done), add (append new todos), complete (mark done), uncomplete (mark not done), " +
         "update (edit text), delete (remove), clear_done (remove every finished todo). " +
+        "For add you can pass `date` to put the todo on a specific day (明天, 下周三, 2026-12-05, +3); " +
+        "it defaults to today. The panel browses one day at a time, so a todo dated tomorrow " +
+        "will not show in today's view — mention the date back to the user. " +
         "Use it when the user asks to note something down, asks what is on their list, or asks you to tick things off.",
       parameters: {
         type: "object",
@@ -91,6 +96,14 @@ export function createTodoTools(store, { newId }) {
             type: "array",
             items: { type: "string" },
             description: "Todo ids for complete / uncomplete / delete.",
+          },
+          date: {
+            type: "string",
+            description:
+              "For action=add: which day the todo belongs to. Accepts 今天/明天/后天/昨天, " +
+              "a weekday like 周三 or 下周一, an offset like +3 or 3天后, " +
+              "or an absolute date like 2026-12-05 or 12-05. " +
+              "Defaults to today. The todo shows up in that day's view and its statistics.",
           },
           id: { type: "string", description: "Todo id for action=update." },
           text: { type: "string", description: "New text for action=update." },
@@ -134,20 +147,55 @@ export function createTodoTools(store, { newId }) {
           if (clean.length === 0) {
             return Promise.resolve({ ok: false, message: "没有可添加的内容（texts 全为空）" });
           }
+
+          /*
+            日期：默认今天。
+
+            给了 date 但解析不出来就明确报错，不静默回落到今天 ——
+            模型说"下周一"而系统悄悄建成今天，用户要到那天才发现
+            任务不在，比直接失败糟糕得多。
+          */
+          const wanted = typeof args.date === "string" ? args.date.trim() : "";
+          let createdAt = Date.now();
+          let dayNote = "";
+          if (wanted) {
+            const parsed = parseDay(wanted);
+            if (!parsed) {
+              return Promise.resolve({
+                ok: false,
+                message: `看不懂的日期「${wanted}」。可用：今天/明天/后天/昨天，周三/下周一，+3、3天后，或 2026-12-05`,
+                todos: [],
+              });
+            }
+            // 存当天零点：界面按天分组用的是"哪一天"，不是"几点"
+            createdAt = parsed.start;
+            dayNote = `（${isoDay(parsed.start)}）`;
+          }
+
           return store
             .update((state) => ({
               ...state,
               // 新的放最上面，和面板里的行为一致
               todos: [
-                ...clean.map((text) => ({ id: newId(), text: text.slice(0, 500), done: false, createdAt: Date.now() })),
+                ...clean.map((text) => ({ id: newId(), text: text.slice(0, 500), done: false, createdAt })),
                 ...state.todos,
               ],
             }))
-            .then((state) => ({
-              ok: true,
-              message: `已添加 ${clean.length} 条待办`,
-              todos: view(state, "all").slice(0, clean.length),
-            }));
+            .then((state) => {
+              /*
+                明确告诉模型"这条不在今天那一页"。
+
+                面板一次只显示一天，明天之后的任务当场看不见 ——
+                不说明的话，用户会以为没建成，模型也可能回一句
+                "已经加好了"就完事，双方都不知道要去翻一天。
+              */
+              const notToday = createdAt !== undefined && isoDay(createdAt) !== isoDay(Date.now());
+              return {
+                ok: true,
+                message: `已添加 ${clean.length} 条待办${dayNote}${notToday ? "，不在今天这一页，需要翻到那天才看得到" : ""}`,
+                todos: view(state, "all").slice(0, clean.length),
+              };
+            });
         }
 
         if (action === "clear_done") {
