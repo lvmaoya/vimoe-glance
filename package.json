@@ -1,9 +1,8 @@
 {
   "name": "dsh-glance",
   "version": "0.3.0",
-  "private": true,
+  "description": "在 DSH 里呼出的自包含小窗：按天浏览的待办 + RSS 阅读器，支持 agent 双向联动",
   "type": "module",
-  "description": "速记：在 DSH 里呼出的自包含小窗，默认是 Todo，可切到订阅",
   "main": "index.js",
   "files": [
     "index.js",
@@ -13,9 +12,18 @@
   ],
   "scripts": {
     "build": "vite build",
+    "dev": "vite build --watch",
     "test": "node test.mjs",
     "sync-theme": "node scripts/sync-theme.mjs"
   },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "todo",
+    "rss",
+    "agent",
+    "deepseek-harness"
+  ],
   "license": "MIT",
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

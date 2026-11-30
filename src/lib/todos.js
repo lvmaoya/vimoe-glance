@@ -19,20 +19,6 @@ export function newId() {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
-
-/**
- * 备选源 —— 也全部实测过，只是不放进默认（默认太多会让设置页太长）。
- * 用户想加可以从这里复制。
- */
-export const EXTRA_SOURCES = [
-  { title: "fly.io", url: "https://fly.io/blog/feed.xml", note: "15396 字 · 4 天前" },
-  { title: "Netflix Tech", url: "https://netflixtechblog.com/feed", note: "16352 字 · 9 天前" },
-  { title: "Cloudflare", url: "https://blog.cloudflare.com/rss/", note: "12015 字 · 2 天前" },
-  { title: "GitHub Blog", url: "https://github.blog/feed/", note: "9224 字 · 1 天前" },
-  { title: "阮一峰周刊", url: "https://feeds.feedburner.com/ruanyifeng", note: "5348 字 · 3 小时前" },
-  { title: "爱范儿", url: "https://www.ifanr.com/feed", note: "4241 字 · 1 分钟前" },
-];
-
 /**
  * 首次打开的默认数据。
  * 只在没有任何存档时生效，用户删掉不会自己长回来。
