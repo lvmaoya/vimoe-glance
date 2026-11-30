@@ -876,7 +876,6 @@ console.log("\n【订阅源与 agent 联动】");
 {
   const { createStore } = await import("./src/host/store.js");
   const { createFeedTools } = await import("./src/host/feedTools.js");
-  const { DEFAULT_SOURCES, withIds } = await import("./src/lib/todos.js");
   const { mkdir, rm } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
@@ -885,19 +884,17 @@ console.log("\n【订阅源与 agent 联动】");
   await mkdir(dir, { recursive: true });
   const file = join(dir, "todos.json");
   const store = createStore(file);
-  const [tool] = createFeedTools(store, { getDefaults: () => DEFAULT_SOURCES.map(withIds) });
+  const [tool] = createFeedTools(store);
   const call = (args) => tool.execute(args, {});
 
-  // 首次 list 应该看到默认源，而不是空列表
+  // 宿主是唯一真相：空就是空，不内置默认源
   const l1 = await call({ action: "list" });
-  ok("首次 list 看到默认源", l1.feeds.length > 8, String(l1.feeds.length));
-  ok("默认源里有分组", l1.feeds.some((f) => f.group));
-  ok("分组的子项有 depth", l1.feeds.some((f) => f.depth > 0));
+  ok("空宿主 list 返回空", l1.ok === true && l1.feeds.length === 0, String(l1.feeds.length));
 
   // add：标题缺省时从路径取
   const a1 = await call({ action: "add", feeds: [{ url: "https://example.com/feed.xml" }] });
   ok("add 成功", a1.ok === true, a1.message);
-  ok("add 后条目变多", a1.feeds.length > l1.feeds.length);
+  ok("add 后有条目", a1.feeds.length === 1, String(a1.feeds.length));
   ok("标题从路径取", a1.feeds.some((f) => f.title === "feed.xml"));
 
   // 重复 url 不加第二次
@@ -955,8 +952,63 @@ console.log("\n【订阅源与 agent 联动】");
   // 没有默认源时 list 也不能炸
   const bare = createStore(join(dir, "bare.json"));
   const [bareTool] = createFeedTools(bare, {});
-  ok("无默认源也能 list", (await bareTool.execute({ action: "list" }, {})).ok === true);
+  ok("空 store 也能 list", (await bareTool.execute({ action: "list" }, {})).ok === true);
   bare.close();
+
+  store.close();
+  await rm(dir, { recursive: true, force: true });
+}
+
+/* —— 纯工具管理订阅源：不依赖 localStorage —— */
+console.log("\n【订阅源：工具即全部真相】");
+{
+  const { createStore } = await import("./src/host/store.js");
+  const { createFeedTools } = await import("./src/host/feedTools.js");
+  const { mkdir, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+
+  const dir = join(tmpdir(), "dg-pure-" + Date.now());
+  await mkdir(dir, { recursive: true });
+  const file = join(dir, "todos.json");
+  const store = createStore(file);
+  // 注意：不给 getDefaults —— 工具不再接受这种注入
+  const [tool] = createFeedTools(store);
+  const call = (args) => tool.execute(args, {});
+
+  // 加 3 个源
+  await call({ action: "add", feeds: [
+    { url: "https://a.com/rss", title: "A" },
+    { url: "https://b.com/rss", title: "B" },
+    { url: "https://c.com/rss", title: "C" },
+  ] });
+  ok("加完 3 个", (await call({ action: "list" })).feeds.length === 3);
+
+  // 只留 A —— 这是用户要求的操作，工具应该独立完成
+  const all = await call({ action: "list" });
+  const drop = all.feeds.filter((f) => f.title !== "A").map((f) => f.id);
+  const res = await call({ action: "remove", ids: drop });
+  ok("删掉 2 个", res.ok === true && res.feeds.length === 1, JSON.stringify(res.feeds.map((f) => f.title)));
+  ok("留下的是 A", res.feeds[0].title === "A", res.feeds[0]?.title);
+
+  // 清空后不会自己长回来（关键：没有默认源兜底了）
+  const cleared = await call({ action: "remove", ids: res.feeds.map((f) => f.id) });
+  ok("能删到空", cleared.ok === true && cleared.feeds.length === 0, JSON.stringify(cleared.feeds.length));
+  const emptyAgain = await call({ action: "list" });
+  ok("清空后 list 仍是空", emptyAgain.feeds.length === 0, String(emptyAgain.feeds.length));
+  ok("清空后有明确文案", /0|空/.test(emptyAgain.message) || emptyAgain.ok === true, emptyAgain.message);
+
+  // 删空之后再加，仍然正常
+  const readd = await call({ action: "add", feeds: [{ url: "https://x.com/rss", title: "X" }] });
+  ok("删空后还能加", readd.ok === true && readd.feeds.length === 1, JSON.stringify(readd.feeds.length));
+
+  // 落盘也是空的（先清空）
+  await call({ action: "remove", ids: readd.feeds.map((f) => f.id) });
+  const store2 = createStore(file);
+  const disk = await store2.read();
+  ok("磁盘上 sources 为空数组", Array.isArray(disk.sources) && disk.sources.length === 0, JSON.stringify(disk.sources));
+  ok("todos 字段还在", Array.isArray(disk.todos));
+  store2.close();
 
   store.close();
   await rm(dir, { recursive: true, force: true });

@@ -97,10 +97,16 @@ export function Panel() {
         const next = {
           ...prev,
           todos: payload.todos,
-          // sources 为空说明宿主还没被前端写过（首次打开），保留本地那份 ——
-          // 本地的默认源更完整，直接盖上去会把 8 个默认源清空
-          sources: payload.sources && payload.sources.length > 0 ? payload.sources : prev.sources,
-          activeSourceId: payload.activeSourceId ?? prev.activeSourceId,
+          /*
+            宿主说什么就是什么，包括"空"。
+
+            原来这里是"宿主为空就保留本地那份"，担心首次打开时宿主还没
+            数据。但那样会有一个说不清的状态：用户用工具清空了订阅源，
+            界面却还显示旧的，一刷新又推回宿主，删不干净。
+            现在宿主永远是权威，本地只是它的镜像。
+          */
+          sources: payload.sources ?? [],
+          activeSourceId: payload.activeSourceId ?? null,
         };
         // 记下基线：刚拉完的状态不该立刻再推回去
         lastSyncedRef.current = next;
@@ -124,7 +130,7 @@ export function Panel() {
     const stop = subscribeTodos((payload) => {
       setData((prev) => {
         const todos = payload.todos;
-        const sources = payload.sources && payload.sources.length > 0 ? payload.sources : prev.sources;
+        const sources = payload.sources ?? [];
         if (sameTodos(prev.todos, todos) && sameSources(prev.sources, sources)) return prev;
         const next = { ...prev, todos, sources, activeSourceId: payload.activeSourceId ?? prev.activeSourceId };
         // 记下这是服务端给的状态：推送 effect 看到 data 与它一致就知道
@@ -158,7 +164,7 @@ export function Panel() {
         // 宿主可能合并进了 agent 新加的条目，采用它的结果
         if (!payload) return;
         setData((prev) => {
-          const sources = payload.sources && payload.sources.length > 0 ? payload.sources : prev.sources;
+          const sources = payload.sources ?? [];
           if (sameTodos(prev.todos, payload.todos) && sameSources(prev.sources, sources)) {
             lastSyncedRef.current = prev;
             return prev;

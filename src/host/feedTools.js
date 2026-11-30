@@ -38,7 +38,7 @@ function view(nodes) {
   }));
 }
 
-export function createFeedTools(store, { getDefaults } = {}) {
+export function createFeedTools(store) {
   const FEED = {
     type: "object",
     properties: {
@@ -125,14 +125,15 @@ export function createFeedTools(store, { getDefaults } = {}) {
       async execute(args) {
         const action = args.action;
 
-        /** 读当前状态；sources 为空时用默认源铺一份，避免 agent 看到空列表 */
-        const load = async () => {
-          const state = await store.read();
-          if (sourcesOf(state).length === 0 && typeof getDefaults === "function") {
-            return { ...state, sources: getDefaults() };
-          }
-          return state;
-        };
+        /*
+          直接读宿主。宿主就是唯一真相 ——
+
+          原来这里会在 sources 为空时铺一份默认源，理由是"agent 不该看到
+          空列表"。但那个空可能是用户主动清空的，铺默认源等于把用户的
+          操作撤销掉；而且让工具读到的数据依赖一份前端常量，清理、删除
+          这类操作就会看着"生效了又长回来"。空就是空。
+        */
+        const load = async () => store.read();
 
         if (action === "list") {
           const state = await load();
@@ -167,9 +168,7 @@ export function createFeedTools(store, { getDefaults } = {}) {
           // 已在列表里的 url 跳过，避免重复
           let skipped = 0;
           const state = await store.update((current) => {
-            const base = sourcesOf(current).length === 0 && typeof getDefaults === "function"
-              ? getDefaults()
-              : sourcesOf(current);
+            const base = sourcesOf(current);
             const existing = new Set(flatten(base).filter((r) => !isGroup(r.node)).map((r) => r.node.url));
             let nodes = base;
             for (const feed of clean) {
@@ -267,12 +266,10 @@ export function createFeedTools(store, { getDefaults } = {}) {
           if (imported.length === 0) {
             return { ok: false, message: "OPML 里没有解析出任何订阅源", feeds: view(sourcesOf(await load())) };
           }
-          const state = await store.update((current) => {
-            const base = sourcesOf(current).length === 0 && typeof getDefaults === "function"
-              ? getDefaults()
-              : sourcesOf(current);
-            return { ...current, sources: mergeImported(base, imported, makeId) };
-          });
+          const state = await store.update((current) => ({
+            ...current,
+            sources: mergeImported(sourcesOf(current), imported, makeId),
+          }));
           return {
             ok: true,
             message: `已导入，现有 ${view(sourcesOf(state)).length} 个条目`,

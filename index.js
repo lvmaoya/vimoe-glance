@@ -21,7 +21,6 @@ import { lookup } from "node:dns/promises";
 import { createStore } from "./src/host/store.js";
 import { createTodoTools } from "./src/host/tools.js";
 import { createFeedTools } from "./src/host/feedTools.js";
-import { DEFAULT_SOURCES, withIds } from "./src/lib/todos.js";
 
 export const name = "dsh-glance";
 
@@ -378,11 +377,7 @@ export function apply(ctx) {
     scroll.effect(
       () => {
         const disposers = [];
-        // 默认订阅源由前端定义在同一份常量里，这里注入给工具 ——
-        // 否则 agent 首次 list 会看到空列表，用户实际却有 8 个源
-        const defaults = () => DEFAULT_SOURCES.map(withIds);
-
-        for (const definition of [...createTodoTools(store, { newId }), ...createFeedTools(store, { getDefaults: defaults })]) {
+        for (const definition of [...createTodoTools(store, { newId }), ...createFeedTools(store)]) {
           try {
             disposers.push(scroll.tools.register(definition));
           } catch (err) {

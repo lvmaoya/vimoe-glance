@@ -19,73 +19,6 @@ export function newId() {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
-/**
- * 默认订阅源（两级结构）。
- *
- * 全部实测过（2026-11）：
- *   - HTTP 200、条目数正常、未被 Cloudflare 拦截
- *   - **正文是全文**（去标签后中位字符数 > 1400），点开能直接读完
- *   - 有日期字段（否则排序会错）
- *   - **最近在更新** —— 这一条最容易忽略：
- *     酷壳最新文章停在 43 个月前，Brendan Gregg 停在 10 个月前，
- *     都被剔掉了。光看"能不能抓到"会把这些死源当成好源。
- *
- * V2EX 单独做成分组：它有 10 个可用板块（实测），
- * 全站混着二手交易和生活帖，分组后可以只留技术板块。
- */
-export const DEFAULT_SOURCES = [
-  {
-    title: "潮流周刊",
-    url: "https://weekly.tw93.fun/rss.xml",
-    note: "科技人文周刊",
-  },
-  {
-    title: "阮一峰",
-    url: "https://www.ruanyifeng.com/blog/atom.xml",
-    note: "技术随笔",
-  },
-  {
-    title: "美团技术",
-    url: "https://tech.meituan.com/rss.xml",
-    note: "工程深度",
-  },
-  {
-    title: "张鑫旭",
-    url: "https://www.zhangxinxu.com/wordpress/feed/",
-    note: "前端 CSS",
-  },
-  {
-    title: "Simon Willison",
-    url: "https://simonwillison.net/atom/everything/",
-    note: "AI 与工具",
-  },
-  {
-    title: "Julia Evans",
-    url: "https://jvns.ca/atom.xml",
-    note: "系统与调试",
-  },
-  {
-    title: "小众软件",
-    url: "https://www.appinn.com/feed/",
-    note: "软件推荐",
-  },
-  {
-    title: "V2EX",
-    note: "社区 · 10 个板块",
-    children: [
-      { title: "技术", url: "https://www.v2ex.com/feed/tab/tech.xml" },
-      { title: "创意", url: "https://www.v2ex.com/feed/tab/creative.xml" },
-      { title: "问与答", url: "https://www.v2ex.com/feed/tab/qna.xml" },
-      { title: "酷工作", url: "https://www.v2ex.com/feed/tab/jobs.xml" },
-      { title: "交易", url: "https://www.v2ex.com/feed/tab/deals.xml" },
-      { title: "城市", url: "https://www.v2ex.com/feed/tab/city.xml" },
-      { title: "Python", url: "https://www.v2ex.com/feed/python.xml" },
-      { title: "Go", url: "https://www.v2ex.com/feed/go.xml" },
-      { title: "Apple", url: "https://www.v2ex.com/feed/tab/apple.xml" },
-      { title: "全站", url: "https://www.v2ex.com/index.xml" },
-    ],
-  },
-];
 
 /**
  * 备选源 —— 也全部实测过，只是不放进默认（默认太多会让设置页太长）。
@@ -108,7 +41,10 @@ export function emptyData() {
   return {
     schema: SCHEMA,
     todos: [],
-    sources: DEFAULT_SOURCES.map(withIds),
+    // 不再内置默认订阅源。宿主是唯一真相，订阅源由界面添加或
+    // glance_feeds 工具写入；这里空着就真的空着，不塞一份常量进去
+    // 之后又和宿主打架。
+    sources: [],
     // 小窗里显示哪个源。null 表示还没选过，取第一个叶子
     activeSourceId: null,
   };
