@@ -183,9 +183,8 @@ export function Todos({ data, onChange, onScrollState }) {
           ref={inputRef}
           className="dg-add-input"
           value={draft}
-          // 不给 placeholder：这一条本身就是"写点什么然后点 +"，
-          // 空态时留白比一句提示更干净，也不跟下面的待办文字抢注意力
-          aria-label="添加任务"
+          placeholder="添加待办"
+          aria-label="添加待办"
           onChange={(e) => setDraft(e.target.value)}
         />
         {/*

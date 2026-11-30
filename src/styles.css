@@ -954,6 +954,7 @@
   outline: none;
 }
 
+.dg-add-input::placeholder { color: var(--dg-faint); }
 /*
   提交按钮。和 .dg-icon-btn 同尺寸但更轻 —— 它在输入条内部，
   实心背景会把整条的留白切断，所以常态只给图标，hover 才浮出底色。
