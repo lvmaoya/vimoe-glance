@@ -86,13 +86,25 @@ export function Panel() {
     拉不到就继续用 localStorage 那份 —— 宿主没挂上时界面照常能用。
     拉到了才覆盖，并且不写回 localStorage（那里只是离线副本）。
   */
+  /*
+    每次打开都拉一次全量。
+
+    原来这里有个 syncedRef 守卫，只在第一次打开时拉 —— 结果是：
+    面板关着的时候 agent 加了待办，重新打开却看不到，因为那次拉取
+    早就发生过了。而关闭期间 SSE 也是断的（没必要占长连接），
+    所以那段时间的改动会整个丢掉。
+    打开就对齐一次，成本只是一次几百字节的 GET。
+  */
+  // 推送是否就绪 —— 首次对齐前不推，避免把 localStorage 里的旧值覆盖宿主
   const syncedRef = useRef(false);
   useEffect(() => {
-    if (!open || syncedRef.current) return;
-    syncedRef.current = true;
+    if (!open) return;
     let alive = true;
     fetchTodos().then((payload) => {
       if (!alive || !payload) return;
+      // 标记"推送就绪"：首次对齐之前 data 还是 localStorage 里的旧值，
+      // 这时推上去会覆盖宿主
+      syncedRef.current = true;
       setData((prev) => {
         const next = {
           ...prev,
