@@ -74,12 +74,9 @@ glance_feeds   list / add / remove / rename / import / export
 
 ```bash
 npm run dev      # vite build --watch，改完手动刷新浏览器
-npm test         # 354 项
 ```
 
 没有 HMR——注入通道只认单文件产物。
-
-更多细节见 [设计说明](docs/design.md) 和 [踩过的坑](docs/pitfalls.md)。
 
 ## 已知限制
 
