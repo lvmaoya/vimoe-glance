@@ -4,19 +4,33 @@
 
 ## 安装
 
+**不需要 npm install。** 仓库里已经带了构建好的 `dist/client.js`，插件运行时零依赖。
+
 ```bash
-npm install && npm run build
+git clone https://github.com/<you>/vimoe-glance
 ```
 
-在 DSH profile 的 `cordis.patch.yml` 里加一条：
+然后在 DSH profile 的 `cordis.patch.yml` 里加一条（把路径换成你克隆到的位置）：
 
 ```yaml
 - insert:
     - id: dsh-glance
-      name: file:///绝对路径/vimoe-glance/index.js
+      name: file:///Users/you/vimoe-glance/index.js
 ```
 
 重启 DSH，刷新页面，按 `⌥V`。
+
+> 用 `file://` 绝对路径最省事：改代码后只要保存，profile 是 `patchReload: live`
+> 就会热加载宿主部分。
+
+### 想改前端
+
+```bash
+npm install     # 会自动构建一次（prepare 脚本）
+npm run dev     # 之后改 src/ 自动重建 dist/client.js
+```
+
+改完刷新浏览器。没有 HMR——注入通道只认单文件产物。
 
 ## 待办
 
@@ -69,14 +83,6 @@ glance_feeds   list / add / remove / rename / import / export
 直接复用 DSH 的设计 token，所以它看起来是 Harness 的一部分，不像贴在旁边的第三方挂件。
 
 面板可以拖动、可以调大小，位置和尺寸会记住。
-
-## 开发
-
-```bash
-npm run dev      # vite build --watch，改完手动刷新浏览器
-```
-
-没有 HMR——注入通道只认单文件产物。
 
 ## 已知限制
 
