@@ -666,8 +666,15 @@
 }
 
 /*
-  翻页箭头。比日期轻一档（--dg-dim 而非 --dg-fg），
-  它们是"边缘操作"，不该和中间的日期抢同样的视觉权重。
+  翻页箭头。平时不显示，鼠标进到标题栏才浮现。
+
+  理由：这两个箭头是低频操作（多数时候只看今天），常驻会让
+  一个本来只有「Do · 日期 · 设置」三样东西的标题栏变成五样。
+  淡入用 opacity 而不是 display —— display 会让中间的日期在悬停
+  瞬间左右跳一下，opacity 只是把已经占好的位置点亮。
+
+  比日期轻一档（--dg-dim 而非 --dg-fg）：边缘操作不该和中间的
+  日期抢同样的视觉权重。
 */
 .dg-daynav-btn {
   flex: 0 0 auto;
@@ -681,6 +688,22 @@
   background: transparent;
   color: var(--dg-dim);
   cursor: pointer;
+  opacity: 0;
+  transition: opacity 140ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+/* 鼠标在标题栏上，或者键盘把焦点移进来时显示 */
+.dg-head:hover .dg-daynav-btn,
+.dg-head:focus-within .dg-daynav-btn {
+  opacity: 1;
+}
+
+/*
+  触摸设备没有 hover，箭头会永远不出现 —— 那里直接常显。
+  hover: none 覆盖手机和平板。
+*/
+@media (hover: none) {
+  .dg-daynav-btn { opacity: 1; }
 }
 
 .dg-daynav-btn svg {

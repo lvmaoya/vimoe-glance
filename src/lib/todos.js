@@ -288,15 +288,21 @@ export function shiftDay(start, delta) {
 }
 
 /**
- * 标题文案。今天/昨天说人话，其余给具体日期。
- * 未来日期不加"明天" —— 待办一般不会提前建到明天，
- * 真到了那天它自己就是"今天"，没必要多一个词。
+ * 标题文案：一律给具体日期。
+ *
+ * 不用「今天 / 昨天」这类相对说法 —— 翻着看的时候，
+ * 「今天」和「昨天」要用户自己在脑子里换算成日期，
+ * 而且"哪一份是哪天"的对照关系在连翻几下之后就断了。
+ * 直接显示「11月27日 周五」永远没有歧义。
+ *
+ * now 参数保留是为了调用方签名稳定（PanelHead 会传），
+ * 但现在不再参与计算。
  */
 export function dateLabel(start, now = Date.now()) {
-  const today = todayStart(now);
-  if (start === today) return "今天";
-  if (start === shiftDay(today, -1)) return "昨天";
-  return todayLabel(new Date(start));
+  const d = new Date(start);
+  const md = todayLabel(d);
+  // 不是今年的补上年份 —— 否则「5月3日」和去年那天长得一模一样
+  return d.getFullYear() === new Date(now).getFullYear() ? md : `${d.getFullYear()}年${md}`;
 }
 
 /** 只留某一天创建的待办。start 为 null 表示不过滤。 */

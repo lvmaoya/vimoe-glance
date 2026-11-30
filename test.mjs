@@ -689,10 +689,14 @@ console.log("\n【按天浏览】");
   ok("shiftDay 跨年", dayStart(shiftDay(new Date(2026, 11, 31).getTime(), 1)) === new Date(2027, 0, 1).getTime());
   ok("shiftDay 跨闰日", dayStart(shiftDay(new Date(2028, 1, 28).getTime(), 1)) === new Date(2028, 1, 29).getTime());
 
-  ok("今天叫今天", dateLabel(todayStart(NOW), NOW) === "今天");
-  ok("昨天叫昨天", dateLabel(shiftDay(todayStart(NOW), -1), NOW) === "昨天");
-  ok("更早给日期", dateLabel(dayStart(D27), NOW).includes("11月27日"), dateLabel(dayStart(D27), NOW));
-  ok("日期带星期", dateLabel(dayStart(D27), NOW).includes("周"), dateLabel(dayStart(D27), NOW));
+  // 一律给具体日期，不用「今天 / 昨天」
+  ok("今天也给具体日期", dateLabel(todayStart(NOW)) === "11月30日 周一", dateLabel(todayStart(NOW)));
+  ok("不用「今天」", !dateLabel(todayStart(NOW)).includes("今天"));
+  ok("不用「昨天」", !dateLabel(shiftDay(todayStart(NOW), -1)).includes("昨天"));
+  ok("昨天也给日期", dateLabel(shiftDay(todayStart(NOW), -1)) === "11月29日 周日", dateLabel(shiftDay(todayStart(NOW), -1)));
+  ok("更早给日期", dateLabel(dayStart(D27)).includes("11月27日"), dateLabel(dayStart(D27)));
+  ok("日期带星期", dateLabel(dayStart(D27)).includes("周"), dateLabel(dayStart(D27)));
+  ok("跨年带年份", dateLabel(new Date(2025, 4, 3).getTime()).includes("2025"), dateLabel(new Date(2025, 4, 3).getTime()));
 
   const days = daysWithTodos(todos);
   // 27 / 29 / 30 三个不同日期（D30 和 NOW 同属 30 号）
