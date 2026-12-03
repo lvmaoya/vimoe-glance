@@ -48,17 +48,22 @@ function dayKey(time) {
 }
 
 /**
- * 日期标题。一律给具体日期，不写"今天/昨天"。
+ * 日期标题。一律给具体日期加周几，如「12月3日 周三」。
  *
  * 原来是相对日期，但统计面板是往回看的地方 —— 相对说法要人自己
  * 换算，翻两条就要在心里数一遍"前天是几号"。具体日期没有歧义。
+ *
+ * 周几和标题栏的 dateLabel 保持一致：往回看时"那天是周几"往往比
+ * 具体日号更有辨识度（"哦是那个周三"）。两处格式一样也省得用户
+ * 在两个地方读两种写法。
  *
  * 今年内不显示年份，跨年才带上，否则每年 1 月会出现一堆
  * "2025年12月"和"2026年1月"，而实际上只需要区分年份。
  */
 export function dayLabel(key, now = Date.now()) {
   const d = new Date(key);
-  const md = `${d.getMonth() + 1}月${d.getDate()}日`;
+  const weekday = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][d.getDay()];
+  const md = `${d.getMonth() + 1}月${d.getDate()}日 ${weekday}`;
   return d.getFullYear() === new Date(now).getFullYear() ? md : `${d.getFullYear()}年${md}`;
 }
 
