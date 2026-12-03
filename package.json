@@ -1,6 +1,6 @@
 {
   "name": "dsh-glance",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "在 DSH 里呼出的自包含小窗：按天浏览的待办 + RSS 阅读器，支持 agent 双向联动",
   "type": "module",
   "main": "index.js",
