@@ -41,8 +41,6 @@ export function recent(todos, count = 3) {
 
 /* —— 按日期分组 —— */
 
-const DAY = 864e5;
-
 /** 把时间戳归到当天零点，用作分组键 */
 function dayKey(time) {
   const d = new Date(time);
@@ -50,13 +48,15 @@ function dayKey(time) {
 }
 
 /**
- * 日期标题。"今天 / 昨天 / 9月14日 / 2024年9月14日"。
- * 今年内不显示年份 —— 平时的待办基本都在今年，多一个年份只是噪音。
+ * 日期标题。一律给具体日期，不写"今天/昨天"。
+ *
+ * 原来是相对日期，但统计面板是往回看的地方 —— 相对说法要人自己
+ * 换算，翻两条就要在心里数一遍"前天是几号"。具体日期没有歧义。
+ *
+ * 今年内不显示年份，跨年才带上，否则每年 1 月会出现一堆
+ * "2025年12月"和"2026年1月"，而实际上只需要区分年份。
  */
 export function dayLabel(key, now = Date.now()) {
-  const today = dayKey(now);
-  if (key === today) return "今天";
-  if (key === today - DAY) return "昨天";
   const d = new Date(key);
   const md = `${d.getMonth() + 1}月${d.getDate()}日`;
   return d.getFullYear() === new Date(now).getFullYear() ? md : `${d.getFullYear()}年${md}`;

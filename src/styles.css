@@ -816,9 +816,21 @@
   text-align: left;
   padding: 0;
   cursor: default;
+  /*
+    最多两行，超出打省略号。
+
+    -webkit-line-clamp 需要 display: -webkit-box 才生效，配
+    -webkit-box-orient: vertical 把方向设成纵向，浏览器才知道"行"
+    是从上往下数的。这两个前缀属性目前在 Chrome / Safari / Firefox
+    都已支持，所以不写标准属性兜底。
+  */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  /* 两行的行高必须定住，否则 clamp 算出的高度会和实际渲染对不齐 */
+  line-height: 1.45;
 }
 .dg-row-edit {
   flex: 1 1 auto;
