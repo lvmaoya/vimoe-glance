@@ -1,4 +1,7 @@
 node_modules/
 .DS_Store
 *.log
-*.png
+
+# 只忽略根目录的临时截图，docs/images 是要发布的
+/Snipaste_*.png
+/*.png
